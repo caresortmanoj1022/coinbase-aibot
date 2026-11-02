@@ -33,7 +33,11 @@
 </style>
 </head>
 <body>
+@if ($recordedAt)
+<div class="banner">DEMO — replaying a paper-trading session recorded {{ $recordedAt }} on real market prices. Not real money.</div>
+@else
 <div class="banner">PAPER TRADING — simulated fills on live Deribit prices. Not real money.</div>
+@endif
 <div class="wrap">
   <header><h1>BTC Options Bot</h1><button class="btn-link hidden" id="logout">Log out</button></header>
 
@@ -109,7 +113,7 @@
 </nav>
 
 <script>
-const API = '/api/v1';
+const API = @json(url('/api/v1'));
 let token = null, tab = 'dashboard', timer = null;
 try { token = sessionStorage.getItem('token'); } catch (e) {}
 

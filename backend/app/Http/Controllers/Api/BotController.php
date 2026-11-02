@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
-use App\Services\EngineRepository;
+use App\Services\EngineSource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class BotController extends Controller
 {
-    public function __construct(private readonly EngineRepository $engine) {}
+    public function __construct(private readonly EngineSource $engine) {}
 
     public function dashboard(): JsonResponse
     {
@@ -57,8 +57,10 @@ class BotController extends Controller
     public function command(Request $request, string $command): JsonResponse
     {
         $command = str_replace('-', '_', $command);
-        abort_unless(in_array($command, EngineRepository::COMMANDS, true), 404);
+        abort_unless(in_array($command, EngineSource::COMMANDS, true), 404);
         abort_unless($request->user()->isOwner(), 403, 'Only the account owner can control the bot.');
+        abort_unless($this->engine->acceptsCommands(), 409,
+            'This test server shows a recorded session. Bot controls work when the live engine is connected.');
 
         $id = $this->engine->queueCommand($command, $request->user()->email);
         AuditLog::record($request, 'bot_command', ['command' => $command, 'command_id' => $id]);

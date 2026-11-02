@@ -1,0 +1,58 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Services\EngineSource;
+use App\Services\ReplayEngineSource;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ReplayModeTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->app->instance(EngineSource::class, new ReplayEngineSource(resource_path('demo/demo_session.json')));
+    }
+
+    private function owner(): User
+    {
+        return User::create(['name' => 'o', 'email' => 'o@example.com', 'password' => 'correct-horse-battery', 'role' => 'owner']);
+    }
+
+    public function test_dashboard_serves_recorded_session(): void
+    {
+        $this->actingAs($this->owner())->getJson('/api/v1/dashboard')
+            ->assertOk()
+            ->assertJson(['engine_online' => true, 'mode' => 'paper'])
+            ->assertJsonPath('model_confidence.threshold', 0.97);
+    }
+
+    public function test_trades_and_performance_come_from_recording(): void
+    {
+        $this->actingAs($this->owner());
+        $page = $this->getJson('/api/v1/trades?per_page=2')->assertOk();
+        $this->assertCount(2, $page->json('data'));
+        $this->assertGreaterThan(2, $page->json('total'));
+        $first = $page->json('data.0.id');
+        $this->getJson("/api/v1/trades/{$first}")->assertOk()->assertJsonPath('id', $first);
+
+        // All recorded trades are labelled tests, so strategy statistics are empty.
+        $this->getJson('/api/v1/performance')->assertOk()->assertJson(['total_trades' => 0]);
+        $this->getJson('/api/v1/performance?include_test=1')->assertOk()
+            ->assertJson(['total_trades' => $page->json('total')]);
+    }
+
+    public function test_bot_commands_are_refused(): void
+    {
+        $this->actingAs($this->owner())->postJson('/api/v1/bot/start')->assertStatus(409);
+    }
+
+    public function test_page_shows_replay_banner(): void
+    {
+        $this->get('/')->assertOk()->assertSee('replaying a paper-trading session recorded');
+    }
+}

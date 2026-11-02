@@ -1,0 +1,5908 @@
+{
+ "recorded_at": "2026-11-02T10:13:23+00:00",
+ "source": "Paper engine on live Deribit public BTC options prices (simulated fills, no real orders)",
+ "settings": {
+  "mode": "paper",
+  "confidence_threshold": 0.97,
+  "allocation_pct": 0.1,
+  "stop_loss_pct": 0.03,
+  "max_hold_seconds": 15.0,
+  "stop_reference": "mark",
+  "simulated_latency_ms": 150,
+  "model_version": "baseline-analytic-v0"
+ },
+ "starting_balance_usd": 10000.0,
+ "timeline": [
+  {
+   "t_ms": 1793614163478,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77875.96,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32432
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53253
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614164559,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77879.33,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32524
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53153
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614165349,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77876.62,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.32524
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53153
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614166443,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77877.8,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.32445
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53204
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614167531,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77877.8,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.32477
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53197
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614168358,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77878.7,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.32477
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53197
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614169457,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77877.86,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.32499
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53205
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614170552,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77877.08,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.32476
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53229
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614171396,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77876.87,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.32476
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53229
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614172460,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77876.73,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.32455
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53235
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614173341,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77876.87,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.32449
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53238
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614174482,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77876.35,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.32446
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53234
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614175347,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77876.32,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.3245
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53249
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614176441,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77877.17,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.32437
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53249
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614177541,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77877.46,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.32454
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53225
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614178371,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77878.29,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.32454
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53216
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614179441,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77880.65,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32547
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53123
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614180542,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77882.25,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32547
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53075
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614181368,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77882.29,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.3259
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53075
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614182468,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77880.37,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32589
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53133
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614183556,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77880.37,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0037,
+    "spread_pct": 0.08450704225352122,
+    "delta": 0.32531
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.5314
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614184419,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77882.13,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32586
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53079
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614185532,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77884.46,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32592
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53005
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614186375,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77883.95,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32592
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53005
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614187451,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77883.93,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32659
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.5301
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614188534,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77884.55,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32654
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52987
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614189365,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77883.9,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32654
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52987
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614190455,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77883.76,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32675
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53002
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614191544,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77883.7,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32658
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53001
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614192409,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77884.01,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32658
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53001
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614193567,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77884.01,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32658
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52992
+   },
+   "balance_usd": 9802.602063
+  },
+  {
+   "t_ms": 1793614194429,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77883.94,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47008
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52992
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614195591,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77887.07,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32663
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52996
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614196432,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77887.76,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32784
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52862
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614197568,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77888.61,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0034,
+    "ask": 0.0038,
+    "spread_pct": 0.11111111111111116,
+    "delta": 0.32791
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.5283
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614198374,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77897.0,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47145
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.5283
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614199471,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77897.0,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47428
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52238
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614200579,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77908.25,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47757
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52243
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614201399,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77908.3,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47757
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52243
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614202456,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77908.23,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47752
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52246
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614203326,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77909.66,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.4775
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52252
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614204481,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77907.97,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47742
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52215
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614205595,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77909.13,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47726
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52239
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614206438,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77909.89,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47726
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52239
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614207529,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77917.17,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47779
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52221
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614208395,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77917.93,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47784
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614209537,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77917.88,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48006
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51971
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614210376,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77917.95,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48034
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51966
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614211483,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77918.0,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48036
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51966
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614212341,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77917.76,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48042
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51965
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614213468,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77918.11,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.4805
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.5195
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614214584,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77920.28,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48055
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51881
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614215372,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77926.47,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48055
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51881
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614216504,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77926.47,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48301
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51889
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614217333,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77921.19,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48301
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51889
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614218453,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77920.12,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48112
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51855
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614219321,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77913.82,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48144
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51888
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614220403,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77913.52,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48103
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52085
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614221518,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77913.57,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47913
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52096
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614222398,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77911.83,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47903
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52095
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614223520,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77912.35,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47904
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52148
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614224344,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77911.82,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47904
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52148
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614225449,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77907.74,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47856
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52144
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614226567,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77906.84,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47833
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52167
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614227422,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77908.18,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47833
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52294
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614228549,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77907.32,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47678
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52283
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614229353,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77906.47,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.4769
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.5231
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614230474,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77906.92,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47663
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52337
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614231597,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77906.66,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47663
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52324
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614232452,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77906.66,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47676
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52332
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614233325,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77906.66,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47676
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52332
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614234443,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77903.43,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47652
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52348
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614235556,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77904.5,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47652
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52434
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614236379,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77904.49,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47652
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52434
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614237467,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77903.97,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47595
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52407
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614238573,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77903.91,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47592
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52426
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614239374,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77903.45,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47592
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52426
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614240490,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77903.45,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47574
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52431
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614241576,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77904.95,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47553
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52455
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614242388,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77903.47,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47553
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52455
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614243477,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77891.63,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47545
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52406
+   },
+   "balance_usd": 9545.5841139
+  },
+  {
+   "t_ms": 1793614244589,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77889.27,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47547
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52453
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614245410,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77886.87,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47179
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.5282
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614246533,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77886.58,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47106
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52894
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614247376,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77886.58,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47031
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52969
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614248511,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77886.74,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47021
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52975
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614249346,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77886.74,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47025
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52984
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614250448,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77885.92,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47016
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53018
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614251533,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77886.19,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.46982
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614252346,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77886.19,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.46982
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614253406,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77886.12,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47008
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52992
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614254500,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77885.97,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47008
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52995
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614255335,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77885.97,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47008
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52995
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614256399,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77884.89,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47005
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614257467,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77884.93,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.46999
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53033
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614258584,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77885.65,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.46956
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53029
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614259443,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77885.65,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.46956
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53029
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614260575,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77886.46,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.46993
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52978
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614261386,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77886.46,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.46993
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52978
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614262478,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77889.08,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47021
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52984
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614263529,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77889.13,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47016
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52906
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614264383,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77889.13,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.4711
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.5289
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614265505,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77887.95,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47089
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52911
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614266584,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77884.23,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.4705
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.5295
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614267432,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77884.23,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47048
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53076
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614268517,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77885.12,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.46924
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.5306
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614269330,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77883.97,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.46969
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53065
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614270425,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77886.95,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.46935
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.53065
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614271532,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77887.69,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47047
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52953
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614272370,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77885.69,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47047
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52953
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614273499,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77889.03,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.46989
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52908
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614274344,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77889.32,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.46989
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52908
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614275412,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77889.29,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.471
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.529
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614276537,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77888.81,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47099
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52915
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614277396,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77888.71,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47099
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52915
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614278511,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77889.55,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47085
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52917
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614279360,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77896.29,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47108
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52892
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614280494,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77895.03,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47323
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52677
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614281594,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77897.07,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47293
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52707
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614282430,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77897.21,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47293
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52636
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614283531,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77896.55,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47377
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52623
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614284362,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77896.11,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47383
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52637
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614285477,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77896.27,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47368
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52645
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614286578,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77896.27,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47355
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52639
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614287417,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77894.75,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47355
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52639
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614288488,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77895.43,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.4732
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.5266
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614289355,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77899.0,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.4732
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.5266
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614290408,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77897.84,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47411
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52552
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614291539,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77901.4,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47522
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52478
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614292340,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77905.73,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47522
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52478
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614293428,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77905.88,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47658
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.008,
+    "spread_pct": 0.13333333333333333,
+    "delta": -0.52342
+   },
+   "balance_usd": 9391.3586865
+  },
+  {
+   "t_ms": 1793614294574,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77905.41,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47653
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52347
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614295385,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77906.13,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47653
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52347
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614296496,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77906.1,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47678
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52322
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614297362,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77907.35,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.4768
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52321
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614298478,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77907.35,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47717
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52283
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614299579,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77910.81,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47718
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52252
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614300429,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77919.58,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.4782
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.5218
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614301538,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77918.85,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.4783
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51909
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614302354,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77922.28,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.4807
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.5193
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614303424,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77923.6,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48174
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51826
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614304535,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77923.07,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48194
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51806
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614305340,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77926.22,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48194
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51806
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614306420,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77930.59,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48194
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51705
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614307551,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77933.2,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48434
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51489
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614308375,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77933.11,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48434
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51489
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614309484,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77932.08,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48512
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51488
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614310328,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77932.34,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48514
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51517
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614311424,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77932.34,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48495
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51505
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614312499,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77932.43,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48495
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51505
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614313347,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77932.43,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48503
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51497
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614314430,
+   "status": "error",
+   "index_usd": 77932.43,
+   "confidence_call": null,
+   "confidence_put": null,
+   "best_call": null,
+   "best_put": null,
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614315519,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77932.11,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48526
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51474
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614316340,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77932.02,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48526
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51496
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614317416,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77931.76,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48504
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51496
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614318508,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77930.13,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48507
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51501
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614319341,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77930.85,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48497
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51551
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614320418,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77931.49,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48441
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51537
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614321507,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77931.8,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48463
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51518
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614322340,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77931.67,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48482
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51509
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614323443,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77931.85,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48491
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51513
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614324554,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77930.34,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48487
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51508
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614325388,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77933.66,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48492
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51553
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614326497,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77933.38,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48447
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51454
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614327354,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77933.48,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48544
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51465
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614328466,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77933.48,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48536
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51464
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614329547,
+   "status": "error",
+   "index_usd": 77933.48,
+   "confidence_call": null,
+   "confidence_put": null,
+   "best_call": null,
+   "best_put": null,
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614330337,
+   "status": "error",
+   "index_usd": 77933.48,
+   "confidence_call": null,
+   "confidence_put": null,
+   "best_call": null,
+   "best_put": null,
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614331402,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77937.84,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0036,
+    "ask": 0.004,
+    "spread_pct": 0.10526315789473689,
+    "delta": 0.34027
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.0065,
+    "ask": 0.0075,
+    "spread_pct": 0.14285714285714288,
+    "delta": -0.51473
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614332514,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77942.18,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0036,
+    "ask": 0.004,
+    "spread_pct": 0.10526315789473689,
+    "delta": 0.34277
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.0065,
+    "ask": 0.0075,
+    "spread_pct": 0.14285714285714288,
+    "delta": -0.51202
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614333349,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77942.04,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0036,
+    "ask": 0.004,
+    "spread_pct": 0.10526315789473689,
+    "delta": 0.34277
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.0065,
+    "ask": 0.0075,
+    "spread_pct": 0.14285714285714288,
+    "delta": -0.51202
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614334457,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77940.98,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0036,
+    "ask": 0.004,
+    "spread_pct": 0.10526315789473689,
+    "delta": 0.34284
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.0065,
+    "ask": 0.0075,
+    "spread_pct": 0.14285714285714288,
+    "delta": -0.51199
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614335546,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77941.45,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0036,
+    "ask": 0.004,
+    "spread_pct": 0.10526315789473689,
+    "delta": 0.34257
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.0065,
+    "ask": 0.0075,
+    "spread_pct": 0.14285714285714288,
+    "delta": -0.51209
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614336393,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77940.59,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0036,
+    "ask": 0.004,
+    "spread_pct": 0.10526315789473689,
+    "delta": 0.34257
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.0065,
+    "ask": 0.0075,
+    "spread_pct": 0.14285714285714288,
+    "delta": -0.51209
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614337490,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77939.52,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0036,
+    "ask": 0.004,
+    "spread_pct": 0.10526315789473689,
+    "delta": 0.3427
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.0065,
+    "ask": 0.0075,
+    "spread_pct": 0.14285714285714288,
+    "delta": -0.51236
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614338576,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77939.89,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0036,
+    "ask": 0.004,
+    "spread_pct": 0.10526315789473689,
+    "delta": 0.34215
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.0065,
+    "ask": 0.0075,
+    "spread_pct": 0.14285714285714288,
+    "delta": -0.51255
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614339396,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77939.37,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0036,
+    "ask": 0.004,
+    "spread_pct": 0.10526315789473689,
+    "delta": 0.34215
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.0065,
+    "ask": 0.0075,
+    "spread_pct": 0.14285714285714288,
+    "delta": -0.51255
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614340471,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77940.06,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78500-C",
+    "probability": 0.0,
+    "bid": 0.0036,
+    "ask": 0.004,
+    "spread_pct": 0.10526315789473689,
+    "delta": 0.34212
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.0065,
+    "ask": 0.0075,
+    "spread_pct": 0.14285714285714288,
+    "delta": -0.5127
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614341570,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77936.77,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.4873
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51249
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614342388,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77932.57,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48652
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51348
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614343474,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77932.72,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48645
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.5148
+   },
+   "balance_usd": 9271.3843551
+  },
+  {
+   "t_ms": 1793614344366,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77931.92,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48519
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51477
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614345447,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77932.26,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48523
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51502
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614346560,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77932.26,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48498
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51492
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614347405,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77932.26,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48507
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51497
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614348483,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77931.69,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48503
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51496
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614349590,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77933.27,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48488
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51465
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614350411,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77933.27,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48488
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51465
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614351546,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77931.97,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48532
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51507
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614352382,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77932.78,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48532
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51507
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614353516,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77933.09,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48517
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51483
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614354376,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77934.75,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48517
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51475
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614355483,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77935.58,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48523
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51427
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614356332,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77935.66,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.4857
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51405
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614357492,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77935.87,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48594
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51408
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614358578,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77934.18,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48589
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51405
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614359429,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77934.57,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48591
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51459
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614360535,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77934.48,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48539
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.5145
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614361352,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77931.63,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48548
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51455
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614362479,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77928.51,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48458
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51542
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614363327,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77928.51,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48448
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51644
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614364490,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77925.23,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48322
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51678
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614365549,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77927.26,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48248
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51752
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614366391,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77927.22,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48248
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51698
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614367506,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77927.22,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48295
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51706
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614368337,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77926.4,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48295
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51706
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614369450,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77919.44,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48293
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51746
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614370304,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77912.03,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48248
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.51959
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614371437,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77909.44,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.48029
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52192
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614372523,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77910.04,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47727
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52273
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614373340,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77908.79,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47727
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52256
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614374493,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77908.79,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47743
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52295
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614375581,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77910.81,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47743
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52295
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614376397,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77910.39,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47705
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52235
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614377489,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77911.11,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47764
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52249
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614378576,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77911.1,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47751
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52228
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614379406,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77911.1,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47771
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52229
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614380523,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77908.98,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.4777
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52256
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614381343,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77910.86,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47744
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52294
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614382453,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77910.69,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47707
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52237
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614383560,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77911.55,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47757
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52218
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614384396,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77911.11,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47757
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52218
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614385484,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77911.11,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47782
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52233
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614386318,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77911.11,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47782
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52233
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614387425,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77910.49,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47766
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52219
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614388537,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77910.51,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47781
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52255
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614389364,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77910.51,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47745
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52255
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614390456,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77909.91,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47745
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52289
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614391589,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77909.91,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47745
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52289
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614392444,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77909.91,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47711
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52272
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614393506,
+   "status": "error",
+   "index_usd": 77909.91,
+   "confidence_call": null,
+   "confidence_put": null,
+   "best_call": null,
+   "best_put": null,
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614394569,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77908.57,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47728
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52272
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614395399,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77908.57,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47729
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52272
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614396490,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77906.58,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47686
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52314
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614397596,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77905.4,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47666
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52334
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614398435,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77905.4,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47666
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52381
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614399547,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77905.02,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47619
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52417
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614400399,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77905.02,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47583
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52424
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614401544,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77904.3,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47572
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52486
+   },
+   "balance_usd": 9219.9460239
+  },
+  {
+   "t_ms": 1793614402365,
+   "status": "waiting_for_opportunity",
+   "index_usd": 77904.3,
+   "confidence_call": 0.0,
+   "confidence_put": 0.0,
+   "best_call": {
+    "instrument": "BTC-3NOV26-78000-C",
+    "probability": 0.0,
+    "bid": 0.006,
+    "ask": 0.0065,
+    "spread_pct": 0.07999999999999993,
+    "delta": 0.47572
+   },
+   "best_put": {
+    "instrument": "BTC-3NOV26-78000-P",
+    "probability": 0.0,
+    "bid": 0.007,
+    "ask": 0.0075,
+    "spread_pct": 0.06896551724137925,
+    "delta": -0.52486
+   },
+   "balance_usd": 9219.9460239
+  }
+ ],
+ "trades": [
+  {
+   "id": 1,
+   "signal_id": null,
+   "is_test": 1,
+   "side": "CALL",
+   "instrument": "BTC-3NOV26-78000-C",
+   "contracts": 1.7,
+   "requested_contracts": 1.7,
+   "allocation_usd": 1000.0,
+   "model_probability": 0.0,
+   "signal_ms": 1793612820018,
+   "entry_fill_ms": 1793612820167,
+   "entry_price_btc": 0.0075,
+   "entry_index_usd": 78019.6,
+   "entry_cost_usd": 994.7499,
+   "entry_fee_usd": 39.789995999999995,
+   "exit_start_ms": 1793612820176,
+   "exit_fill_ms": 1793612820325,
+   "exit_price_btc": 0.006999999999999999,
+   "exit_index_usd": 78019.6,
+   "exit_value_usd": 928.43324,
+   "exit_fee_usd": 39.789995999999995,
+   "holding_ms": 158,
+   "gross_pnl_usd": -66.31666000000007,
+   "net_pnl_usd": -145.89665200000007,
+   "exit_reason": "stop_loss",
+   "status": "closed",
+   "balance_before_usd": 10000.0,
+   "balance_after_usd": 9854.103348
+  },
+  {
+   "id": 2,
+   "signal_id": null,
+   "is_test": 1,
+   "side": "CALL",
+   "instrument": "BTC-3NOV26-78000-C",
+   "contracts": 0.6,
+   "requested_contracts": 1.6,
+   "allocation_usd": 985.4103348000001,
+   "model_probability": 0.0,
+   "signal_ms": 1793613258766,
+   "entry_fill_ms": 1793613258920,
+   "entry_price_btc": 0.0075,
+   "entry_index_usd": 78032.25,
+   "entry_cost_usd": 351.14512499999995,
+   "entry_fee_usd": 14.045805,
+   "exit_start_ms": 1793613258925,
+   "exit_fill_ms": 1793613259085,
+   "exit_price_btc": 0.007,
+   "exit_index_usd": 78032.25,
+   "exit_value_usd": 327.73544999999996,
+   "exit_fee_usd": 14.045805,
+   "holding_ms": 165,
+   "gross_pnl_usd": -23.409674999999993,
+   "net_pnl_usd": -51.501284999999996,
+   "exit_reason": "stop_loss",
+   "status": "closed",
+   "balance_before_usd": 9854.103348,
+   "balance_after_usd": 9802.602063
+  },
+  {
+   "id": 3,
+   "signal_id": null,
+   "is_test": 1,
+   "side": "CALL",
+   "instrument": "BTC-3NOV26-78500-C",
+   "contracts": 3.3,
+   "requested_contracts": 3.3,
+   "allocation_usd": 980.2602063,
+   "model_probability": 0.0,
+   "signal_ms": 1793614193820,
+   "entry_fill_ms": 1793614193967,
+   "entry_price_btc": 0.0038,
+   "entry_index_usd": 77884.01,
+   "entry_cost_usd": 976.6654853999999,
+   "entry_fee_usd": 77.10516989999998,
+   "exit_start_ms": 1793614193975,
+   "exit_fill_ms": 1793614194134,
+   "exit_price_btc": 0.0034,
+   "exit_index_usd": 77883.94,
+   "exit_value_usd": 873.8578067999999,
+   "exit_fee_usd": 77.10510059999999,
+   "holding_ms": 167,
+   "gross_pnl_usd": -102.80767859999992,
+   "net_pnl_usd": -257.0179490999999,
+   "exit_reason": "stop_loss",
+   "status": "closed",
+   "balance_before_usd": 9802.602063,
+   "balance_after_usd": 9545.5841139
+  },
+  {
+   "id": 4,
+   "signal_id": null,
+   "is_test": 1,
+   "side": "CALL",
+   "instrument": "BTC-3NOV26-78000-C",
+   "contracts": 1.8,
+   "requested_contracts": 1.8,
+   "allocation_usd": 954.5584113900001,
+   "model_probability": 0.0,
+   "signal_ms": 1793614243733,
+   "entry_fill_ms": 1793614243889,
+   "entry_price_btc": 0.0065,
+   "entry_index_usd": 77891.63,
+   "entry_cost_usd": 911.332071,
+   "entry_fee_usd": 42.061480200000005,
+   "exit_start_ms": 1793614243894,
+   "exit_fill_ms": 1793614244049,
+   "exit_price_btc": 0.006,
+   "exit_index_usd": 77891.63,
+   "exit_value_usd": 841.2296040000001,
+   "exit_fee_usd": 42.061480200000005,
+   "holding_ms": 160,
+   "gross_pnl_usd": -70.10246699999993,
+   "net_pnl_usd": -154.22542739999994,
+   "exit_reason": "stop_loss",
+   "status": "closed",
+   "balance_before_usd": 9545.5841139,
+   "balance_after_usd": 9391.3586865
+  },
+  {
+   "id": 5,
+   "signal_id": null,
+   "is_test": 1,
+   "side": "CALL",
+   "instrument": "BTC-3NOV26-78000-C",
+   "contracts": 1.4,
+   "requested_contracts": 1.8,
+   "allocation_usd": 939.13586865,
+   "model_probability": 0.0,
+   "signal_ms": 1793614293686,
+   "entry_fill_ms": 1793614293857,
+   "entry_price_btc": 0.0065,
+   "entry_index_usd": 77905.41,
+   "entry_cost_usd": 708.939231,
+   "entry_fee_usd": 32.7202722,
+   "exit_start_ms": 1793614293862,
+   "exit_fill_ms": 1793614294026,
+   "exit_price_btc": 0.006,
+   "exit_index_usd": 77905.41,
+   "exit_value_usd": 654.405444,
+   "exit_fee_usd": 32.7202722,
+   "holding_ms": 169,
+   "gross_pnl_usd": -54.53378699999996,
+   "net_pnl_usd": -119.97433139999995,
+   "exit_reason": "stop_loss",
+   "status": "closed",
+   "balance_before_usd": 9391.3586865,
+   "balance_after_usd": 9271.3843551
+  },
+  {
+   "id": 6,
+   "signal_id": null,
+   "is_test": 1,
+   "side": "CALL",
+   "instrument": "BTC-3NOV26-78000-C",
+   "contracts": 0.6,
+   "requested_contracts": 1.8,
+   "allocation_usd": 927.1384355100001,
+   "model_probability": 0.0,
+   "signal_ms": 1793614343731,
+   "entry_fill_ms": 1793614343898,
+   "entry_price_btc": 0.0065,
+   "entry_index_usd": 77932.72,
+   "entry_cost_usd": 303.937608,
+   "entry_fee_usd": 14.027889599999998,
+   "exit_start_ms": 1793614343904,
+   "exit_fill_ms": 1793614344069,
+   "exit_price_btc": 0.006,
+   "exit_index_usd": 77931.92,
+   "exit_value_usd": 280.554912,
+   "exit_fee_usd": 14.027745599999998,
+   "holding_ms": 171,
+   "gross_pnl_usd": -23.38269600000001,
+   "net_pnl_usd": -51.43833120000001,
+   "exit_reason": "stop_loss",
+   "status": "closed",
+   "balance_before_usd": 9271.3843551,
+   "balance_after_usd": 9219.9460239
+  }
+ ],
+ "signals": {
+  "evaluated": 1336,
+  "accepted": 0,
+  "max_probability": 0.0
+ }
+}

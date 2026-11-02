@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Services\EngineRepository;
+use App\Services\EngineSource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class TradeController extends Controller
 {
-    public function __construct(private readonly EngineRepository $engine) {}
+    public function __construct(private readonly EngineSource $engine) {}
 
     public function index(Request $request): JsonResponse
     {

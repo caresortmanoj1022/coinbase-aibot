@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Services\EngineRepository;
+use App\Services\EngineSource;
+use App\Services\ReplayEngineSource;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -14,7 +17,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(EngineSource::class, fn () => config('engine.mode') === 'replay'
+            ? new ReplayEngineSource(config('engine.replay_file'))
+            : new EngineRepository);
     }
 
     /**
