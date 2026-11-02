@@ -19,6 +19,8 @@ class BotController extends Controller
 
         return response()->json([
             'mode' => 'paper',
+            'replay' => (bool) ($state['replay'] ?? false),
+            'recorded_at' => $state['recorded_at'] ?? null,
             'engine_online' => $state['engine_online'] ?? false,
             'market_data_connected' => (bool) ($state['connected'] ?? false),
             'exchange_account_connected' => false, // no Coinbase account connected in the prototype
@@ -74,6 +76,13 @@ class BotController extends Controller
         abort_if($cmd === null, 404);
 
         return response()->json($cmd);
+    }
+
+    public function marketHistory(Request $request): JsonResponse
+    {
+        $data = $request->validate(['seconds' => ['sometimes', 'integer', 'min:10', 'max:600']]);
+
+        return response()->json(['samples' => $this->engine->marketHistory($data['seconds'] ?? 180)]);
     }
 
     public function activePosition(): JsonResponse

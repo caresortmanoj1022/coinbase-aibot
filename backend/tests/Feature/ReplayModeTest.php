@@ -46,6 +46,15 @@ class ReplayModeTest extends TestCase
             ->assertJson(['total_trades' => $page->json('total')]);
     }
 
+    public function test_market_history_returns_recent_samples(): void
+    {
+        $samples = $this->actingAs($this->owner())->getJson('/api/v1/market/history?seconds=60')
+            ->assertOk()->json('samples');
+        $this->assertCount(60, $samples);
+        $this->assertGreaterThan(0, $samples[0]['price']);
+        $this->assertLessThan($samples[59]['t_ms'], $samples[0]['t_ms']);
+    }
+
     public function test_bot_commands_are_refused(): void
     {
         $this->actingAs($this->owner())->postJson('/api/v1/bot/start')->assertStatus(409);

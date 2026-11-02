@@ -18,6 +18,7 @@ Route::prefix('v1')->group(function () {
             ->whereIn('command', ['start', 'stop', 'emergency-stop', 'test-trade']);
         Route::get('/bot/commands/{id}', [BotController::class, 'commandStatus'])->whereNumber('id');
         Route::get('/positions/active', [BotController::class, 'activePosition']);
+        Route::get('/market/history', [BotController::class, 'marketHistory']);
 
         Route::get('/trades', [TradeController::class, 'index']);
         Route::get('/trades/{id}', [TradeController::class, 'show'])->whereNumber('id');

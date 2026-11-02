@@ -25,4 +25,7 @@ interface EngineSource
     public function trade(int $id): ?array;
 
     public function performance(bool $includeTest): array;
+
+    /** @return list<array{t_ms: int, price: float}> BTC index samples, oldest first */
+    public function marketHistory(int $seconds): array;
 }

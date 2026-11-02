@@ -115,6 +115,25 @@ class ReplayEngineSource implements EngineSource
         );
     }
 
+    public function marketHistory(int $seconds): array
+    {
+        $timeline = $this->session['timeline'];
+        $n = count($timeline);
+        if ($n === 0) {
+            return [];
+        }
+        $count = min($seconds, $n);
+        $cursor = now()->getTimestamp() % $n;
+        $nowMs = now()->getTimestampMs();
+        $out = [];
+        for ($i = $count - 1; $i >= 0; $i--) {
+            $sample = $timeline[(($cursor - $i) % $n + $n) % $n];
+            $out[] = ['t_ms' => $nowMs - $i * 1000, 'price' => (float) $sample['index_usd']];
+        }
+
+        return $out;
+    }
+
     private function tradeRows(bool $includeTest): Collection
     {
         return collect($this->session['trades'])->filter(fn ($t) => $includeTest || ! $t['is_test']);

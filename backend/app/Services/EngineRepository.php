@@ -75,6 +75,19 @@ class EngineRepository implements EngineSource
         return $row ? (array) $row : null;
     }
 
+    public function marketHistory(int $seconds): array
+    {
+        // The engine logs one CALL signal per second together with the index price.
+        return $this->db()->table('signals')
+            ->where('side', 'CALL')
+            ->where('ts_ms', '>=', now()->getTimestampMs() - $seconds * 1000)
+            ->whereNotNull('index_price')
+            ->orderBy('ts_ms')
+            ->get(['ts_ms', 'index_price'])
+            ->map(fn ($r) => ['t_ms' => (int) $r->ts_ms, 'price' => (float) $r->index_price])
+            ->all();
+    }
+
     public function performance(bool $includeTest): array
     {
         $trades = $this->db()->table('paper_trades')
