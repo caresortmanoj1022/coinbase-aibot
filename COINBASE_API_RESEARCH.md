@@ -28,6 +28,20 @@
 
 ---
 
+## 0. Update 2026-11-03: the client is US-based
+
+Coinbase's own announcements set what a US client can use:
+
+| Who | BTC options through Coinbase | Source |
+|---|---|---|
+| US institutions (Coinbase Financial Markets, CFTC-regulated FCM) | Available since 29 May 2026, routed to Deribit | [Coinbase blog](https://www.coinbase.com/blog/coinbase-brings-global-crypto-derivatives-to-us-market), [Cointelegraph](https://cointelegraph.com/news/coinbase-deribit-us-crypto-options-perpetual-futures) |
+| Coinbase Prime clients | "Expected in the coming weeks" (as of 7 Oct 2026) | [Coinbase blog](https://www.coinbase.com/blog/coinbase-is-building-the-most-complete-trading-platform) |
+| US retail (individuals) | Planned "later this year"; no date announced | same |
+| Non-US Global Derivatives gateway / Deribit direct | Not for US persons. No VPN or geo workaround will be built | §2 |
+| US retail today | CFTC-regulated BTC futures (incl. perpetual-style) on Coinbase Advanced | §2 |
+
+Consequences: an individual US account cannot trade BTC options through the API today. Milestone 2 (data, backtests, paper trading, read-only account link) does not depend on it; Milestone 3 does. Ask the client whether the account is personal or a company (institutional/Prime onboarding is a possible path for a company), and whether US BTC futures on Coinbase are acceptable as an alternative instrument (needs written approval). **To verify on the client's account:** product access shown in their Coinbase settings.
+
 ## 1A. Direct answers to the Phase 1 questions
 
 | # | Question | Answer |
