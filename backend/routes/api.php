@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BotController;
 use App\Http\Controllers\Api\TradeController;
+use App\Http\Controllers\Api\WalletController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -19,6 +20,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/bot/commands/{id}', [BotController::class, 'commandStatus'])->whereNumber('id');
         Route::get('/positions/active', [BotController::class, 'activePosition']);
         Route::get('/market/history', [BotController::class, 'marketHistory']);
+
+        Route::get('/wallet', [WalletController::class, 'show']);
+        Route::get('/wallet/{account}/addresses', [WalletController::class, 'addresses'])->where('account', '[A-Za-z0-9-]{1,64}');
+        Route::get('/wallet/{account}/transactions', [WalletController::class, 'transactions'])->where('account', '[A-Za-z0-9-]{1,64}');
 
         Route::get('/trades', [TradeController::class, 'index']);
         Route::get('/trades/{id}', [TradeController::class, 'show'])->whereNumber('id');

@@ -85,3 +85,5 @@ Engine publishes state and position ticks to a Redis Stream. A Laravel worker re
 | ADR-5 | Laravel Reverb for app WebSockets | Proposed |
 | ADR-6 | TimescaleDB for tick storage | Proposed |
 | ADR-7 | Venue: Coinbase Global Derivatives gateway vs Deribit direct vs Prime | **Blocked on client** |
+| ADR-8 | Assets page: Laravel holds a separate **View-only** CDP key and calls only documented read endpoints (`GET /v2/accounts`, `/v2/accounts/:id/transactions`, and `/v2/accounts/:id/addresses`, which appears in Coinbase's auth example but has no reference page). It never creates addresses or moves funds, and never shows an address that did not come from Coinbase. The engine's trading key stays separate. Address listing must be confirmed on the client's real account | Accepted |
+| ADR-9 | No custodial deposit flow (platform-held addresses crediting user balances). Funds stay in the owner's Coinbase account | Accepted |

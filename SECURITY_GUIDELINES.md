@@ -1,5 +1,6 @@
 # Security Guidelines
 
+- **Wallet (Assets page) key:** a separate CDP key with *View* only, used by Laravel for balances, the owner's existing deposit addresses and history. Owner-only API routes; each address view is audit-logged. Deposit addresses are only ever shown as returned by Coinbase, never generated, cached long-term or substituted.
 - **Exchange keys:** created by the account owner with *view + trade* only. **Never transfer/withdraw.** Use IP allow-listing to the engine server where supported.
 - **Storage:** keys are encrypted at rest (libsodium sealed box; key-encryption key held outside the DB in a secrets manager or env on the engine host). Only the engine decrypts them. They are never returned by any API and never logged.
 - **Mobile app:** holds only a short-lived Sanctum token in Keychain/Keystore. No exchange secrets, ever. TLS everywhere, with certificate pinning in release builds.

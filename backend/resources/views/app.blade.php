@@ -147,6 +147,19 @@ tbody tr { transition:background .12s; } tbody tr.click { cursor:pointer; } tbod
 .empty { padding:36px 10px; text-align:center; color:var(--muted); }
 .empty b { display:block; color:var(--text); font-size:15px; margin-bottom:6px; }
 
+/* assets */
+.btn.sm { padding:7px 12px; font-size:12.5px; border-radius:10px; }
+a.btn { text-decoration:none; }
+.coin { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-size:10.5px; font-weight:800; background:linear-gradient(135deg,#2b5ce6,#a78bfa); flex:none; }
+.select { width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--line2); background:var(--panel); color:var(--text); font:inherit; }
+.addr { padding:18px; border-radius:16px; background:var(--panel); border:1px solid var(--line); margin-bottom:14px; }
+.qr { width:220px; height:220px; margin:0 auto; padding:10px; background:#fff; border-radius:16px; }
+.qr img { display:block; width:200px; height:200px; }
+.addr-row { display:flex; gap:10px; align-items:center; margin-top:6px; }
+.addr-row code { flex:1; min-width:0; overflow-wrap:anywhere; font:600 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; background:var(--bg2); border:1px solid var(--line); padding:10px 12px; border-radius:10px; }
+.warn { display:flex; gap:10px; margin-top:14px; font-size:12.5px; color:#f7c56b; background:rgba(245,165,36,.07); border:1px solid rgba(245,165,36,.25); padding:10px 12px; border-radius:12px; }
+.warn svg { flex:none; margin-top:2px; }
+
 /* drawer, modal, toast */
 .scrim { position:fixed; inset:0; background:rgba(3,5,9,.6); backdrop-filter:blur(2px); z-index:20; animation:fade .15s; }
 .drawer { position:fixed; top:0; right:0; bottom:0; width:min(440px, 100%); background:var(--bg2); border-left:1px solid var(--line); z-index:21; overflow-y:auto; padding:24px; animation:slide .2s ease-out; }
@@ -254,6 +267,7 @@ const API = @json(url('/api/v1'));
 const PAGES = [
   ['dashboard', 'Dashboard', 'grid', 'Home'], ['controls', 'Bot controls', 'sliders', 'Controls'], ['active', 'Active trade', 'timer', 'Active'],
   ['history', 'Trade history', 'list', 'History'], ['performance', 'Performance', 'chart', 'Stats'],
+  ['assets', 'Assets', 'wallet', 'Assets', 'owner'],
 ];
 const ICONS = {
   logo: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M7 4v3M7 15v5M17 3v4M17 13v4"/><rect x="5" y="7" width="4" height="8" rx="1" fill="#fff"/><rect x="15" y="7" width="4" height="6" rx="1" fill="#fff"/></svg>',
@@ -280,6 +294,8 @@ const ICONS = {
   pause: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
   alert: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>',
   replay: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  download: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>',
   x: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
 };
 
@@ -378,7 +394,9 @@ async function showApp() {
   $('login').classList.add('hidden'); $('app').classList.remove('hidden');
   $('userEmail').textContent = user?.email || ''; $('userRole').textContent = user?.role || '';
   $('avatar').textContent = (user?.email || '?').charAt(0).toUpperCase();
-  const navHtml = (short) => PAGES.map(([id, title, ic, shortTitle]) => `<button data-page="${id}" class="${id === page ? 'active' : ''}">${icon(ic)}<span>${short ? shortTitle : title}</span></button>`).join('');
+  const visible = PAGES.filter(p => !p[4] || p[4] === user?.role);
+  if (!visible.some(p => p[0] === page)) page = 'dashboard';
+  const navHtml = (short) => visible.map(([id, title, ic, shortTitle]) => `<button data-page="${id}" class="${id === page ? 'active' : ''}">${icon(ic)}<span>${short ? shortTitle : title}</span></button>`).join('');
   $('nav').innerHTML = navHtml(false); $('bnav').innerHTML = navHtml(true);
   document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => go(b.dataset.page));
   try { prices = (await api('/market/history?seconds=180')).samples.map(s => s.price); } catch (e) { prices = []; }
@@ -407,6 +425,7 @@ async function poll(force) {
     else if (page === 'active') { await renderActive(force); }
     else if (page === 'history') { if (force || tickN % 5 === 0) { tradesCache = (await api('/trades?per_page=100')).data; renderHistory(); } }
     else if (page === 'performance') { if (force || tickN % 5 === 0) renderPerformance(await api('/performance' + (perfIncludeTest ? '?include_test=1' : ''))); }
+    else if (page === 'assets') { if (force || tickN % 20 === 0) await renderAssets(); }
   } catch (e) { if (force) $('page').innerHTML = `<div class="empty"><b>Could not load data</b>${esc(e.message)}</div>`; }
 }
 
@@ -634,6 +653,94 @@ function renderPerformance(p) {
   </div>
   <div class="explain" style="margin-top:16px">Paper-trading results on real market prices, not live trading results. Test trades are excluded unless selected above.</div>`;
   document.querySelectorAll('[data-perf]').forEach(b => b.onclick = async () => { perfIncludeTest = b.dataset.perf === '1'; if (!tradesCache.length) tradesCache = (await api('/trades?per_page=100')).data; poll(true); });
+}
+
+/* ---------- assets (owner's own Coinbase wallet, read-only) ---------- */
+const COINBASE_URL = 'https://www.coinbase.com/';
+async function renderAssets() {
+  let w;
+  try { w = await api('/wallet'); }
+  catch (e) { $('page').innerHTML = `<div class="card"><div class="empty"><b>Couldn't load your wallet</b>${esc(e.message)}</div></div>`; return; }
+  const paper = `<div class="card c5"><div class="card-h"><h3>Paper trading balance</h3><span class="r chip TEST">SIMULATED</span></div>
+    <div class="big num">${usd(w.paper?.balance_usd)}</div>
+    <div class="explain">Used by the bot while it runs in paper mode. It is not money in your Coinbase account.</div></div>`;
+  if (!w.connected) {
+    const step = (n, t, s) => `<div class="step done"><div class="b"></div><div><b>${t}</b><span class="t">${s}</span></div><span class="t num">${n}</span></div>`;
+    $('page').innerHTML = `<div class="grid">${paper}
+      <div class="card c7"><div class="card-h"><h3>Connect your Coinbase account</h3><span class="r chip" style="background:rgba(139,148,167,.15);color:var(--muted)">NOT CONNECTED</span></div>
+        <div class="timeline">
+          ${step('1', 'Create an API key in Coinbase', 'Coinbase Developer Platform → API keys. Choose the ECDSA signature type and give it the <b>View</b> permission only.')}
+          ${step('2', 'Send the key to your administrator', 'They add the key name and private key to the server settings. Never paste it into chat or email unencrypted.')}
+          ${step('3', 'Your wallet appears here', 'Balances, your own deposit addresses with QR codes, and your deposit and withdrawal history.')}
+        </div>
+        <div class="note" style="color:var(--muted);border-color:var(--line);background:var(--panel2)">Deposits and withdrawals happen in your own Coinbase account. This app never shows a deposit address that did not come from Coinbase, and it cannot send or withdraw funds.</div>
+      </div></div>`;
+    return;
+  }
+  const rows = w.accounts.map(a => `<tr>
+    <td><div style="display:flex;align-items:center;gap:10px"><span class="coin">${esc(a.code.slice(0, 4))}</span><div><b>${esc(a.code)}</b><div class="k">${esc(a.name)}</div></div></div></td>
+    <td class="tr num"><b>${esc(a.balance)}</b></td><td class="tr num hide-sm">${a.usd_estimate == null ? '–' : usd(a.usd_estimate)}</td>
+    <td class="tr"><button class="btn btn-ghost sm" data-deposit="${esc(a.id)}">Deposit</button> <button class="btn btn-ghost sm hide-sm" data-history="${esc(a.id)}">History</button></td></tr>`).join('');
+  $('page').innerHTML = `<div class="grid">
+    <div class="card hero c7"><div class="k" style="color:#aab6cf">Estimated total value</div>
+      <div class="big num" style="margin-top:6px">${usd(w.usd_estimate_total)}</div>
+      <div class="hero-row" style="gap:12px">
+        <button class="btn btn-primary" data-deposit="${esc(w.accounts[0]?.id || '')}">${icon('download')} Deposit</button>
+        <a class="btn btn-ghost" href="${COINBASE_URL}" target="_blank" rel="noopener">${icon('upload')} Withdraw in Coinbase</a>
+      </div>
+      <div class="explain" style="position:relative;z-index:1;color:#aab6cf">Read-only view of your Coinbase account. Estimates use the BTC index and 1:1 for USD stablecoins.</div></div>
+    ${paper}
+    <div class="card c12"><div class="card-h"><h3>Your assets</h3><span class="r muted" style="font-size:12px">From Coinbase · refreshes every 30 s</span></div>
+      ${w.accounts.length ? `<div class="table-wrap"><table><thead><tr><th>Asset</th><th class="tr">Balance</th><th class="tr hide-sm">≈ USD</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">No assets found in this Coinbase account.</div>'}
+    </div></div>`;
+  document.querySelectorAll('[data-deposit]').forEach(b => b.onclick = () => b.dataset.deposit && openDeposit(w.accounts, b.dataset.deposit));
+  document.querySelectorAll('[data-history]').forEach(b => b.onclick = () => openHistory(w.accounts.find(a => a.id === b.dataset.history)));
+}
+
+async function openDeposit(accounts, id) {
+  const a = accounts.find(x => x.id === id); if (!a) return;
+  const options = accounts.map(x => `<option value="${esc(x.id)}" ${x.id === id ? 'selected' : ''}>${esc(x.code)} · ${esc(x.name)}</option>`).join('');
+  $('overlay').innerHTML = `<div class="scrim" data-close></div><aside class="drawer">
+    <div style="display:flex;align-items:center;gap:10px"><b style="font-size:16px">Deposit</b><button class="icon-btn" data-close>${icon('x')}</button></div>
+    <div class="field"><label for="depAsset">Asset</label><select id="depAsset" class="select">${options}</select></div>
+    <div id="depBody" style="margin-top:18px"><div class="empty">Loading your deposit address…</div></div></aside>`;
+  $('overlay').querySelectorAll('[data-close]').forEach(el => el.onclick = () => $('overlay').innerHTML = '');
+  $('depAsset').onchange = e => openDeposit(accounts, e.target.value);
+  let list;
+  try { list = (await api(`/wallet/${encodeURIComponent(id)}/addresses`)).addresses; }
+  catch (e) { $('depBody').innerHTML = `<div class="empty"><b>Couldn't load the address</b>${esc(e.message)}</div>`; return; }
+  if (!list.length) {
+    $('depBody').innerHTML = `<div class="empty"><b>No ${esc(a.code)} deposit address yet</b>Open Coinbase, choose ${esc(a.code)} → Receive to get your address, then come back and refresh.</div>
+      <a class="btn btn-primary btn-block" href="${COINBASE_URL}" target="_blank" rel="noopener">Open Coinbase</a>`;
+    return;
+  }
+  $('depBody').innerHTML = list.map((ad, i) => `<div class="addr">
+      <div class="qr"><img src="${ad.qr}" alt="QR code of the ${esc(a.code)} deposit address" width="200" height="200"></div>
+      <div class="k" style="margin-top:14px">${esc(a.code)} deposit address${ad.network ? ` · <b style="color:var(--text)">${esc(label(ad.network))} network</b>` : ''}</div>
+      <div class="addr-row"><code id="addr${i}">${esc(ad.address)}</code><button class="btn btn-ghost sm" data-copy="${i}">Copy</button></div>
+      <div class="warn">${icon('alert')}<span>Send only <b>${esc(a.code)}</b> to this address${ad.network ? ` on the <b>${esc(label(ad.network))}</b> network` : ''}. Sending another coin or using another network can lose the funds. ${ad.network ? '' : 'Check the network in Coinbase before sending.'}</span></div>
+    </div>`).join('');
+  $('depBody').querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const el = $('addr' + b.dataset.copy);
+    try { await navigator.clipboard.writeText(el.textContent); toast('Address copied'); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Press Ctrl+C to copy the selected address'); }
+  });
+}
+
+async function openHistory(a) {
+  if (!a) return;
+  $('overlay').innerHTML = `<div class="scrim" data-close></div><aside class="drawer" style="width:min(640px,100%)">
+    <div style="display:flex;align-items:center;gap:10px"><b style="font-size:16px">${esc(a.code)} history</b><button class="icon-btn" data-close>${icon('x')}</button></div>
+    <div id="histBody" style="margin-top:18px"><div class="empty">Loading…</div></div></aside>`;
+  $('overlay').querySelectorAll('[data-close]').forEach(el => el.onclick = () => $('overlay').innerHTML = '');
+  let txs;
+  try { txs = (await api(`/wallet/${encodeURIComponent(a.id)}/transactions`)).transactions; }
+  catch (e) { $('histBody').innerHTML = `<div class="empty"><b>Couldn't load the history</b>${esc(e.message)}</div>`; return; }
+  $('histBody').innerHTML = txs.length ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th class="tr">Amount</th><th>Status</th></tr></thead><tbody>${txs.map(t => `<tr>
+      <td class="num">${t.created_at ? esc(new Date(t.created_at).toLocaleString('en-GB', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'})) : '–'}</td>
+      <td>${esc(label(t.type))}${t.hash ? `<div class="k" title="${esc(t.hash)}">${esc(t.hash.slice(0, 10))}…</div>` : ''}</td>
+      <td class="tr num ${cls(parseFloat(t.amount))}"><b>${esc(t.amount ?? '–')} ${esc(t.currency ?? '')}</b>${t.native_amount ? `<div class="k">${esc(t.native_amount)} ${esc(t.native_currency)}</div>` : ''}</td>
+      <td>${esc(label(t.status))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No transactions yet.</div>';
 }
 
 /* ---------- shared bits ---------- */

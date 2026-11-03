@@ -1,0 +1,16 @@
+<?php
+
+return [
+    // CDP API key for the account owner's own Coinbase account. Create it with the "View"
+    // permission only: the app reads balances, deposit addresses and history, and never moves funds.
+    'key_name' => env('COINBASE_API_KEY_NAME'),   // organizations/{org_id}/apiKeys/{key_id}
+    // ES256 (ECDSA) private key in PEM. In .env, write newlines as \n inside double quotes.
+    'private_key' => env('COINBASE_API_PRIVATE_KEY'),
+
+    'base_url' => env('COINBASE_API_BASE', 'https://api.coinbase.com'),
+
+    // Assets shown even with a zero balance.
+    'core_assets' => ['BTC', 'USDC'],
+
+    'cache_seconds' => 30,
+];
