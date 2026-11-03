@@ -2,7 +2,7 @@
 
 Single-purpose platform for automated BTC options (CALL/PUT) trading through Coinbase APIs, with a Flutter mobile app, Laravel backend and Python trading/AI engine.
 
-> **Status: Phase 1 (feasibility) complete. Implementation is blocked pending client decisions.**
+> **Status: Milestone 1 (prototype and research) built; awaiting client acceptance. Milestone 2 starts after approval.**
 > Read [COINBASE_API_RESEARCH.md](COINBASE_API_RESEARCH.md) first.
 > Live trading is disabled by default and will stay disabled until the account owner explicitly enables it.
 
@@ -13,9 +13,11 @@ Runs the full trade lifecycle on **live Deribit public BTC options prices** with
 | Part | Status |
 |---|---|
 | `engine/` Python paper engine | Working. Live feed, baseline model, 97 % filter, 10 % sizing, compounding, 3 % stop, 15 s exit, partial fills, emergency stop, restart recovery. 14 tests |
-| `backend/` Laravel 12 API | Working. Sanctum login, owner/viewer roles, audit log, dashboard/bot/trades/performance endpoints. 7 tests |
-| Browser demo of the app screens | `backend/resources/views/app.blade.php`, using the same API the Flutter app will use |
-| `mobile/` Flutter app | Not started. Flutter SDK not yet installed on this machine |
+| `backend/` Laravel 12 API | Working. Sanctum login, owner/viewer roles, audit log, dashboard/bot/trades/performance, read-only Coinbase wallet, study, replay mode. 20 tests |
+| Web dashboard | `backend/resources/views/app.blade.php`: dashboard, controls, active trade, history, performance, holding-time study, assets |
+| `mobile/` Flutter app | Offline demo APK (7 screens incl. Study), built by GitHub Actions (`.github/workflows/build-android-apk.yml`) |
+| Test server | cPanel package from `infra/build-cpanel.sh` (replay mode), see DEPLOYMENT_GUIDE.md |
+| Holding-time study | `engine/tools/horizon_study.py`; 1,056 simulated trades, 0 winners at 15 s to 15 min |
 
 ### Run it
 ```powershell
