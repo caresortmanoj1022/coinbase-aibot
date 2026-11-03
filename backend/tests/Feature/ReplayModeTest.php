@@ -55,6 +55,15 @@ class ReplayModeTest extends TestCase
         $this->assertLessThan($samples[59]['t_ms'], $samples[0]['t_ms']);
     }
 
+    public function test_holding_time_study_is_served_to_any_signed_in_user(): void
+    {
+        $this->getJson('/api/v1/studies/holding-time')->assertUnauthorized();
+        $viewer = User::create(['name' => 'v', 'email' => 'v@example.com', 'password' => 'correct-horse-battery', 'role' => 'viewer']);
+        $res = $this->actingAs($viewer)->getJson('/api/v1/studies/holding-time')->assertOk();
+        $this->assertCount(6, $res->json('results'));
+        $this->assertSame(array_sum(array_column($res->json('results'), 'trades')), count($res->json('trades')));
+    }
+
     public function test_bot_commands_are_refused(): void
     {
         $this->actingAs($this->owner())->postJson('/api/v1/bot/start')->assertStatus(409);

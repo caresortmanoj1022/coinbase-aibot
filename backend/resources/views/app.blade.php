@@ -267,6 +267,7 @@ const API = @json(url('/api/v1'));
 const PAGES = [
   ['dashboard', 'Dashboard', 'grid', 'Home'], ['controls', 'Bot controls', 'sliders', 'Controls'], ['active', 'Active trade', 'timer', 'Active'],
   ['history', 'Trade history', 'list', 'History'], ['performance', 'Performance', 'chart', 'Stats'],
+  ['study', 'Holding-time study', 'flask', 'Study'],
   ['assets', 'Assets', 'wallet', 'Assets', 'owner'],
 ];
 const ICONS = {
@@ -426,6 +427,7 @@ async function poll(force) {
     else if (page === 'history') { if (force || tickN % 5 === 0) { tradesCache = (await api('/trades?per_page=100')).data; renderHistory(); } }
     else if (page === 'performance') { if (force || tickN % 5 === 0) renderPerformance(await api('/performance' + (perfIncludeTest ? '?include_test=1' : ''))); }
     else if (page === 'assets') { if (force || tickN % 20 === 0) await renderAssets(); }
+    else if (page === 'study') { if (force) renderStudy(studyCache ??= await api('/studies/holding-time')); }
   } catch (e) { if (force) $('page').innerHTML = `<div class="empty"><b>Could not load data</b>${esc(e.message)}</div>`; }
 }
 
@@ -653,6 +655,73 @@ function renderPerformance(p) {
   </div>
   <div class="explain" style="margin-top:16px">Paper-trading results on real market prices, not live trading results. Test trades are excluded unless selected above.</div>`;
   document.querySelectorAll('[data-perf]').forEach(b => b.onclick = async () => { perfIncludeTest = b.dataset.perf === '1'; if (!tradesCache.length) tradesCache = (await api('/trades?per_page=100')).data; poll(true); });
+}
+
+/* ---------- holding-time study (recorded research results) ---------- */
+let studyCache = null;
+const STUDY_ORDER = ['15 s', '30 s', '60 s', '120 s', '5 min', '15 min'];
+function renderStudy(s) {
+  const rows = STUDY_ORDER.map(h => s.results.find(r => r.holding_time === h)).filter(Boolean);
+  const sum = k => rows.reduce((t, r) => t + Number(r[k]), 0);
+  const n = sum('trades'), avg = rows.reduce((t, r) => t + r.avg_result_pct * r.trades, 0) / n;
+  const when = `${new Date(s.started_at).toLocaleString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC'})} to ${new Date(s.finished_at).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', timeZone: 'UTC'})} UTC`;
+  const table = rows.map(r => `<tr><td><b>${esc(r.holding_time)}</b></td><td class="tr num">${r.trades}</td><td class="tr num neg">${pct(r.win_rate)}</td>
+    <td class="tr num neg"><b>${pct(r.avg_result_pct)}</b></td><td class="tr num hide-sm">${pct(r.best_result_pct)}</td><td class="tr num hide-sm">${pct(r.worst_result_pct)}</td>
+    <td class="tr num neg hide-sm">${pct(r.win_rate_stop7)}</td><td class="tr num hide-sm">${pct(r.stop7_triggered_share, 0)}</td><td class="tr num">${pct(r.ai_share_ge_93)}</td></tr>`).join('');
+  $('page').innerHTML = `
+    <div class="card hero" style="margin-bottom:18px"><div class="k" style="color:#aab6cf">Paper-trading research · ${esc(when)}</div>
+      <div style="font-size:24px;font-weight:800;letter-spacing:-.4px;margin-top:6px;position:relative;z-index:1;max-width:900px">None of the ${n.toLocaleString('en-US')} simulated trades made money, at any holding time from 15 seconds to 15 minutes.</div>
+      <div class="explain" style="color:#aab6cf;position:relative;z-index:1">The cost of buying and selling an option was larger than what BTC moved. ${esc(s.source)}. No real orders, no real money.</div></div>
+    <div class="grid">
+      <div class="c12"><div class="grid kpis">
+        ${kpi('receipt', 'var(--accent2)', 'Simulated trades', n.toLocaleString('en-US'), 'A CALL and a PUT every 30 s, at 6 holding times')}
+        ${kpi('trophy', 'var(--red)', 'Winning trades', sum('wins'), 'Target asked for: 93% to 97% winners', 'neg')}
+        ${kpi('wallet', 'var(--red)', 'Average result per trade', pct(avg), 'Of the option price, after spread and fees', 'neg')}
+        ${kpi('brain', 'var(--violet)', 'Trades the AI rated 93%+', sum('ai_ge_93_trades'), `Of these, won: ${sum('ai_ge_93_wins')}`)}
+      </div></div>
+      <div class="card c12"><div class="card-h"><h3>Every trade finished below break-even</h3></div>
+        <div class="explain" style="margin:-8px 0 10px">Each dot is one simulated trade: its net result as a share of the option price paid. The dashed line is break-even.</div>
+        <div data-chart="strip">${studyStrip(s.trades, chartWidth('strip', 1))}</div></div>
+      <div class="card c12"><div class="card-h"><h3>High AI confidence did not mean winning trades</h3></div>
+        <div class="explain" style="margin:-8px 0 10px">Share of the hour when the AI's best option scored 93% or more. Under each bar: trades the AI rated 93%+ and how many won.</div>
+        <div data-chart="confbars">${studyConf(rows, chartWidth('confbars', 1))}</div></div>
+      <div class="card c12"><div class="card-h"><h3>Results by holding time</h3><span class="r muted" style="font-size:12px">176 trades each</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Holding time</th><th class="tr">Trades</th><th class="tr">Win rate</th><th class="tr">Average result</th><th class="tr hide-sm">Best trade</th><th class="tr hide-sm">Worst trade</th><th class="tr hide-sm">Win rate, 7% stop</th><th class="tr hide-sm">7% stop triggered</th><th class="tr">AI at 93%+</th></tr></thead><tbody>${table}</tbody></table></div></div>
+      <div class="card c12"><div class="card-h"><h3>How the test worked</h3></div>
+        <div style="max-width:900px;line-height:1.6">
+          <p style="margin:0 0 10px">Every 30 seconds for 45 minutes, the engine bought the most at-the-money BTC CALL and PUT (1 contract each, about $990 per option) at the live ask price, then sold at the live bid price after each holding time. Exchange fees were charged on both sides.</p>
+          <ul style="margin:0 0 12px;padding-left:18px;color:var(--muted)">
+            <li>Fills were assumed instant and at the displayed price, slightly better than real trading.</li>
+            <li>The stop loss was checked against the option's mark price, after fees. Buying and selling costs about 11% at once, so a 3% or 7% stop is reached almost immediately.</li>
+            <li>The AI score comes from the prototype's baseline model. At 5 and 15 minutes it became overconfident, scoring 93%+ on trades that all lost. A trained, calibrated model is part of Milestone 2.</li>
+            <li>This is one hour in one market, not a full backtest. Milestone 2 tests 2 to 3 years of history.</li>
+          </ul>
+          <div class="note" style="color:var(--text);border-color:rgba(79,140,255,.35);background:rgba(79,140,255,.08)"><b>What this means:</b> holding times up to 15 minutes do not cover the cost of entering and leaving an options position. Longer holding times, a different instrument, or limit orders are the options to test next, before any real money is used.</div>
+        </div></div>
+    </div>`;
+}
+function studyStrip(trades, W) {
+  const H = 300, L = 54, R = 10, T = 12, B = 34, lo = -0.24, hi = 0.02, y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const bw = (W - L - R) / STUDY_ORDER.length, jit = id => ((Math.sin(id * 12.9898) * 43758.5453) % 1 + 1) % 1;
+  let g = '';
+  for (const t of [0, -0.05, -0.10, -0.15, -0.20]) g += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="${t === 0 ? '#8b94a7' : '#1f2634'}" ${t === 0 ? 'stroke-dasharray="4 5"' : ''}/><text x="${L - 10}" y="${y(t) + 4}" text-anchor="end" fill="#5d6678" font-size="11">${pct(t, 0)}</text>`;
+  g += `<text x="${W - R}" y="${y(0) - 6}" text-anchor="end" fill="#8b94a7" font-size="11">break-even</text>`;
+  for (const [id, h, , v] of trades) { const i = STUDY_ORDER.indexOf(h); if (i < 0) continue; g += `<circle cx="${(L + bw * i + bw * (0.15 + 0.7 * jit(id))).toFixed(1)}" cy="${y(Math.max(lo, v)).toFixed(1)}" r="2.6" fill="#4f8cff" fill-opacity=".45"/>`; }
+  STUDY_ORDER.forEach((h, i) => g += `<text x="${L + bw * (i + .5)}" y="${H - 10}" text-anchor="middle" fill="#c9d1e0" font-size="12" font-weight="700">${h}</text>`);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Net result of every simulated trade by holding time">${g}</svg>`;
+}
+function studyConf(rows, W) {
+  const H = 260, L = 54, R = 10, T = 22, B = 52, top = 0.2, y = v => T + (top - v) / top * (H - T - B), bw = (W - L - R) / rows.length;
+  let g = '';
+  for (const t of [0, 0.05, 0.10, 0.15, 0.20]) g += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="${t === 0 ? '#2a3242' : '#1f2634'}"/><text x="${L - 10}" y="${y(t) + 4}" text-anchor="end" fill="#5d6678" font-size="11">${pct(t, 0)}</text>`;
+  rows.forEach((r, i) => {
+    const cx = L + bw * (i + .5), v = r.ai_share_ge_93, k = r.ai_ge_93_trades;
+    if (v > 0) g += `<rect x="${cx - 16}" y="${y(v)}" width="32" height="${y(0) - y(v)}" rx="4" fill="#4f8cff"/>`;
+    g += `<text x="${cx}" y="${y(v) - 7}" text-anchor="middle" fill="#e8ecf4" font-size="12" font-weight="700">${pct(v)}</text>`;
+    g += `<text x="${cx}" y="${H - 30}" text-anchor="middle" fill="#c9d1e0" font-size="12" font-weight="700">${esc(r.holding_time)}</text>`;
+    g += `<text x="${cx}" y="${H - 12}" text-anchor="middle" fill="${k ? '#f04452' : '#5d6678'}" font-size="11.5" font-weight="${k ? 700 : 400}">${k ? `${r.ai_ge_93_wins} of ${k} won` : 'none'}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Share of time the AI scored 93% or more, by holding time">${g}</svg>`;
 }
 
 /* ---------- assets (owner's own Coinbase wallet, read-only) ---------- */
