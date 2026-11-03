@@ -10,6 +10,7 @@ import 'models.dart';
 /// Bot controls change local state only; no server or exchange is contacted.
 class DemoController extends ChangeNotifier {
   Session? session;
+  Study? study;
   int _cursor = 0;
   bool running = true;
   bool loggedIn = false;
@@ -18,6 +19,8 @@ class DemoController extends ChangeNotifier {
   Future<void> load() async {
     final raw = await rootBundle.loadString('assets/demo_session.json');
     session = Session.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    final studyRaw = await rootBundle.loadString('assets/holding_time_study.json');
+    study = Study.fromJson(jsonDecode(studyRaw) as Map<String, dynamic>);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       final s = session;
       if (s == null || s.timeline.isEmpty) return;

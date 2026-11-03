@@ -14,6 +14,14 @@ void main() {
     expect(session.threshold, 0.97);
   });
 
+  test('holding-time study loads in display order', () {
+    final study = Study.fromJson(
+        jsonDecode(File('assets/holding_time_study.json').readAsStringSync()) as Map<String, dynamic>);
+    expect(study.rows.map((r) => r.holdingTime).toList(), Study.order);
+    expect(study.trades.length, study.totalTrades);
+    expect(study.totalWins, 0);
+  });
+
   test('strategy stats exclude test trades', () {
     final strategy = Stats.compute(session.trades.where((t) => !t.isTest).toList(), session.startingBalanceUsd);
     final all = Stats.compute(session.trades, session.startingBalanceUsd);

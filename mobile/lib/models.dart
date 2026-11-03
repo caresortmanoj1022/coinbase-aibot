@@ -153,6 +153,68 @@ class Session {
   }
 }
 
+class StudyRow {
+  StudyRow(this.raw);
+
+  final Map<String, dynamic> raw;
+
+  String get holdingTime => raw['holding_time'] as String;
+  int get trades => _i(raw['trades']) ?? 0;
+  int get wins => _i(raw['wins']) ?? 0;
+  double get winRate => _d(raw['win_rate']) ?? 0;
+  double get avgResult => _d(raw['avg_result_pct']) ?? 0;
+  double get bestResult => _d(raw['best_result_pct']) ?? 0;
+  double get worstResult => _d(raw['worst_result_pct']) ?? 0;
+  double get winRateStop7 => _d(raw['win_rate_stop7']) ?? 0;
+  double get stop7Triggered => _d(raw['stop7_triggered_share']) ?? 0;
+  double get aiShare93 => _d(raw['ai_share_ge_93']) ?? 0;
+  int get aiTrades93 => _i(raw['ai_ge_93_trades']) ?? 0;
+  int get aiWins93 => _i(raw['ai_ge_93_wins']) ?? 0;
+}
+
+class StudyTrade {
+  StudyTrade(this.id, this.holdingTime, this.result);
+
+  final int id;
+  final String holdingTime;
+  final double result;
+}
+
+/// Results of the live holding-time study recorded from the paper engine.
+class Study {
+  Study({required this.startedAt, required this.finishedAt, required this.rows, required this.trades});
+
+  static const order = ['15 s', '30 s', '60 s', '120 s', '5 min', '15 min'];
+
+  final DateTime startedAt;
+  final DateTime finishedAt;
+  final List<StudyRow> rows;
+  final List<StudyTrade> trades;
+
+  int get totalTrades => rows.fold(0, (s, r) => s + r.trades);
+  int get totalWins => rows.fold(0, (s, r) => s + r.wins);
+  int get aiTrades93 => rows.fold(0, (s, r) => s + r.aiTrades93);
+  int get aiWins93 => rows.fold(0, (s, r) => s + r.aiWins93);
+  double get avgResult =>
+      totalTrades == 0 ? 0 : rows.fold(0.0, (s, r) => s + r.avgResult * r.trades) / totalTrades;
+
+  factory Study.fromJson(Map<String, dynamic> j) {
+    final rows = (j['results'] as List).map((e) => StudyRow(e as Map<String, dynamic>)).toList()
+      ..sort((a, b) => order.indexOf(a.holdingTime).compareTo(order.indexOf(b.holdingTime)));
+    // trades are compact rows: [id, holding_time, side, result_pct]
+    final trades = (j['trades'] as List).map((e) {
+      final t = e as List;
+      return StudyTrade(_i(t[0])!, t[1] as String, _d(t[3])!);
+    }).toList();
+    return Study(
+      startedAt: DateTime.parse(j['started_at'] as String),
+      finishedAt: DateTime.parse(j['finished_at'] as String),
+      rows: rows,
+      trades: trades,
+    );
+  }
+}
+
 class Stats {
   Stats._({
     required this.trades,
