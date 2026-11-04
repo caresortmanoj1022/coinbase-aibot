@@ -40,6 +40,8 @@ Coinbase's own announcements set what a US client can use:
 | Non-US Global Derivatives gateway / Deribit direct | Not for US persons. No VPN or geo workaround will be built | §2 |
 | US retail today | CFTC-regulated BTC futures (incl. perpetual-style) on Coinbase Advanced | §2 |
 
+**Client account check (2026-11-04, from the client's screenshots):** personal US Coinbase account; Advanced mode shows Spot, Futures, Stocks, Perpetuals and Indices, and no Options. With the "Tradable" filter it lists **BTC Perp on CDE (Coinbase Derivatives Exchange), 5x–10x leverage**. Whether the account's derivatives access is activated is not yet confirmed (only needed if futures are chosen for Milestone 3). Proposed rule if futures are used: **1x, no leverage**, to keep the loss per trade bounded like an option premium.
+
 Consequences: an individual US account cannot trade BTC options through the API today. Milestone 2 (data, backtests, paper trading, read-only account link) does not depend on it; Milestone 3 does. Ask the client whether the account is personal or a company (institutional/Prime onboarding is a possible path for a company), and whether US BTC futures on Coinbase are acceptable as an alternative instrument (needs written approval). **To verify on the client's account:** product access shown in their Coinbase settings.
 
 ## 1A. Direct answers to the Phase 1 questions
