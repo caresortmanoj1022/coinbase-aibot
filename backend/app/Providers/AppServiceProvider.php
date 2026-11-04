@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\ExchangeConnection;
 use App\Services\Coinbase\CoinbaseClient;
 use App\Services\Coinbase\CoinbaseJwt;
+use App\Services\Coinbase\KeyVerifier;
 use App\Services\EngineRepository;
 use App\Services\Wallet\WalletService;
 use App\Services\EngineSource;
@@ -24,12 +26,22 @@ class AppServiceProvider extends ServiceProvider
             ? new ReplayEngineSource(config('engine.replay_file'))
             : new EngineRepository);
 
-        // Without a configured key the wallet reports "not connected"; it never shows sample data.
-        $this->app->singleton(WalletService::class, fn () => new WalletService(
-            config('coinbase.key_name') && config('coinbase.private_key')
-                ? new CoinbaseClient(CoinbaseJwt::fromConfig(), config('coinbase.base_url'))
-                : null,
-        ));
+        // The owner's connected key first, then a key from .env; without either the wallet reports
+        // "not connected" and never shows sample data.
+        $this->app->singleton(WalletService::class, function () {
+            $connection = ExchangeConnection::coinbase();
+            if ($connection !== null) {
+                $jwt = new CoinbaseJwt($connection->key_name, $connection->private_key);
+            } elseif (config('coinbase.key_name') && config('coinbase.private_key')) {
+                $jwt = CoinbaseJwt::fromConfig();
+            } else {
+                return new WalletService(null);
+            }
+
+            return new WalletService(new CoinbaseClient($jwt, config('coinbase.base_url')));
+        });
+
+        $this->app->bind(KeyVerifier::class, fn () => new KeyVerifier(config('coinbase.base_url')));
     }
 
     /**

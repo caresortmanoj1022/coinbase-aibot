@@ -44,7 +44,8 @@ button { font:inherit; color:inherit; }
 .login-card h2 { font-size:28px; margin:0 0 6px; letter-spacing:-.5px; }
 .field { margin-top:16px; } .field label { display:block; color:var(--muted); font-size:13px; margin-bottom:6px; }
 .field input { width:100%; padding:13px 14px; border-radius:12px; border:1px solid var(--line2); background:var(--panel); color:var(--text); font:inherit; outline:none; transition:border .15s, box-shadow .15s; }
-.field input:focus { border-color:var(--accent); box-shadow:0 0 0 4px rgba(79,140,255,.15); }
+.field input:focus, .field textarea:focus { border-color:var(--accent); box-shadow:0 0 0 4px rgba(79,140,255,.15); }
+.field textarea { width:100%; padding:13px 14px; border-radius:12px; border:1px solid var(--line2); background:var(--panel); color:var(--text); font:12.5px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; outline:none; resize:vertical; }
 .btn { border:0; border-radius:12px; padding:12px 18px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:transform .08s, filter .15s, opacity .15s; }
 .btn:active { transform:translateY(1px); } .btn:hover { filter:brightness(1.08); }
 .btn[disabled] { opacity:.45; cursor:not-allowed; filter:none; }
@@ -426,7 +427,7 @@ async function poll(force) {
     else if (page === 'active') { await renderActive(force); }
     else if (page === 'history') { if (force || tickN % 5 === 0) { tradesCache = (await api('/trades?per_page=100')).data; renderHistory(); } }
     else if (page === 'performance') { if (force || tickN % 5 === 0) renderPerformance(await api('/performance' + (perfIncludeTest ? '?include_test=1' : ''))); }
-    else if (page === 'assets') { if (force || tickN % 20 === 0) await renderAssets(); }
+    else if (page === 'assets') { if (force || tickN % 20 === 0) await renderAssets(force); }
     else if (page === 'study') { if (force) renderStudy(studyCache ??= await api('/studies/holding-time')); }
   } catch (e) { if (force) $('page').innerHTML = `<div class="empty"><b>Could not load data</b>${esc(e.message)}</div>`; }
 }
@@ -726,24 +727,42 @@ function studyConf(rows, W) {
 
 /* ---------- assets (owner's own Coinbase wallet, read-only) ---------- */
 const COINBASE_URL = 'https://www.coinbase.com/';
-async function renderAssets() {
-  let w;
+async function renderAssets(force) {
+  // Never redraw over a connect form someone is filling in.
+  if (!force && $('cbForm')) return;
+  let w, conn = { connected: false };
   try { w = await api('/wallet'); }
-  catch (e) { $('page').innerHTML = `<div class="card"><div class="empty"><b>Couldn't load your wallet</b>${esc(e.message)}</div></div>`; return; }
+  catch (e) {
+    $('page').innerHTML = `<div class="card"><div class="empty"><b>Couldn't load your wallet</b>${esc(e.message)}</div>
+      <div style="text-align:center"><button class="btn btn-ghost" id="cbDisconnect">Disconnect Coinbase key</button></div></div>`;
+    $('cbDisconnect').onclick = disconnectCoinbase;
+    return;
+  }
+  try { conn = await api('/coinbase/connection'); } catch (e) {}
   const paper = `<div class="card c5"><div class="card-h"><h3>Paper trading balance</h3><span class="r chip TEST">SIMULATED</span></div>
     <div class="big num">${usd(w.paper?.balance_usd)}</div>
     <div class="explain">Used by the bot while it runs in paper mode. It is not money in your Coinbase account.</div></div>`;
   if (!w.connected) {
-    const step = (n, t, s) => `<div class="step done"><div class="b"></div><div><b>${t}</b><span class="t">${s}</span></div><span class="t num">${n}</span></div>`;
     $('page').innerHTML = `<div class="grid">${paper}
       <div class="card c7"><div class="card-h"><h3>Connect your Coinbase account</h3><span class="r chip" style="background:rgba(139,148,167,.15);color:var(--muted)">NOT CONNECTED</span></div>
-        <div class="timeline">
-          ${step('1', 'Create an API key in Coinbase', 'Coinbase Developer Platform → API keys. Choose the ECDSA signature type and give it the <b>View</b> permission only.')}
-          ${step('2', 'Send the key to your administrator', 'They add the key name and private key to the server settings. Never paste it into chat or email unencrypted.')}
-          ${step('3', 'Your wallet appears here', 'Balances, your own deposit addresses with QR codes, and your deposit and withdrawal history.')}
-        </div>
-        <div class="note" style="color:var(--muted);border-color:var(--line);background:var(--panel2)">Deposits and withdrawals happen in your own Coinbase account. This app never shows a deposit address that did not come from Coinbase, and it cannot send or withdraw funds.</div>
+        <div class="explain" style="margin-top:-6px">In Coinbase, create an API key with the <b>View</b> permission only and the <b>ECDSA</b> signature type, then paste it here. The app checks the key with Coinbase and refuses any key that can trade or move money.</div>
+        <form id="cbForm" autocomplete="off">
+          <div class="field"><label for="cbKey">API key name</label><input id="cbKey" placeholder="organizations/…/apiKeys/…" spellcheck="false" required></div>
+          <div class="field"><label for="cbPem">Private key</label><textarea id="cbPem" rows="5" placeholder="-----BEGIN EC PRIVATE KEY-----" spellcheck="false" required></textarea></div>
+          <div class="field"><label for="cbPw">Your app password</label><input id="cbPw" type="password" autocomplete="current-password" required></div>
+          <button class="btn btn-primary btn-block" type="submit" id="cbBtn">Check and connect</button>
+          <div class="err" id="cbErr"></div>
+        </form>
+        <div class="note" style="color:var(--muted);border-color:var(--line);background:var(--panel2);margin-top:6px">The key is stored encrypted and is never shown again. Deposits and withdrawals happen only in your own Coinbase account: this app cannot send or withdraw funds.</div>
       </div></div>`;
+    $('cbForm').onsubmit = async e => {
+      e.preventDefault(); $('cbErr').textContent = ''; $('cbBtn').disabled = true; $('cbBtn').textContent = 'Checking with Coinbase…';
+      try {
+        await api('/coinbase/connection', { method: 'POST', body: JSON.stringify({ key_name: $('cbKey').value, private_key: $('cbPem').value, password: $('cbPw').value }) });
+        $('cbForm').reset(); toast('Coinbase connected (View only)'); renderAssets(true);
+      } catch (err) { $('cbErr').textContent = err.message; $('cbPw').value = ''; }
+      finally { if ($('cbBtn')) { $('cbBtn').disabled = false; $('cbBtn').textContent = 'Check and connect'; } }
+    };
     return;
   }
   const rows = w.accounts.map(a => `<tr>
@@ -757,13 +776,24 @@ async function renderAssets() {
         <button class="btn btn-primary" data-deposit="${esc(w.accounts[0]?.id || '')}">${icon('download')} Deposit</button>
         <a class="btn btn-ghost" href="${COINBASE_URL}" target="_blank" rel="noopener">${icon('upload')} Withdraw in Coinbase</a>
       </div>
-      <div class="explain" style="position:relative;z-index:1;color:#aab6cf">Read-only view of your Coinbase account. Estimates use the BTC index and 1:1 for USD stablecoins.</div></div>
+      <div class="explain" style="position:relative;z-index:1;color:#aab6cf">Read-only view of your Coinbase account. Estimates use the BTC index and 1:1 for USD stablecoins.</div>
+      ${conn.connected ? `<div class="explain" style="position:relative;z-index:1;color:#aab6cf;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span class="chip" style="background:rgba(34,197,94,.14);color:var(--green)">CONNECTED · VIEW ONLY</span><span class="num">${esc(conn.key)}</span>
+        ${conn.fee_tier?.taker_fee_rate ? `<span>Futures fee: ${pct(Number(conn.fee_tier.taker_fee_rate), 3)} taker</span>` : ''}
+        <button class="btn btn-ghost sm" id="cbDisconnect">Disconnect</button></div>` : ''}</div>
     ${paper}
     <div class="card c12"><div class="card-h"><h3>Your assets</h3><span class="r muted" style="font-size:12px">From Coinbase · refreshes every 30 s</span></div>
       ${w.accounts.length ? `<div class="table-wrap"><table><thead><tr><th>Asset</th><th class="tr">Balance</th><th class="tr hide-sm">≈ USD</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">No assets found in this Coinbase account.</div>'}
     </div></div>`;
   document.querySelectorAll('[data-deposit]').forEach(b => b.onclick = () => b.dataset.deposit && openDeposit(w.accounts, b.dataset.deposit));
   document.querySelectorAll('[data-history]').forEach(b => b.onclick = () => openHistory(w.accounts.find(a => a.id === b.dataset.history)));
+  if ($('cbDisconnect')) $('cbDisconnect').onclick = disconnectCoinbase;
+}
+
+async function disconnectCoinbase() {
+  if (!(await confirmModal('Disconnect Coinbase?', 'The stored key is deleted from this app. Also delete the key in Coinbase if you no longer need it.', 'Disconnect'))) return;
+  try { await api('/coinbase/connection', { method: 'DELETE' }); toast('Coinbase disconnected'); renderAssets(true); }
+  catch (e) { toast(e.message); }
 }
 
 async function openDeposit(accounts, id) {
