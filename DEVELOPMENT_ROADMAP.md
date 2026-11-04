@@ -7,6 +7,22 @@
 | 2026-11-03 | M1 | Holding-time study on live prices: 1,056 simulated trades, 0 winners from 15 s to 15 min, average −11.6%; 24 trades the baseline AI rated 93%+ all lost (model overconfident at long horizons). Web redesign, Study and Assets pages, cPanel replay build, updated APK, proposal with 3 milestones. |
 | 2026-11-02 | Prototype | Paper-trading prototype working end-to-end: Python engine on live Deribit public data → SQLite → Laravel 12 API → browser screens. Model correctly finds no ≥ 97 % opportunities. Two live TEST trades: both stopped out in ≈ 160 ms (fees ≈ 8 % of premium). Flutter pending SDK install. |
 
+## Milestone 2 workstreams (started 2026-11-04)
+Client facts: US, personal Coinbase account; options not available to US retail yet; BTC Perp (`BIP-20DEC30-CDE`, 0.01 BTC per contract) visible in his app; balance ~$492 (below the 1-contract minimum at 1x).
+
+| # | Workstream | Needs | Status |
+|---|---|---|---|
+| 2.1 | Connect Coinbase: View-only key, permission check (`/api/v3/brokerage/key_permissions`), encrypted storage, fee tier | — | **Done** (6 tests) |
+| 2.2 | BTC Perp live holding-time study (`engine/tools/perp_study.py`) | — | Running |
+| 2.3 | Backtester: streaming Tardis loader (BTC options only), event-driven simulator with quotes, fees, latency | Tardis subscription for full history; free first-of-month days for development | Next |
+| 2.4 | BTC Perp history: live recorder + Coinbase 1-minute candles for long horizons | — | Planned |
+| 2.5 | AI model v1 with calibration (reliability curve, out-of-sample) | 2.3 / 2.4 data | Planned |
+| 2.6 | Paper trading 2–4 weeks on the production server | VPS (client approval) | Planned |
+| 2.7 | Mobile app connected to the server (real login, Assets) | 2.6 | Planned |
+| 2.8 | Reports for the go / no-go gate | all above | Planned |
+
+Data note: one day of Deribit option quotes is ~0.8–1.4 GB compressed; the options chain with Greeks is ~18 GB/day. History must be streamed and filtered on the server, not stored whole.
+
 ## Phases
 | Phase | Scope | Exit criteria | Status |
 |---|---|---|---|
