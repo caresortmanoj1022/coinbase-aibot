@@ -215,6 +215,71 @@ class Study {
   }
 }
 
+class PerpStudyRow {
+  PerpStudyRow(this.raw);
+
+  final Map<String, dynamic> raw;
+
+  int get horizonS => _i(raw['horizon_s']) ?? 0;
+  int get trades => _i(raw['trades']) ?? 0;
+  double get winRate => _d(raw['win_rate']) ?? 0;
+  double get winRateBeforeFees => _d(raw['win_rate_before_fees']) ?? 0;
+  double get avgResult => _d(raw['avg_result_pct']) ?? 0;
+  double get avgMove => _d(raw['avg_abs_move_pct']) ?? 0;
+
+  String get label => horizonS < 60 ? '$horizonS s' : '${horizonS ~/ 60} min';
+}
+
+/// Results of the live BTC Perp holding-time study (engine/tools/perp_study.py).
+class PerpStudy {
+  PerpStudy({required this.startedAt, required this.feePerSide, required this.roundTripCost, required this.rows});
+
+  final DateTime startedAt;
+  final double feePerSide;
+  final double roundTripCost;
+  final List<PerpStudyRow> rows;
+
+  int get totalTrades => rows.fold(0, (s, r) => s + r.trades);
+
+  factory PerpStudy.fromJson(Map<String, dynamic> j) => PerpStudy(
+        startedAt: DateTime.parse(j['started_at'] as String),
+        feePerSide: _d(j['fee_per_side']) ?? 0,
+        roundTripCost: _d(j['round_trip_cost_pct']) ?? 0,
+        rows: (j['results'] as List).map((e) => PerpStudyRow(e as Map<String, dynamic>)).toList(),
+      );
+}
+
+/// Live BTC Perp snapshot from Coinbase public market data.
+class PerpSnapshot {
+  PerpSnapshot({
+    required this.name,
+    required this.price,
+    required this.bid,
+    required this.ask,
+    required this.contractSize,
+    required this.fundingRate,
+    required this.openInterest,
+    required this.fetchedAt,
+  });
+
+  static const feePerSide = 0.0005; // Coinbase futures guide, to be confirmed with the client's account
+
+  final String name;
+  final double price;
+  final double bid;
+  final double ask;
+  final double contractSize;
+  final double? fundingRate;
+  final double? openInterest;
+  final DateTime fetchedAt;
+
+  double get mid => (bid + ask) / 2;
+  double get spread => mid > 0 ? (ask - bid) / mid : 0;
+  double get roundTripCost => spread + 2 * feePerSide;
+  double get contractValue => contractSize * mid;
+  double get balanceFor10Pct => contractValue / 0.10;
+}
+
 class Stats {
   Stats._({
     required this.trades,

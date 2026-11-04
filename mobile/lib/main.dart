@@ -8,7 +8,7 @@ import 'screens/dashboard_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/performance_screen.dart';
-import 'screens/study_screen.dart';
+import 'screens/research_screen.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -59,7 +59,7 @@ class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
   final _replayRequests = ValueNotifier<int>(0);
 
-  static const _titles = ['Dashboard', 'Bot controls', 'Active trade', 'Trade history', 'Performance', 'Holding-time study'];
+  static const _titles = ['Dashboard', 'Bot controls', 'Active trade', 'Trade history', 'Performance', 'Research'];
 
   @override
   void dispose() {
@@ -95,7 +95,7 @@ class _HomeShellState extends State<HomeShell> {
           ActiveTradeScreen(c: c, replayRequests: _replayRequests),
           HistoryScreen(c: c),
           PerformanceScreen(c: c),
-          StudyScreen(c: c),
+          ResearchScreen(c: c),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -109,7 +109,7 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(icon: Icon(Icons.timer_outlined), selectedIcon: Icon(Icons.timer), label: 'Active'),
           NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long), label: 'History'),
           NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'Stats'),
-          NavigationDestination(icon: Icon(Icons.science_outlined), selectedIcon: Icon(Icons.science), label: 'Study'),
+          NavigationDestination(icon: Icon(Icons.science_outlined), selectedIcon: Icon(Icons.science), label: 'Research'),
         ],
       ),
     );
