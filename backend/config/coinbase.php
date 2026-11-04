@@ -13,4 +13,11 @@ return [
     'core_assets' => ['BTC', 'USDC'],
 
     'cache_seconds' => 30,
+
+    // US BTC perpetual-style future on Coinbase Derivatives Exchange (0.01 BTC per contract).
+    'perp_product_id' => env('COINBASE_PERP_PRODUCT', 'BIP-20DEC30-CDE'),
+
+    // Per-side fee used until the client's own key reports their fee tier. Coinbase's futures guide:
+    // "During the introductory beta period, we are only charging 0.05%".
+    'default_futures_fee' => 0.0005,
 ];

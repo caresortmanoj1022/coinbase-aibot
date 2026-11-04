@@ -269,6 +269,7 @@ const PAGES = [
   ['dashboard', 'Dashboard', 'grid', 'Home'], ['controls', 'Bot controls', 'sliders', 'Controls'], ['active', 'Active trade', 'timer', 'Active'],
   ['history', 'Trade history', 'list', 'History'], ['performance', 'Performance', 'chart', 'Stats'],
   ['study', 'Holding-time study', 'flask', 'Study'],
+  ['perp', 'BTC Perp (futures)', 'trend', 'Perp'],
   ['assets', 'Assets', 'wallet', 'Assets', 'owner'],
 ];
 const ICONS = {
@@ -429,6 +430,7 @@ async function poll(force) {
     else if (page === 'performance') { if (force || tickN % 5 === 0) renderPerformance(await api('/performance' + (perfIncludeTest ? '?include_test=1' : ''))); }
     else if (page === 'assets') { if (force || tickN % 20 === 0) await renderAssets(force); }
     else if (page === 'study') { if (force) renderStudy(studyCache ??= await api('/studies/holding-time')); }
+    else if (page === 'perp') { if (force || tickN % 3 === 0) await renderPerp(); }
   } catch (e) { if (force) $('page').innerHTML = `<div class="empty"><b>Could not load data</b>${esc(e.message)}</div>`; }
 }
 
@@ -723,6 +725,60 @@ function studyConf(rows, W) {
     g += `<text x="${cx}" y="${H - 12}" text-anchor="middle" fill="${k ? '#f04452' : '#5d6678'}" font-size="11.5" font-weight="${k ? 700 : 400}">${k ? `${r.ai_ge_93_wins} of ${k} won` : 'none'}</text>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Share of time the AI scored 93% or more, by holding time">${g}</svg>`;
+}
+
+/* ---------- BTC Perp (Milestone 2 futures track) ---------- */
+let perpStudy;  // undefined = not fetched, null = not published yet
+async function renderPerp() {
+  let m;
+  try { m = await api('/market/perp'); }
+  catch (e) { $('page').innerHTML = `<div class="card"><div class="empty"><b>Live Coinbase data unavailable</b>${esc(e.message)}</div></div>`; return; }
+  if (studyCache === null || studyCache === undefined) { try { studyCache = await api('/studies/holding-time'); } catch (e) {} }
+  if (perpStudy === undefined) { try { perpStudy = await api('/studies/perp'); } catch (e) { perpStudy = null; } }
+  const optRows = studyCache?.results || [];
+  const optCost = optRows.length ? Math.abs(optRows.reduce((t, r) => t + r.avg_result_pct * r.trades, 0) / optRows.reduce((t, r) => t + r.trades, 0)) : null;
+  const rt = m.round_trip_cost_pct, ratio = optCost && rt ? Math.round(optCost / rt) : null;
+  const needed = m.contract_notional_usd * m.min_contracts / 0.10;
+  const bar = (label, v, max, color, note) => `<div class="bar-row" style="grid-template-columns:150px 1fr 90px"><span>${label}</span>
+    <div class="bar" style="height:12px"><i style="width:${Math.max(0.6, 100 * v / max)}%;background:${color}"></i></div><span class="num tr"><b>${pct(v, 2)}</b></span></div>
+    ${note ? `<div class="k" style="margin:-6px 0 6px 160px">${note}</div>` : ''}`;
+  const ps = perpStudy?.results || [];
+  const studyHtml = ps.length ? `<div class="table-wrap"><table><thead><tr><th>Holding time</th><th class="tr">Trades</th><th class="tr">Win rate</th><th class="tr hide-sm">Win rate before fees</th><th class="tr">Average result</th><th class="tr hide-sm">Average BTC move</th></tr></thead><tbody>
+      ${ps.map(r => `<tr><td><b>${r.horizon_s < 60 ? r.horizon_s + ' s' : (r.horizon_s / 60) + ' min'}</b></td><td class="tr num">${r.trades}</td>
+        <td class="tr num ${r.win_rate >= 0.5 ? 'pos' : 'neg'}">${pct(r.win_rate)}</td><td class="tr num hide-sm">${pct(r.win_rate_before_fees)}</td>
+        <td class="tr num ${cls(r.avg_result_pct)}"><b>${pct(r.avg_result_pct, 3)}</b></td><td class="tr num hide-sm">${pct(r.avg_abs_move_pct, 3)}</td></tr>`).join('')}
+      </tbody></table></div><div class="explain">Live study ${esc(new Date(perpStudy.started_at).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC'}))} UTC: a simulated long and short every 30 s at the real bid and ask, no leverage, fee ${pct(perpStudy.fee_per_side, 2)} per side.</div>`
+    : `<div class="empty"><b>Live study in progress</b>Simulated long and short trades every 30 seconds on live BTC Perp prices, at 15 s to 15 min holding times. Results will appear here.</div>`;
+  $('page').innerHTML = `
+    <div class="card hero" style="margin-bottom:18px"><div class="k" style="color:#aab6cf">Milestone 2 · futures track · live Coinbase data</div>
+      <div style="font-size:24px;font-weight:800;letter-spacing:-.4px;margin-top:6px;position:relative;z-index:1;max-width:900px">Trading BTC Perp costs ${pct(rt, 2)} per round trip right now${ratio ? `, about ${ratio}× less than the BTC options we tested` : ''}.</div>
+      <div class="explain" style="color:#aab6cf;position:relative;z-index:1">Round trip = buy at the ask, sell at the bid, plus the fee on both sides. ${esc(m.name)} on ${esc(m.venue)} (Coinbase Derivatives Exchange, US-regulated). Research only: no orders are placed.</div></div>
+    <div class="grid">
+      <div class="card c7"><div class="card-h"><h3>Live market</h3><span class="r pill" style="color:var(--green);background:rgba(34,197,94,.14)"><span class="dot live"></span>Live</span></div>
+        <div class="grid" style="gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+          <div><div class="k">Price</div><div class="num" style="font-size:22px;font-weight:800">${usd(m.price)}</div></div>
+          <div><div class="k">Bid / ask</div><div class="num" style="font-size:16px;font-weight:700;margin-top:4px">${usd(m.bid)} / ${usd(m.ask)}</div><div class="k num">${m.bid_size} / ${m.ask_size} contracts</div></div>
+          <div><div class="k">Spread</div><div class="num" style="font-size:22px;font-weight:800">${pct(m.spread_pct, 3)}</div></div>
+        </div>
+        <div style="margin-top:16px">
+          <div class="kv"><span>Fee per side</span><span class="num">${pct(m.fee_per_side, 3)} <span class="k">(${esc(m.fee_source)})</span></span></div>
+          <div class="kv"><span>Round-trip cost</span><span class="num"><b>${pct(rt, 3)}</b></span></div>
+          <div class="kv"><span>Funding rate</span><span class="num">${m.funding_rate == null ? '–' : pct(m.funding_rate, 4)} per ${esc((m.funding_interval || '').replace('3600s', 'hour'))}</span></div>
+          <div class="kv"><span>Open interest · 24h volume</span><span class="num">${(m.open_interest ?? 0).toLocaleString('en-US')} · ${(m.volume_24h ?? 0).toLocaleString('en-US')} contracts</span></div>
+          <div class="kv"><span>Updated</span><span class="num">${esc(new Date(m.as_of).toLocaleTimeString('en-GB'))} (every 3 s)</span></div>
+        </div></div>
+      <div class="card c5"><div class="card-h"><h3>Position size</h3><span class="r chip" style="background:rgba(79,140,255,.14);color:var(--accent2)">NO LEVERAGE</span></div>
+        <div class="kv"><span>1 contract</span><span class="num">${m.contract_size_btc} BTC ≈ <b>${usd(m.contract_notional_usd)}</b></span></div>
+        <div class="kv"><span>Smallest order</span><span class="num">${m.min_contracts} contract</span></div>
+        <div class="kv"><span>Balance needed for 10% per trade</span><span class="num"><b>${usd(needed)}</b></span></div>
+        <div class="explain">At no leverage, each trade must hold at least one contract, so 10% sizing needs about ten contracts' worth of balance. Coinbase offers leverage, but the bot will not use it.</div></div>
+      <div class="card c12"><div class="card-h"><h3>Cost per round trip: options vs BTC Perp</h3></div>
+        <div class="bars">
+          ${optCost ? bar('BTC options', optCost, optCost, 'var(--red)', 'Average loss per simulated options trade in our 3 Nov study') : ''}
+          ${bar('BTC Perp (now)', rt, optCost || rt, 'var(--green)', 'Live spread plus fee on both sides')}
+        </div></div>
+      <div class="card c12"><div class="card-h"><h3>BTC Perp holding-time study</h3></div>${studyHtml}</div>
+    </div>`;
 }
 
 /* ---------- assets (owner's own Coinbase wallet, read-only) ---------- */
