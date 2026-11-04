@@ -13,7 +13,7 @@ Client facts: US, personal Coinbase account; options not available to US retail 
 | # | Workstream | Needs | Status |
 |---|---|---|---|
 | 2.1 | Connect Coinbase: View-only key, permission check (`/api/v3/brokerage/key_permissions`), encrypted storage, fee tier | — | **Done** (6 tests) |
-| 2.2 | BTC Perp live holding-time study (`engine/tools/perp_study.py`) | — | Running |
+| 2.2 | BTC Perp live holding-time study (`engine/tools/perp_study.py`) + live market page | — | **Done**: 1,080 trades, round trip 0.113% (103× cheaper than options), 0–5.6% winners up to 15 min in a quiet hour |
 | 2.3 | Backtester: streaming Tardis loader (BTC options only), event-driven simulator with quotes, fees, latency | Tardis subscription for full history; free first-of-month days for development | Next |
 | 2.4 | BTC Perp history: live recorder + Coinbase 1-minute candles for long horizons | — | Planned |
 | 2.5 | AI model v1 with calibration (reliability curve, out-of-sample) | 2.3 / 2.4 data | Planned |
