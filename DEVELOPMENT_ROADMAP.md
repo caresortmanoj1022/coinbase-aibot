@@ -16,7 +16,7 @@ Client facts: US, personal Coinbase account; options not available to US retail 
 | 2.2 | BTC Perp live holding-time study (`engine/tools/perp_study.py`) + live market page | — | **Done**: 1,080 trades, round trip 0.113% (103× cheaper than options), 0–5.6% winners up to 15 min in a quiet hour |
 | 2.3 | Backtester: streaming Tardis loader (BTC options only), event-driven simulator with quotes, fees, latency | Tardis subscription for full history; free first-of-month days for development | Next |
 | 2.4 | BTC Perp history: live recorder + Coinbase 1-minute candles for long horizons | — | Planned |
-| 2.5 | AI model v1 with calibration (reliability curve, out-of-sample) | 2.3 / 2.4 data | Planned |
+| 2.5 | AI model v1 with calibration (reliability curve, out-of-sample) | — | **v1 trained 5 Nov** on 1.05M minutes (BTC-USD 2y) + perp check: AUC 0.59–0.74 comes from volatility, not direction; no profitable setting on 5 months unseen data; "97%" not reliable (60 min: 31.8% real wins). v2 next: direction model, order-book features, maker orders, longer holds |
 | 2.6 | Paper trading 2–4 weeks on the production server | VPS (client approval) | Planned |
 | 2.7 | Mobile app connected to the server (real login, Assets) | 2.6 | Planned |
 | 2.8 | Reports for the go / no-go gate | all above | Planned |
