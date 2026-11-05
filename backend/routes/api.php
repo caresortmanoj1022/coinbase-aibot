@@ -26,6 +26,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/studies/holding-time', [StudyController::class, 'holdingTime']);
         Route::get('/studies/perp', [MarketController::class, 'perpStudy']);
+        Route::get('/studies/ai-model', [StudyController::class, 'aiModel']);
         Route::get('/market/perp', [MarketController::class, 'perp']);
 
         Route::get('/coinbase/connection', [CoinbaseConnectionController::class, 'show']);

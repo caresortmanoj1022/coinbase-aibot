@@ -17,4 +17,13 @@ class StudyController extends Controller
 
         return response()->json(json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR));
     }
+
+    /** Model v1 / v2 results (engine/tools/export_ai_summary.py). */
+    public function aiModel(): JsonResponse
+    {
+        $path = resource_path('demo/ai_models.json');
+        abort_unless(is_file($path), 404, 'The AI model results have not been published yet.');
+
+        return response()->json(json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR));
+    }
 }

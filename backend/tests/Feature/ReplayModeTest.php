@@ -64,6 +64,15 @@ class ReplayModeTest extends TestCase
         $this->assertSame(array_sum(array_column($res->json('results'), 'trades')), count($res->json('trades')));
     }
 
+    public function test_ai_model_results_are_served(): void
+    {
+        $this->getJson('/api/v1/studies/ai-model')->assertUnauthorized();
+        $res = $this->actingAs($this->owner())->getJson('/api/v1/studies/ai-model')->assertOk();
+        $this->assertCount(3, $res->json('v1.horizons'));
+        $this->assertCount(3, $res->json('v2.horizons'));
+        $this->assertNotEmpty($res->json('v2.horizons.0.confidence_vs_reality'));
+    }
+
     public function test_bot_commands_are_refused(): void
     {
         $this->actingAs($this->owner())->postJson('/api/v1/bot/start')->assertStatus(409);

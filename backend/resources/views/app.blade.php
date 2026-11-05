@@ -270,6 +270,7 @@ const PAGES = [
   ['history', 'Trade history', 'list', 'History'], ['performance', 'Performance', 'chart', 'Stats'],
   ['study', 'Holding-time study', 'flask', 'Study'],
   ['perp', 'BTC Perp (futures)', 'trend', 'Perp'],
+  ['ai', 'AI model', 'brain', 'AI'],
   ['assets', 'Assets', 'wallet', 'Assets', 'owner'],
 ];
 const ICONS = {
@@ -431,6 +432,7 @@ async function poll(force) {
     else if (page === 'assets') { if (force || tickN % 20 === 0) await renderAssets(force); }
     else if (page === 'study') { if (force) renderStudy(studyCache ??= await api('/studies/holding-time')); }
     else if (page === 'perp') { if (force || tickN % 3 === 0) await renderPerp(); }
+    else if (page === 'ai') { if (force) renderAi(aiCache ??= await api('/studies/ai-model')); }
   } catch (e) { if (force) $('page').innerHTML = `<div class="empty"><b>Could not load data</b>${esc(e.message)}</div>`; }
 }
 
@@ -779,6 +781,75 @@ async function renderPerp() {
         </div></div>
       <div class="card c12"><div class="card-h"><h3>BTC Perp holding-time study</h3></div>${studyHtml}</div>
     </div>`;
+}
+
+/* ---------- AI model results (v1 and v2) ---------- */
+let aiCache = null;
+const hLabel = m => m < 60 ? `${m} min` : m < 1440 ? `${m / 60} h` : `${m / 1440} day`;
+const AI_COLORS = ['#4f8cff', '#a78bfa', '#f5a524'];
+function renderAi(s) {
+  const v2 = s.v2.horizons, v1 = s.v1.horizons;
+  const big = v2.flatMap(h => h.confidence_vs_reality.filter(r => r.signals >= 1000).map(r => ({ ...r, h: h.horizon_min })));
+  const best = big.reduce((a, r) => (r.direction_accuracy > (a?.direction_accuracy ?? 0) ? r : a), null);
+  const at97 = v2.map(h => h.confidence_vs_reality.find(r => r.confidence === 0.97)).filter(Boolean).map(r => r.direction_accuracy);
+  const lo97 = Math.min(...at97), hi97 = Math.max(...at97);
+  const v2rows = v2.map((h, i) => `<tr><td><span class="dot" style="display:inline-block;color:${AI_COLORS[i]};margin-right:8px"></span><b>${hLabel(h.horizon_min)}</b></td>
+    <td class="tr num">${h.direction_auc.toFixed(3)}</td>
+    <td class="hide-sm">${h.folds.map(f => `<span class="chip" style="background:var(--panel2);margin:2px" title="${esc(f.from)} to ${esc(f.to)}">${f.auc.toFixed(2)}</span>`).join('')}</td>
+    <td class="tr num ${cls(h.best_strategy?.total_return)}">${h.best_strategy ? `<b>${pct(h.best_strategy.total_return, 1)}</b><div class="k">${h.best_strategy.trades} trades · conf ≥ ${pct(h.best_strategy.confidence, 0)}</div>` : '–'}</td>
+    <td class="tr num neg hide-sm">${pct(h.always_long.total_return, 1)}<div class="k">${h.always_long.trades} trades</div></td></tr>`).join('');
+  const v1rows = v1.map(h => {
+    const n97 = h.sides.long.signals_97 + h.sides.short.signals_97;
+    return `<tr><td><b>${hLabel(h.horizon_min)}</b></td><td class="tr num">${h.sides.long.auc.toFixed(2)} / ${h.sides.short.auc.toFixed(2)}</td>
+      <td class="hide-sm k">${h.sides.long.top_features.map(esc).join(', ')}</td>
+      <td class="tr num">${n97}</td><td class="tr num ${cls(h.best_strategy?.total_return)}">${h.best_strategy ? pct(h.best_strategy.total_return, 1) : 'too few trades'}</td></tr>`;
+  }).join('');
+  $('page').innerHTML = `
+    <div class="card hero" style="margin-bottom:18px"><div class="k" style="color:#aab6cf">Milestone 2 · AI model · ${(s.data.minutes).toLocaleString('en-US')} minutes of BTC prices, ${esc(s.data.from)} to ${esc(s.data.to)}</div>
+      <div style="font-size:24px;font-weight:800;letter-spacing:-.4px;margin-top:6px;position:relative;z-index:1;max-width:980px">We trained two AI models on two years of BTC data. Neither found a reliable profit after costs, and when they said "97% sure", they were right only ${pct(lo97, 0)} to ${pct(hi97, 0)} of the time.</div>
+      <div class="explain" style="color:#aab6cf;position:relative;z-index:1">Every result below is from data the model never saw while learning. Costs: ${pct(s.round_trip_cost, 3)} per round trip (BTC Perp spread plus fees).</div></div>
+    <div class="grid">
+      <div class="c12"><div class="grid kpis">
+        ${kpi('receipt', 'var(--accent2)', 'Minutes of BTC data', s.data.minutes.toLocaleString('en-US'), 'Two years, 1-minute prices from Coinbase')}
+        ${kpi('clock', 'var(--violet)', 'Unseen test period', '12 months', '4 quarters, each tested with a model trained only on earlier data')}
+        ${kpi('trophy', 'var(--amber)', 'Best real accuracy', best ? pct(best.direction_accuracy, 1) : '–', best ? `${hLabel(best.h)} holds, confidence ≥ ${pct(best.confidence, 0)}. A coin flip is 50%` : '')}
+        ${kpi('brain', 'var(--red)', 'When the AI said 97%', `${pct(lo97, 0)}–${pct(hi97, 0)}`, 'Share actually right (model v2)', 'neg')}
+      </div></div>
+      <div class="card c12"><div class="card-h"><h3>Confidence vs reality</h3><span class="r muted" style="font-size:12px">Model v2 · predicts up or down</span></div>
+        <div class="explain" style="margin:-8px 0 10px">How sure the AI said it was (across) against how often it was actually right (up). If it were honest, the lines would follow the dashed diagonal. They stay near the 50% coin-flip line and fall below it at high confidence.</div>
+        <div data-chart="aiconf">${aiConfChart(v2, chartWidth('aiconf', 1))}</div></div>
+      <div class="card c12"><div class="card-h"><h3>Model v2: direction, longer holds</h3><span class="r muted" style="font-size:12px">${s.v2.features} inputs · 4 quarterly tests</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Hold</th><th class="tr">Direction AUC</th><th class="hide-sm">Each quarter</th><th class="tr">Best setting (10% per trade)</th><th class="tr hide-sm">Buy every time</th></tr></thead><tbody>${v2rows}</tbody></table></div>
+        <div class="explain">AUC 0.50 means no better than chance. "Best setting" is the most profitable confidence level with at least 20 trades over 12 months, so even this flatters the model.</div></div>
+      <div class="card c12"><div class="card-h"><h3>Model v1: profit after costs, short holds</h3><span class="r muted" style="font-size:12px">Tested on ${esc(v1[0].test_from.slice(0, 10))} to ${esc(v1[0].test_to.slice(0, 10))}</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Hold</th><th class="tr">AUC long / short</th><th class="hide-sm">What it relied on</th><th class="tr">"97%" signals</th><th class="tr">Best setting</th></tr></thead><tbody>${v1rows}</tbody></table></div>
+        <div class="explain">v1 scored well (AUC up to 0.74) because it learned when BTC would move a lot, not which way. Big moves are just as likely to go against you, so this did not turn into profit.</div></div>
+      <div class="card c12"><div class="card-h"><h3>What this means and what comes next</h3></div>
+        <div style="max-width:900px;line-height:1.6">
+          <p style="margin:0 0 10px">Price history alone does not predict BTC well enough to beat trading costs, at any holding time from 5 minutes to 1 day. High confidence scores were not trustworthy on new data, so <b>the bot will not trade on them</b>.</p>
+          <ul style="margin:0;padding-left:18px;color:var(--muted)">
+            <li><b style="color:var(--text)">Order-book data:</b> we now record the BTC Perp order book every second (depth, buying vs selling pressure, perp vs spot gap, funding). This information is not in price history and is the most promising source of an edge.</li>
+            <li><b style="color:var(--text)">Lower costs:</b> limit orders instead of paying the spread; your connected Coinbase key will show your real fee.</li>
+            <li><b style="color:var(--text)">Risk control:</b> using the AI to decide when not to trade and how much to size.</li>
+          </ul></div></div>
+    </div>`;
+}
+function aiConfChart(v2, W) {
+  const H = 320, L = 54, R = 92, T = 16, B = 40, x = c => L + (c - 0.5) / 0.5 * (W - L - R), y = a => T + (1 - (a - 0.2) / 0.8) * (H - T - B);
+  let g = '';
+  for (const a of [0.2, 0.4, 0.5, 0.6, 0.8, 1.0]) g += `<line x1="${L}" x2="${W - R}" y1="${y(a)}" y2="${y(a)}" stroke="${a === 0.5 ? '#5d6678' : '#1f2634'}" ${a === 0.5 ? 'stroke-dasharray="2 4"' : ''}/><text x="${L - 10}" y="${y(a) + 4}" text-anchor="end" fill="#5d6678" font-size="11">${pct(a, 0)}</text>`;
+  for (const c of [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]) g += `<text x="${x(c)}" y="${H - 18}" text-anchor="middle" fill="#5d6678" font-size="11">${pct(c, 0)}</text>`;
+  g += `<text x="${(L + W - R) / 2}" y="${H - 2}" text-anchor="middle" fill="#8b94a7" font-size="11">AI confidence</text>`;
+  g += `<line x1="${x(0.5)}" y1="${y(0.5)}" x2="${x(1)}" y2="${y(1)}" stroke="#8b94a7" stroke-dasharray="5 5"/><text x="${x(0.93)}" y="${y(0.98) - 6}" text-anchor="end" fill="#8b94a7" font-size="11">if the AI were right</text>`;
+  g += `<text x="${W - R + 6}" y="${y(0.5) + 4}" fill="#8b94a7" font-size="11">coin flip</text>`;
+  v2.forEach((h, i) => {
+    const pts = h.confidence_vs_reality.map(r => [x(r.confidence), y(Math.max(0.2, r.direction_accuracy))]);
+    g += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${AI_COLORS[i]}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    g += pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${AI_COLORS[i]}"/>`).join('');
+    const last = pts[pts.length - 1];
+    g += `<text x="${last[0] + 8}" y="${last[1] + 4 + (i - 1) * 12}" fill="${AI_COLORS[i]}" font-size="12" font-weight="700">${hLabel(h.horizon_min)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="AI confidence against actual accuracy">${g}</svg>`;
 }
 
 /* ---------- assets (owner's own Coinbase wallet, read-only) ---------- */
