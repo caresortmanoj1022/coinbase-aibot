@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../demo_controller.dart';
+import 'ai_screen.dart';
 import 'perp_screen.dart';
 import 'study_screen.dart';
 
-/// Research results: the options holding-time study and the BTC Perp (futures) track.
+/// Research results: BTC Perp (futures) track, AI model results and the options holding-time study.
 class ResearchScreen extends StatefulWidget {
   const ResearchScreen({super.key, required this.c});
 
@@ -15,7 +16,7 @@ class ResearchScreen extends StatefulWidget {
 }
 
 class _ResearchScreenState extends State<ResearchScreen> {
-  bool _perp = true;
+  int _view = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -24,18 +25,25 @@ class _ResearchScreenState extends State<ResearchScreen> {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
         child: SizedBox(
           width: double.infinity,
-          child: SegmentedButton<bool>(
+          child: SegmentedButton<int>(
             segments: const [
-              ButtonSegment(value: true, label: Text('BTC Perp')),
-              ButtonSegment(value: false, label: Text('Options study')),
+              ButtonSegment(value: 0, label: Text('BTC Perp')),
+              ButtonSegment(value: 1, label: Text('AI model')),
+              ButtonSegment(value: 2, label: Text('Options')),
             ],
-            selected: {_perp},
+            selected: {_view},
             showSelectedIcon: false,
-            onSelectionChanged: (v) => setState(() => _perp = v.first),
+            onSelectionChanged: (v) => setState(() => _view = v.first),
           ),
         ),
       ),
-      Expanded(child: _perp ? PerpScreen(c: widget.c) : StudyScreen(c: widget.c)),
+      Expanded(
+        child: switch (_view) {
+          1 => AiScreen(c: widget.c),
+          2 => StudyScreen(c: widget.c),
+          _ => PerpScreen(c: widget.c),
+        },
+      ),
     ]);
   }
 }

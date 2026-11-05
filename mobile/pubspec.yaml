@@ -22,6 +22,7 @@ flutter:
     - assets/demo_session.json
     - assets/holding_time_study.json
     - assets/perp_study.json
+    - assets/ai_models.json
 
 flutter_launcher_icons:
   android: true

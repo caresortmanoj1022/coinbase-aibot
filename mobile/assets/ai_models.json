@@ -1,0 +1,772 @@
+{
+ "data": {
+  "product": "BTC-USD",
+  "perp": "BIP-20DEC30-CDE",
+  "minutes": 1051201,
+  "from": "2024-11-05",
+  "to": "2026-11-05"
+ },
+ "round_trip_cost": 0.00113,
+ "v1": {
+  "model": "perp-lgbm-v1",
+  "question": "Will a long or short held H minutes make money after costs?",
+  "horizons": [
+   {
+    "horizon_min": 5,
+    "test_from": "2026-06-13 11:44:00+00:00",
+    "test_to": "2026-11-05 05:55:00+00:00",
+    "sides": {
+     "long": {
+      "auc": 0.7356730929111431,
+      "base_win_rate": 0.09723581448007215,
+      "signals_97": 10,
+      "win_rate_97": 0.5,
+      "top_features": [
+       "range_15",
+       "vol_60",
+       "vol_240"
+      ]
+     },
+     "short": {
+      "auc": 0.7382986459317412,
+      "base_win_rate": 0.09480359986951432,
+      "signals_97": 3,
+      "win_rate_97": 1.0,
+      "top_features": [
+       "range_15",
+       "vol_60",
+       "vol_240"
+      ]
+     }
+    },
+    "best_strategy": null,
+    "always_long": {
+     "threshold": 0.0,
+     "trades": 34742,
+     "win_rate": 0.09697196476886766,
+     "avg_net": -0.0011286183237980306,
+     "total_return": -0.9801882318268604,
+     "max_drawdown": 0.9801882318268604
+    }
+   },
+   {
+    "horizon_min": 15,
+    "test_from": "2026-06-13 11:46:00+00:00",
+    "test_to": "2026-11-05 05:45:00+00:00",
+    "sides": {
+     "long": {
+      "auc": 0.6656001039875266,
+      "base_win_rate": 0.19204087507196316,
+      "signals_97": 3,
+      "win_rate_97": 0.6666666666666666,
+      "top_features": [
+       "range_15",
+       "vol_60",
+       "vol_240"
+      ]
+     },
+     "short": {
+      "auc": 0.6646858723804947,
+      "base_win_rate": 0.18847150259067358,
+      "signals_97": 0,
+      "win_rate_97": null,
+      "top_features": [
+       "range_15",
+       "vol_60",
+       "vol_240"
+      ]
+     }
+    },
+    "best_strategy": {
+     "threshold": 0.7,
+     "trades": 20,
+     "win_rate": 0.4,
+     "avg_net": -0.000638698747217522,
+     "total_return": -0.0012787287817259685,
+     "max_drawdown": 0.0028260521707865337
+    },
+    "always_long": {
+     "threshold": 0.0,
+     "trades": 13028,
+     "win_rate": 0.19312250537304268,
+     "avg_net": -0.0011097919753547262,
+     "total_return": -0.764525937411251,
+     "max_drawdown": 0.764525937411251
+    }
+   },
+   {
+    "horizon_min": 60,
+    "test_from": "2026-06-13 11:55:00+00:00",
+    "test_to": "2026-11-05 05:00:00+00:00",
+    "sides": {
+     "long": {
+      "auc": 0.5923315469308049,
+      "base_win_rate": 0.3173245803460885,
+      "signals_97": 0,
+      "win_rate_97": null,
+      "top_features": [
+       "vol_60",
+       "vol_240",
+       "range_15"
+      ]
+     },
+     "short": {
+      "auc": 0.5998779272019005,
+      "base_win_rate": 0.3110477671244709,
+      "signals_97": 875,
+      "win_rate_97": 0.3177142857142857,
+      "top_features": [
+       "range_15",
+       "vol_240",
+       "vol_60"
+      ]
+     }
+    },
+    "best_strategy": {
+     "threshold": 0.97,
+     "trades": 33,
+     "win_rate": 0.3333333333333333,
+     "avg_net": -0.0027446052006526132,
+     "total_return": -0.00902671519321907,
+     "max_drawdown": 0.010332045176144458
+    },
+    "always_long": {
+     "threshold": 0.0,
+     "trades": 3417,
+     "win_rate": 0.32484635645302895,
+     "avg_net": -0.0010590967913932465,
+     "total_return": -0.3038347667595167,
+     "max_drawdown": 0.30575811101754763
+    }
+   }
+  ]
+ },
+ "v2": {
+  "model": "perp-direction-lgbm-v2",
+  "question": "Will BTC be higher or lower after H?",
+  "features": 34,
+  "horizons": [
+   {
+    "horizon_min": 60,
+    "test_minutes": 525449,
+    "direction_auc": 0.5136025907277225,
+    "folds": [
+     {
+      "fold": 1,
+      "from": "2025-11-05",
+      "to": "2026-02-04",
+      "auc": 0.5403005750615816
+     },
+     {
+      "fold": 2,
+      "from": "2026-02-04",
+      "to": "2026-05-06",
+      "auc": 0.5228538271837504
+     },
+     {
+      "fold": 3,
+      "from": "2026-05-06",
+      "to": "2026-08-05",
+      "auc": 0.5083374936747229
+     },
+     {
+      "fold": 4,
+      "from": "2026-08-05",
+      "to": "2026-11-05",
+      "auc": 0.5203757295508835
+     }
+    ],
+    "confidence_vs_reality": [
+     {
+      "confidence": 0.52,
+      "signals": 221496,
+      "direction_accuracy": 0.5142756528334598,
+      "win_rate_after_costs": 0.3650720554772998,
+      "avg_net": -0.0010991168383017622
+     },
+     {
+      "confidence": 0.55,
+      "signals": 63589,
+      "direction_accuracy": 0.5224960291874381,
+      "win_rate_after_costs": 0.34800044032772964,
+      "avg_net": -0.0010916405599285144
+     },
+     {
+      "confidence": 0.58,
+      "signals": 25508,
+      "direction_accuracy": 0.5223851340755842,
+      "win_rate_after_costs": 0.3459306884114787,
+      "avg_net": -0.001214850166405709
+     },
+     {
+      "confidence": 0.6,
+      "signals": 13152,
+      "direction_accuracy": 0.5273722627737226,
+      "win_rate_after_costs": 0.3844282238442822,
+      "avg_net": -0.0013049916713701022
+     },
+     {
+      "confidence": 0.65,
+      "signals": 5538,
+      "direction_accuracy": 0.5088479595521849,
+      "win_rate_after_costs": 0.3974358974358974,
+      "avg_net": -0.0013699147685625524
+     },
+     {
+      "confidence": 0.7,
+      "signals": 3796,
+      "direction_accuracy": 0.4994731296101159,
+      "win_rate_after_costs": 0.38804004214963117,
+      "avg_net": -0.0015984254697299523
+     },
+     {
+      "confidence": 0.8,
+      "signals": 2436,
+      "direction_accuracy": 0.4819376026272578,
+      "win_rate_after_costs": 0.36412151067323484,
+      "avg_net": -0.0018213477999963472
+     },
+     {
+      "confidence": 0.9,
+      "signals": 1909,
+      "direction_accuracy": 0.4782608695652174,
+      "win_rate_after_costs": 0.35620743844944996,
+      "avg_net": -0.0019311732371545952
+     },
+     {
+      "confidence": 0.93,
+      "signals": 1601,
+      "direction_accuracy": 0.4821986258588382,
+      "win_rate_after_costs": 0.3641474078700812,
+      "avg_net": -0.0018544591963606807
+     },
+     {
+      "confidence": 0.97,
+      "signals": 1598,
+      "direction_accuracy": 0.48247809762202754,
+      "win_rate_after_costs": 0.3648310387984981,
+      "avg_net": -0.0018504952687148541
+     }
+    ],
+    "strategy": [
+     {
+      "confidence": 0.52,
+      "trades": 4665,
+      "win_rate": 0.3665594855305466,
+      "avg_net": -0.0010695753906187857,
+      "total_return": -0.39320925234729365,
+      "max_drawdown": 0.3944836091969706
+     },
+     {
+      "confidence": 0.55,
+      "trades": 2001,
+      "win_rate": 0.36231884057971014,
+      "avg_net": -0.0010879393863651302,
+      "total_return": -0.195812405968815,
+      "max_drawdown": 0.1966195918572242
+     },
+     {
+      "confidence": 0.58,
+      "trades": 929,
+      "win_rate": 0.3681377825618945,
+      "avg_net": -0.0012196991010626572,
+      "total_return": -0.10722519236555894,
+      "max_drawdown": 0.10949983576176936
+     },
+     {
+      "confidence": 0.6,
+      "trades": 520,
+      "win_rate": 0.4115384615384615,
+      "avg_net": -0.0012253413011777347,
+      "total_return": -0.06180923283980022,
+      "max_drawdown": 0.06419958863238924
+     },
+     {
+      "confidence": 0.65,
+      "trades": 253,
+      "win_rate": 0.41106719367588934,
+      "avg_net": -0.001282433279825526,
+      "total_return": -0.03197098438503032,
+      "max_drawdown": 0.03385512484119613
+     },
+     {
+      "confidence": 0.7,
+      "trades": 192,
+      "win_rate": 0.421875,
+      "avg_net": -0.0012089759126587133,
+      "total_return": -0.022985960124524474,
+      "max_drawdown": 0.025538572328171222
+     },
+     {
+      "confidence": 0.8,
+      "trades": 128,
+      "win_rate": 0.390625,
+      "avg_net": -0.0012970675080113464,
+      "total_return": -0.01649044291316326,
+      "max_drawdown": 0.01870452664499864
+     },
+     {
+      "confidence": 0.9,
+      "trades": 103,
+      "win_rate": 0.3786407766990291,
+      "avg_net": -0.0013058416744628,
+      "total_return": -0.013379798268752685,
+      "max_drawdown": 0.015420998819371857
+     },
+     {
+      "confidence": 0.93,
+      "trades": 92,
+      "win_rate": 0.358695652173913,
+      "avg_net": -0.00156608063312585,
+      "total_return": -0.01432077022674827,
+      "max_drawdown": 0.01640486233468646
+     },
+     {
+      "confidence": 0.97,
+      "trades": 91,
+      "win_rate": 0.3626373626373626,
+      "avg_net": -0.0014722637346015867,
+      "total_return": -0.013323956544082693,
+      "max_drawdown": 0.015410156286499093
+     }
+    ],
+    "best_strategy": {
+     "confidence": 0.97,
+     "trades": 91,
+     "win_rate": 0.3626373626373626,
+     "avg_net": -0.0014722637346015867,
+     "total_return": -0.013323956544082693,
+     "max_drawdown": 0.015410156286499093
+    },
+    "always_long": {
+     "confidence": 0.5,
+     "trades": 8614,
+     "win_rate": 0.3288832133735779,
+     "avg_net": -0.0011540360207037683,
+     "total_return": -0.6302978233662245,
+     "max_drawdown": 0.6316267022721054
+    },
+    "perp_97": {
+     "confidence": 0.97,
+     "signals": 1296,
+     "win_rate_on_perp": 0.4020061728395062,
+     "avg_net_on_perp": -0.001634806276858645
+    }
+   },
+   {
+    "horizon_min": 240,
+    "test_minutes": 525449,
+    "direction_auc": 0.49114121275777817,
+    "folds": [
+     {
+      "fold": 1,
+      "from": "2025-11-05",
+      "to": "2026-02-04",
+      "auc": 0.5198436961968953
+     },
+     {
+      "fold": 2,
+      "from": "2026-02-04",
+      "to": "2026-05-06",
+      "auc": 0.5065903887240812
+     },
+     {
+      "fold": 3,
+      "from": "2026-05-06",
+      "to": "2026-08-05",
+      "auc": 0.4687427253983887
+     },
+     {
+      "fold": 4,
+      "from": "2026-08-05",
+      "to": "2026-11-05",
+      "auc": 0.5065652949245945
+     }
+    ],
+    "confidence_vs_reality": [
+     {
+      "confidence": 0.52,
+      "signals": 137452,
+      "direction_accuracy": 0.49078951197508947,
+      "win_rate_after_costs": 0.4179859150830835,
+      "avg_net": -0.000944838767803831
+     },
+     {
+      "confidence": 0.55,
+      "signals": 44164,
+      "direction_accuracy": 0.46055610904809346,
+      "win_rate_after_costs": 0.3758038221175618,
+      "avg_net": -0.0016643366682933339
+     },
+     {
+      "confidence": 0.58,
+      "signals": 26288,
+      "direction_accuracy": 0.4607805842970176,
+      "win_rate_after_costs": 0.3740489957395009,
+      "avg_net": -0.0016926977027059181
+     },
+     {
+      "confidence": 0.6,
+      "signals": 16867,
+      "direction_accuracy": 0.42307464279362067,
+      "win_rate_after_costs": 0.3273848342918124,
+      "avg_net": -0.002040146113636802
+     },
+     {
+      "confidence": 0.65,
+      "signals": 8715,
+      "direction_accuracy": 0.4286861732644865,
+      "win_rate_after_costs": 0.3608720596672404,
+      "avg_net": -0.002291870688445137
+     },
+     {
+      "confidence": 0.7,
+      "signals": 3980,
+      "direction_accuracy": 0.42412060301507537,
+      "win_rate_after_costs": 0.3587939698492462,
+      "avg_net": -0.0019320111909723963
+     },
+     {
+      "confidence": 0.8,
+      "signals": 3970,
+      "direction_accuracy": 0.4251889168765743,
+      "win_rate_after_costs": 0.3596977329974811,
+      "avg_net": -0.0018990803985783464
+     },
+     {
+      "confidence": 0.9,
+      "signals": 952,
+      "direction_accuracy": 0.2510504201680672,
+      "win_rate_after_costs": 0.2415966386554622,
+      "avg_net": -0.003359978855306063
+     },
+     {
+      "confidence": 0.93,
+      "signals": 952,
+      "direction_accuracy": 0.2510504201680672,
+      "win_rate_after_costs": 0.2415966386554622,
+      "avg_net": -0.003359978855306063
+     },
+     {
+      "confidence": 0.97,
+      "signals": 907,
+      "direction_accuracy": 0.22601984564498345,
+      "win_rate_after_costs": 0.2205071664829107,
+      "avg_net": -0.0035224472139082424
+     }
+    ],
+    "strategy": [
+     {
+      "confidence": 0.52,
+      "trades": 827,
+      "win_rate": 0.40991535671100365,
+      "avg_net": -0.0009183479670925998,
+      "total_return": -0.07352188901860124,
+      "max_drawdown": 0.08824603811128978
+     },
+     {
+      "confidence": 0.55,
+      "trades": 334,
+      "win_rate": 0.38622754491017963,
+      "avg_net": -0.0010542207607040863,
+      "total_return": -0.03477068944524753,
+      "max_drawdown": 0.04380664863680439
+     },
+     {
+      "confidence": 0.58,
+      "trades": 230,
+      "win_rate": 0.36086956521739133,
+      "avg_net": -0.0007592574076924751,
+      "total_return": -0.01743104301407916,
+      "max_drawdown": 0.025502580284377945
+     },
+     {
+      "confidence": 0.6,
+      "trades": 151,
+      "win_rate": 0.3443708609271523,
+      "avg_net": -0.0013440670516337038,
+      "total_return": -0.020120510623406918,
+      "max_drawdown": 0.020305099762946546
+     },
+     {
+      "confidence": 0.65,
+      "trades": 76,
+      "win_rate": 0.40789473684210525,
+      "avg_net": -0.0013703267170143759,
+      "total_return": -0.010384148011706396,
+      "max_drawdown": 0.013978541373100138
+     },
+     {
+      "confidence": 0.7,
+      "trades": 38,
+      "win_rate": 0.34210526315789475,
+      "avg_net": -0.001237912588482183,
+      "total_return": -0.004702186647111972,
+      "max_drawdown": 0.005514831318889813
+     },
+     {
+      "confidence": 0.8,
+      "trades": 37,
+      "win_rate": 0.35135135135135137,
+      "avg_net": -0.0008505398136678844,
+      "total_return": -0.0031500209261906553,
+      "max_drawdown": 0.005514831318890022
+     },
+     {
+      "confidence": 0.9,
+      "trades": 14,
+      "win_rate": 0.35714285714285715,
+      "avg_net": -0.0003678088492796671,
+      "total_return": -0.0005191698346619367,
+      "max_drawdown": 0.0022118153939682614
+     },
+     {
+      "confidence": 0.93,
+      "trades": 14,
+      "win_rate": 0.35714285714285715,
+      "avg_net": -0.0003678088492796671,
+      "total_return": -0.0005191698346619367,
+      "max_drawdown": 0.0022118153939682614
+     },
+     {
+      "confidence": 0.97,
+      "trades": 13,
+      "win_rate": 0.3076923076923077,
+      "avg_net": -0.0006679661721863331,
+      "total_return": -0.0008722632219749782,
+      "max_drawdown": 0.0022118153939685915
+     }
+    ],
+    "best_strategy": {
+     "confidence": 0.8,
+     "trades": 37,
+     "win_rate": 0.35135135135135137,
+     "avg_net": -0.0008505398136678844,
+     "total_return": -0.0031500209261906553,
+     "max_drawdown": 0.005514831318890022
+    },
+    "always_long": {
+     "confidence": 0.5,
+     "trades": 2181,
+     "win_rate": 0.4140302613480055,
+     "avg_net": -0.0012056621812124866,
+     "total_return": -0.231944793362155,
+     "max_drawdown": 0.23681681150539996
+    },
+    "perp_97": {
+     "confidence": 0.97,
+     "signals": 764,
+     "win_rate_on_perp": 0.2212041884816754,
+     "avg_net_on_perp": -0.0037152936986098077
+    }
+   },
+   {
+    "horizon_min": 1440,
+    "test_minutes": 525449,
+    "direction_auc": 0.49058472409128406,
+    "folds": [
+     {
+      "fold": 1,
+      "from": "2025-11-04",
+      "to": "2026-02-03",
+      "auc": 0.5070202380830398
+     },
+     {
+      "fold": 2,
+      "from": "2026-02-03",
+      "to": "2026-05-05",
+      "auc": 0.4620764309888163
+     },
+     {
+      "fold": 3,
+      "from": "2026-05-05",
+      "to": "2026-08-04",
+      "auc": 0.48964179716814327
+     },
+     {
+      "fold": 4,
+      "from": "2026-08-05",
+      "to": "2026-11-04",
+      "auc": 0.572093204796067
+     }
+    ],
+    "confidence_vs_reality": [
+     {
+      "confidence": 0.52,
+      "signals": 356963,
+      "direction_accuracy": 0.495704036552808,
+      "win_rate_after_costs": 0.46689152657278205,
+      "avg_net": -0.0029676975564758615
+     },
+     {
+      "confidence": 0.55,
+      "signals": 253672,
+      "direction_accuracy": 0.4801594184616355,
+      "win_rate_after_costs": 0.4534438172127787,
+      "avg_net": -0.004235100839150408
+     },
+     {
+      "confidence": 0.58,
+      "signals": 128641,
+      "direction_accuracy": 0.49131303394718634,
+      "win_rate_after_costs": 0.4653259847171586,
+      "avg_net": -0.0030431429621677296
+     },
+     {
+      "confidence": 0.6,
+      "signals": 51905,
+      "direction_accuracy": 0.4611116462768519,
+      "win_rate_after_costs": 0.4288989500048165,
+      "avg_net": -0.003846175288596375
+     },
+     {
+      "confidence": 0.65,
+      "signals": 36278,
+      "direction_accuracy": 0.4375379017586416,
+      "win_rate_after_costs": 0.4028888031313744,
+      "avg_net": -0.007219097782323703
+     },
+     {
+      "confidence": 0.7,
+      "signals": 25628,
+      "direction_accuracy": 0.42457468393944126,
+      "win_rate_after_costs": 0.39936787888247227,
+      "avg_net": -0.011418581475281664
+     },
+     {
+      "confidence": 0.8,
+      "signals": 23032,
+      "direction_accuracy": 0.44607502605071203,
+      "win_rate_after_costs": 0.4207189996526572,
+      "avg_net": -0.009987339572336275
+     },
+     {
+      "confidence": 0.9,
+      "signals": 20659,
+      "direction_accuracy": 0.4016651338399729,
+      "win_rate_after_costs": 0.3770269616147926,
+      "avg_net": -0.012423537675235937
+     },
+     {
+      "confidence": 0.93,
+      "signals": 20296,
+      "direction_accuracy": 0.3969255025620812,
+      "win_rate_after_costs": 0.37184666929444227,
+      "avg_net": -0.012664817342426122
+     },
+     {
+      "confidence": 0.97,
+      "signals": 20296,
+      "direction_accuracy": 0.3969255025620812,
+      "win_rate_after_costs": 0.37184666929444227,
+      "avg_net": -0.012664817342426122
+     }
+    ],
+    "strategy": [
+     {
+      "confidence": 0.52,
+      "trades": 318,
+      "win_rate": 0.449685534591195,
+      "avg_net": -0.0033383834995653495,
+      "total_return": -0.1014832897461535,
+      "max_drawdown": 0.1194991695540496
+     },
+     {
+      "confidence": 0.55,
+      "trades": 260,
+      "win_rate": 0.4307692307692308,
+      "avg_net": -0.003087794910666638,
+      "total_return": -0.07781726650332021,
+      "max_drawdown": 0.09691955555036147
+     },
+     {
+      "confidence": 0.58,
+      "trades": 142,
+      "win_rate": 0.45774647887323944,
+      "avg_net": -0.0020078142827110587,
+      "total_return": -0.028547291016610687,
+      "max_drawdown": 0.0499788696646537
+     },
+     {
+      "confidence": 0.6,
+      "trades": 89,
+      "win_rate": 0.48314606741573035,
+      "avg_net": 0.002260964802618272,
+      "total_return": 0.01997436794422458,
+      "max_drawdown": 0.02247858452950613
+     },
+     {
+      "confidence": 0.65,
+      "trades": 63,
+      "win_rate": 0.42857142857142855,
+      "avg_net": -0.00019338743872461517,
+      "total_return": -0.0014876848724159064,
+      "max_drawdown": 0.022641168027624947
+     },
+     {
+      "confidence": 0.7,
+      "trades": 46,
+      "win_rate": 0.43478260869565216,
+      "avg_net": -0.0030292111688122315,
+      "total_return": -0.01403247681514419,
+      "max_drawdown": 0.026472077586795373
+     },
+     {
+      "confidence": 0.8,
+      "trades": 41,
+      "win_rate": 0.4634146341463415,
+      "avg_net": -0.0010995584146217673,
+      "total_return": -0.004651210932506533,
+      "max_drawdown": 0.02023550546973507
+     },
+     {
+      "confidence": 0.9,
+      "trades": 36,
+      "win_rate": 0.3888888888888889,
+      "avg_net": -0.005018908850561046,
+      "total_return": -0.018033760227741946,
+      "max_drawdown": 0.02023550546973507
+     },
+     {
+      "confidence": 0.93,
+      "trades": 34,
+      "win_rate": 0.4117647058823529,
+      "avg_net": -0.004387197834785867,
+      "total_return": -0.01493321938967529,
+      "max_drawdown": 0.01714191660288833
+     },
+     {
+      "confidence": 0.97,
+      "trades": 34,
+      "win_rate": 0.4117647058823529,
+      "avg_net": -0.004387197834785867,
+      "total_return": -0.01493321938967529,
+      "max_drawdown": 0.01714191660288833
+     }
+    ],
+    "best_strategy": {
+     "confidence": 0.6,
+     "trades": 89,
+     "win_rate": 0.48314606741573035,
+     "avg_net": 0.002260964802618272,
+     "total_return": 0.01997436794422458,
+     "max_drawdown": 0.02247858452950613
+    },
+    "always_long": {
+     "confidence": 0.5,
+     "trades": 365,
+     "win_rate": 0.46301369863013697,
+     "avg_net": -0.0017080537123934422,
+     "total_return": -0.06130287260814404,
+     "max_drawdown": 0.07911795060138649
+    },
+    "perp_97": {
+     "confidence": 0.97,
+     "signals": 16015,
+     "win_rate_on_perp": 0.3595379331876366,
+     "avg_net_on_perp": -0.013630484164050279
+    }
+   }
+  ]
+ }
+}

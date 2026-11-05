@@ -12,6 +12,7 @@ class DemoController extends ChangeNotifier {
   Session? session;
   Study? study;
   PerpStudy? perpStudy;
+  Map<String, dynamic>? aiModels;
   int _cursor = 0;
   bool running = true;
   bool loggedIn = false;
@@ -24,6 +25,7 @@ class DemoController extends ChangeNotifier {
     study = Study.fromJson(jsonDecode(studyRaw) as Map<String, dynamic>);
     final perpRaw = await rootBundle.loadString('assets/perp_study.json');
     perpStudy = PerpStudy.fromJson(jsonDecode(perpRaw) as Map<String, dynamic>);
+    aiModels = jsonDecode(await rootBundle.loadString('assets/ai_models.json')) as Map<String, dynamic>;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       final s = session;
       if (s == null || s.timeline.isEmpty) return;
