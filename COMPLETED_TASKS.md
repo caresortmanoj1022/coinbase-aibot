@@ -60,7 +60,7 @@ Everything delivered so far, by date. Times and dates come from the project's co
 - **AI model v3 (order book):** data pipeline, 21 order-book features, gap-safe labels, tests, pilot training on 5.6 hours of recorded data. Pipeline works; results need 2–4 weeks of continuous data.
 - **Trading-cost study (limit vs market orders)** on the recorded order book: limit orders can cut the cost per round trip from 0.112 % to 0.016–0.058 %, up to ~85 % cheaper depending on the client's maker fee. 59 % of limit orders fill within 10 s, 75 % within 30 s.
 - New private GitHub repository **coinbase-aibot** (caresortmanoj1022) with the full project history on `main`.
-- This file.
+- `COMPLETED_TASKS.md` and `PENDING_TASKS.md`.
 
 ---
 

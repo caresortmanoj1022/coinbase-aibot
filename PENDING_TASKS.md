@@ -1,0 +1,63 @@
+# Pending Tasks
+
+What is still to do, as of **6 November 2026**. Done work is in [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
+
+**Who:** *Us* = development team · *Client* = action or approval needed from the client · *Blocked* = waiting on a client item first.
+
+---
+
+## Waiting on the client
+| # | Task | Why it matters | Who |
+|---|---|---|---|
+| C1 | Connect his **read-only Coinbase key** in the app (Assets → Connect Coinbase) | Shows his real maker / taker fee, which decides how much limit orders save; shows his real balance | Client |
+| C2 | Approve the **cloud server** (about $20–80 / month) | The order-book recorder and paper trading must run 24/7 | Client |
+| C3 | Approve **historical options data** (Tardis.dev, about $700+ / month, 1–2 months) | Needed only if the options track continues | Client |
+| C4 | Confirm in writing that **BTC Perp (futures)** may be tested alongside options | The proposal mentions options only | Client |
+| C5 | Feedback on the test website and the Android app | Changes are cheapest now | Client |
+| C6 | Decide on an **Apple Developer account** ($99 / year), in his name or his company's | Needed for the iPhone app | Client |
+
+---
+
+## Milestone 2: Connect and validate (in progress)
+| # | Task | Depends on | Status |
+|---|---|---|---|
+| 2.1 | Send the client the key-creation steps (View only, ECDSA, server IP allowlist) | C2 for the server IP | Ready to send |
+| 2.2 | Set up the cloud server: engine, recorder, backend, database, backups, monitoring | C2 | Blocked |
+| 2.3 | Move the order-book recorder to the server and record 2–4 weeks without gaps | 2.2 | Blocked |
+| 2.4 | Train **AI model v3** on the recorded order book; retrain weekly; report calibration honestly | 2.3 | Pipeline ready |
+| 2.5 | Add **limit-order (maker) execution** to the paper engine, with real fill tracking | C1 for real fees | To do |
+| 2.6 | Test **longer holds** and **risk-control use** of the AI (when not to trade, position size) | — | To do |
+| 2.7 | Backtester for **BTC options** on historical quotes (streamed, BTC only) | C3 | Blocked |
+| 2.8 | **Paper trading for 2–4 weeks** on the server with the chosen settings, weekly reports | 2.2, 2.4, 2.5 | Blocked |
+| 2.9 | Connect the **mobile app to the server**: real login, live data, Assets screen | 2.2 | To do |
+| 2.10 | **Go / no-go report** for the client: options vs BTC Perp, costs, AI results, paper results | 2.8 | To do |
+| 2.11 | Update the proposal: "BTC options and BTC Perp tested; instrument chosen at the go / no-go gate" | C4 | To do |
+
+---
+
+## Milestone 3: Go live safely (only after a "go")
+| # | Task |
+|---|---|
+| 3.1 | Live order execution on Coinbase (BTC Perp, or BTC options once offered to US retail), tested first without real money where possible |
+| 3.2 | Second Coinbase key with **View + Trade** only (never Transfer / Withdraw), stored encrypted on the server |
+| 3.3 | Position checks against the exchange after every action; alerts on any mismatch; never mark a trade closed without confirmation |
+| 3.4 | Safety limits: no leverage, daily loss limit, emergency stop, stale-data and liquidity checks, duplicate-order protection |
+| 3.5 | Two-factor login for the owner; live trading switched on only by the owner, with re-authentication |
+| 3.6 | Security review, monitoring and alerting (email / push) |
+| 3.7 | Pilot with small capital for 2 weeks, reported daily. Note: one BTC Perp contract ≈ $786, so 10 % sizing needs about $7,860 |
+| 3.8 | Android release build; **iPhone app** via TestFlight (2–3 days after C6) |
+| 3.9 | Handover: user guide, admin guide, source code, documentation |
+
+---
+
+## Prototype shortcuts to replace before going live
+| # | Today | Replace with |
+|---|---|---|
+| T1 | SQLite database | PostgreSQL (+ time-series storage for market data) |
+| T2 | Bot commands through a database table | Redis command / event bus, signed commands |
+| T3 | App polls the server every second | Live updates over WebSockets (Laravel Reverb) |
+| T4 | Risk settings read from server config | Owner-editable settings in the app, with audit log |
+| T5 | PHP 8.2 (XAMPP) | PHP 8.3+ on the server |
+| T6 | Test server shows a recorded session (replay mode) | Live engine on the cloud server |
+| T7 | Exchange keys encrypted with the app key | Separate key-encryption key held outside the database |
+| T8 | Recorder runs only while the development PC is on | Supervised service on the server, restarts automatically |
