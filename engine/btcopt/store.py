@@ -25,6 +25,9 @@ class Store:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA busy_timeout=5000")
         self.db.executescript(SCHEMA)
+        # Databases created before command payloads existed get the column added in place.
+        if "payload" not in {r[1] for r in self.db.execute("PRAGMA table_info(bot_commands)")}:
+            self.db.execute("ALTER TABLE bot_commands ADD COLUMN payload TEXT")
 
     # --- ledger / balance -------------------------------------------------
     def ensure_initial_deposit(self, amount_usd: float) -> None:

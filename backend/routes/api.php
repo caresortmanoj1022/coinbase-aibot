@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BotController;
 use App\Http\Controllers\Api\CoinbaseConnectionController;
 use App\Http\Controllers\Api\MarketController;
+use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\StudyController;
 use App\Http\Controllers\Api\TradeController;
 use App\Http\Controllers\Api\WalletController;
@@ -27,6 +28,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/studies/holding-time', [StudyController::class, 'holdingTime']);
         Route::get('/studies/perp', [MarketController::class, 'perpStudy']);
         Route::get('/studies/ai-model', [StudyController::class, 'aiModel']);
+        Route::get('/studies/btc-moves', [StudyController::class, 'btcMoves']);
+
+        Route::get('/settings', [SettingsController::class, 'show']);
+        Route::put('/settings', [SettingsController::class, 'update'])->middleware('throttle:10,1');
         Route::get('/market/perp', [MarketController::class, 'perp']);
 
         Route::get('/coinbase/connection', [CoinbaseConnectionController::class, 'show']);

@@ -6,6 +6,7 @@ latency, limited by displayed size. No order is ever sent to an exchange.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import math
 from dataclasses import asdict, dataclass
@@ -136,10 +137,28 @@ class Engine:
                     self._exit_requested = "emergency"
             elif name == "test_trade":
                 result = await self._test_trade()
+            elif name == "settings_changed":
+                result = self._apply_settings(cmd["payload"])
             else:
                 result = f"unknown command {name}"
             self.store.complete_command(cmd["id"], result)
             log.info("command %s -> %s", name, result)
+
+    # Risk settings the owner can change from the app; instrument and order type are stored by the
+    # backend and take effect when those modes exist in the engine.
+    APPLIED_SETTINGS = ("confidence_threshold", "allocation_pct", "stop_loss_pct", "max_hold_seconds")
+
+    def _apply_settings(self, payload: str | None) -> str:
+        try:
+            values = json.loads(payload or "{}")
+        except ValueError:
+            return "rejected: settings payload is not valid JSON"
+        applied = []
+        for key in self.APPLIED_SETTINGS:
+            if key in values:
+                setattr(self.s, key, float(values[key]) if key != "max_hold_seconds" else float(int(values[key])))
+                applied.append(key)
+        return "ok: applied " + ", ".join(applied) if applied else "ok: nothing to apply"
 
     async def _test_trade(self) -> str:
         if self.position is not None:

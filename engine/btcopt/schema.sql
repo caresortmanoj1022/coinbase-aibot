@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS bot_commands (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     command TEXT NOT NULL,
     requested_by TEXT,
+    payload TEXT,
     created_at_ms INTEGER NOT NULL,
     processed_at_ms INTEGER,
     result TEXT

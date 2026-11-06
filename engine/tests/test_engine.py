@@ -108,3 +108,24 @@ def test_commands_start_stop_and_emergency(setup):
     run(eng._manage_position())
     assert not eng.running and eng.position is None
     assert store.db.execute("SELECT exit_reason FROM paper_trades").fetchone()[0] == "emergency"
+
+
+def test_settings_changed_command_updates_risk_settings(setup):
+    s, m, store, eng = setup
+    store.db.execute("INSERT INTO bot_commands (command, payload, created_at_ms) VALUES ('settings_changed', ?, 0)",
+                     ('{"confidence_threshold": 0.9, "allocation_pct": 0.05, "stop_loss_pct": 0.02, "max_hold_seconds": 300, "instrument": "btc_perp"}',))
+    run(eng._process_commands())
+    assert (s.confidence_threshold, s.allocation_pct, s.stop_loss_pct, s.max_hold_seconds) == (0.9, 0.05, 0.02, 300.0)
+    assert store.db.execute("SELECT result FROM bot_commands").fetchone()[0].startswith("ok: applied")
+
+
+def test_old_database_gets_payload_column(tmp_path):
+    import sqlite3
+    path = tmp_path / "old.sqlite"
+    db = sqlite3.connect(path)
+    db.execute("CREATE TABLE bot_commands (id INTEGER PRIMARY KEY AUTOINCREMENT, command TEXT NOT NULL, requested_by TEXT, "
+               "created_at_ms INTEGER NOT NULL, processed_at_ms INTEGER, result TEXT)")
+    db.commit(); db.close()
+    store = Store(path)
+    cols = {r[1] for r in store.db.execute("PRAGMA table_info(bot_commands)")}
+    assert "payload" in cols

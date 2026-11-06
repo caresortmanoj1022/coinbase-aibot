@@ -61,6 +61,8 @@ Everything delivered so far, by date. Times and dates come from the project's co
 - **Trading-cost study (limit vs market orders)** on the recorded order book: limit orders can cut the cost per round trip from 0.112 % to 0.016–0.058 %, up to ~85 % cheaper depending on the client's maker fee. 59 % of limit orders fill within 10 s, 75 % within 30 s.
 - New private GitHub repository **coinbase-aibot** (caresortmanoj1022) with the full project history on `main`.
 - `COMPLETED_TASKS.md` and `PENDING_TASKS.md`.
+- **Editable risk settings** (Bot controls → Edit settings): confidence threshold, capital per trade, stop loss, holding time (15 s to 1 day), daily loss limit, instrument (options / BTC Perp), order type (market / limit). Owner only, password required, every change in the audit log, sent straight to the running engine. Fixed rules stay locked: no leverage, one position, no live trading.
+- **Strategy calculator** page: balance, % per trade, holding time and order type → position size, BTC Perp contracts, cost per trade, and the win rate needed to break even, using live Coinbase prices and 2 years of BTC moves.
 
 ---
 

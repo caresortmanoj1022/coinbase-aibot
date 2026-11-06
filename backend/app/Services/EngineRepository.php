@@ -43,11 +43,12 @@ class EngineRepository implements EngineSource
         return true;
     }
 
-    public function queueCommand(string $command, string $requestedBy): int
+    public function queueCommand(string $command, string $requestedBy, ?array $payload = null): int
     {
         return $this->db()->table('bot_commands')->insertGetId([
             'command' => $command,
             'requested_by' => $requestedBy,
+            'payload' => $payload === null ? null : json_encode($payload),
             'created_at_ms' => now()->getTimestampMs(),
         ]);
     }

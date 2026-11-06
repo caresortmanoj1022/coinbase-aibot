@@ -1,0 +1,59 @@
+{
+ "source": "Coinbase BTC-USD 1-minute closes",
+ "from": "2024-11-05",
+ "to": "2026-11-05",
+ "minutes": 1051201,
+ "note": "15 seconds is estimated from the 1-minute move (square-root of time)",
+ "holds": [
+  {
+   "label": "15 sec",
+   "minutes": 0.25,
+   "median_abs_move": 0.00012755778207762525,
+   "mean_abs_move": 0.00019900351555497082,
+   "p75_abs_move": 0.00025824449585032383,
+   "estimated": true
+  },
+  {
+   "label": "1 min",
+   "minutes": 1,
+   "median_abs_move": 0.0002551155641552505,
+   "mean_abs_move": 0.00039800703110994164,
+   "p75_abs_move": 0.0005164889917006477
+  },
+  {
+   "label": "5 min",
+   "minutes": 5,
+   "median_abs_move": 0.0005766741192519409,
+   "mean_abs_move": 0.0008947494860382405,
+   "p75_abs_move": 0.001153834281163918
+  },
+  {
+   "label": "15 min",
+   "minutes": 15,
+   "median_abs_move": 0.0010044414894865294,
+   "mean_abs_move": 0.0015445265661617874,
+   "p75_abs_move": 0.0019815313933451983
+  },
+  {
+   "label": "1 hour",
+   "minutes": 60,
+   "median_abs_move": 0.001979850896242974,
+   "mean_abs_move": 0.003070328420455842,
+   "p75_abs_move": 0.003916117708288702
+  },
+  {
+   "label": "4 hours",
+   "minutes": 240,
+   "median_abs_move": 0.0040156703772114,
+   "mean_abs_move": 0.00624335492042529,
+   "p75_abs_move": 0.008072125543065134
+  },
+  {
+   "label": "1 day",
+   "minutes": 1440,
+   "median_abs_move": 0.011567567209952001,
+   "mean_abs_move": 0.016206910134076023,
+   "p75_abs_move": 0.022154254666216344
+  }
+ ]
+}

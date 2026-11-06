@@ -16,7 +16,7 @@ interface EngineSource
 
     public function acceptsCommands(): bool;
 
-    public function queueCommand(string $command, string $requestedBy): int;
+    public function queueCommand(string $command, string $requestedBy, ?array $payload = null): int;
 
     public function command(int $id): ?array;
 

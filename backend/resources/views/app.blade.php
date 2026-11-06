@@ -271,6 +271,7 @@ const PAGES = [
   ['study', 'Holding-time study', 'flask', 'Study'],
   ['perp', 'BTC Perp (futures)', 'trend', 'Perp'],
   ['ai', 'AI model', 'brain', 'AI'],
+  ['calc', 'Strategy calculator', 'pie', 'Calc'],
   ['assets', 'Assets', 'wallet', 'Assets', 'owner'],
 ];
 const ICONS = {
@@ -425,7 +426,8 @@ async function poll(force) {
     const ch = prices.length > 1 ? (prices[prices.length - 1] - prices[0]) / prices[0] : 0;
     $('topChange').textContent = (ch >= 0 ? '+' : '') + (ch * 100).toFixed(3) + '%'; $('topChange').className = 'num ' + cls(ch);
     if (page === 'dashboard') { if (force || tickN % 2 === 0 || !bot) bot = await api('/bot'); if (force || tickN % 5 === 0 || !tradesCache.length) tradesCache = (await api('/trades?per_page=50')).data; renderDashboard(); }
-    else if (page === 'controls') { bot = await api('/bot'); renderControls(); }
+    else if (page === 'controls') { bot = await api('/bot'); if (force || !saved || tickN % 10 === 0) await loadSettings().catch(() => {}); renderControls(); }
+    else if (page === 'calc') { if (force) await renderCalc(); }
     else if (page === 'active') { await renderActive(force); }
     else if (page === 'history') { if (force || tickN % 5 === 0) { tradesCache = (await api('/trades?per_page=100')).data; renderHistory(); } }
     else if (page === 'performance') { if (force || tickN % 5 === 0) renderPerformance(await api('/performance' + (perfIncludeTest ? '?include_test=1' : ''))); }
@@ -509,22 +511,129 @@ function renderControls() {
       <div class="explain">${d.replay ? 'Controls are disabled on this test server because it shows a recorded session. They control the engine when it is connected.' : 'Stop prevents new entries; an open position still exits on schedule. Emergency stop closes it immediately.'} Only the account owner can control the bot.</div>
     </div>
     <div class="card c7">
-      <div class="card-h"><h3>Risk settings</h3><span class="r muted" style="font-size:12px">Owner only</span></div>
-      <div class="settings">
-        ${set('brain', 'AI confidence threshold', '≥ ' + pct(s.confidence_threshold, 0), 'no forced trades')}
-        ${set('pie', 'Capital per trade', pct(s.allocation_pct, 0) + ' of balance', 'compounding')}
-        ${set('shield', 'Stop loss per trade', pct(s.stop_loss_pct, 0), esc(s.stop_reference) + ' price')}
-        ${set('clock', 'Max holding period', (s.max_hold_seconds ?? '–') + ' s', 'after fill')}
-        ${set('layers', 'Open positions', 'Max 1', 'no duplicates')}
-        ${set('bolt', 'Order latency', (s.simulated_latency_ms ?? '–') + ' ms', 'simulated')}
-        ${set('trend', 'Compounding', 'On', 'uses latest balance')}
-        ${set('cpu', 'Model', esc(s.model_version || '–'), 'baseline')}
+      <div class="card-h"><h3>Risk settings</h3>${user?.role === 'owner' && saved ? `<button class="r btn btn-primary sm" id="editSettings" style="white-space:nowrap">${icon('sliders')} Edit settings</button>` : '<span class="r muted" style="font-size:12px">Owner only</span>'}</div>
+      ${saved ? `<div class="settings">
+        ${set('brain', 'AI confidence threshold', '≥ ' + pct(saved.settings.confidence_threshold, 0), 'no forced trades')}
+        ${set('pie', 'Capital per trade', pct(saved.settings.allocation_pct, 0) + ' of balance', 'compounding')}
+        ${set('shield', 'Stop loss per trade', pct(saved.settings.stop_loss_pct, 1), esc(s.stop_reference || 'mark') + ' price')}
+        ${set('clock', 'Max holding period', holdLabel(saved.settings.max_hold_seconds), 'after fill')}
+        ${set('alert', 'Daily loss limit', pct(saved.settings.daily_loss_limit_pct, 0) + ' of balance', 'then the bot stops')}
+        ${set('trend', 'Instrument · order type', esc(INSTRUMENT_LABEL[saved.settings.instrument]) + ' · ' + esc(label(saved.settings.order_type)), '')}
+        ${set('layers', 'Open positions · leverage', 'Max 1 · 1×', 'fixed rule')}
+        ${set('cpu', 'Live trading', 'Locked', 'paper only until Milestone 3')}
       </div>
+      <div class="explain">Last changed ${esc(new Date(saved.updated_at).toLocaleString('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}))}. Every change needs the owner's password and is recorded in the audit log.
+        ${saved.engine_connected ? 'Changes are sent to the running engine straight away.' : 'This test server shows a recorded session, so changes are saved here and applied when the live engine is connected.'}
+        <a href="#" data-goto="calc" style="color:var(--accent2)">Check these settings in the strategy calculator →</a></div>` : '<div class="empty">Loading settings…</div>'}
     </div>
     <div class="card c12"><div class="card-h"><h3>Best contracts right now</h3></div>${candidatesTable(s.confidence_threshold ?? .97, s.stop_loss_pct ?? .03)}</div>
   </div>`;
   wireCommon();
   document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => command(b.dataset.cmd));
+  if ($('editSettings')) $('editSettings').onclick = openSettings;
+}
+
+/* ---------- editable risk settings (owner, password + audit) ---------- */
+let saved = null;
+const INSTRUMENT_LABEL = { btc_options: 'BTC options', btc_perp: 'BTC Perp' };
+const HOLDS = [[15, '15 sec'], [30, '30 sec'], [60, '1 min'], [120, '2 min'], [300, '5 min'], [900, '15 min'], [3600, '1 hour'], [14400, '4 hours'], [86400, '1 day']];
+const holdLabel = s => (HOLDS.find(h => h[0] === s) || [0, s + ' s'])[1];
+async function loadSettings() { saved = await api('/settings'); return saved; }
+function openSettings() {
+  const v = saved.settings;
+  const num = (id, lab, val, min, max, step, unit, hint) => `<div class="field"><label for="${id}">${lab}</label>
+    <div style="display:flex;gap:8px;align-items:center"><input id="${id}" type="number" min="${min}" max="${max}" step="${step}" value="${val}" required><span class="muted" style="width:20px">${unit}</span></div>
+    <div class="k" style="margin-top:4px">${hint}</div></div>`;
+  const sel = (id, lab, opts, cur) => `<div class="field"><label for="${id}">${lab}</label><select id="${id}" class="select">${opts.map(([k, t]) => `<option value="${k}" ${k == cur ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
+  $('overlay').innerHTML = `<div class="scrim" data-close></div><aside class="drawer" style="width:min(480px,100%)">
+    <div style="display:flex;align-items:center;gap:10px"><b style="font-size:16px">Edit risk settings</b><button class="icon-btn" data-close>${icon('x')}</button></div>
+    <form id="setForm" autocomplete="off">
+      ${num('sConf', 'AI confidence threshold', +(v.confidence_threshold * 100).toFixed(1), 50, 99, 0.5, '%', 'The bot only trades when the model is at least this confident. 50 to 99%.')}
+      ${num('sAlloc', 'Capital per trade', +(v.allocation_pct * 100).toFixed(1), 1, 25, 0.5, '%', 'Share of the latest balance used for each trade. 1 to 25%.')}
+      ${num('sStop', 'Stop loss per trade', +(v.stop_loss_pct * 100).toFixed(2), 0.5, 20, 0.1, '%', 'The position is closed if it loses this much. 0.5 to 20%.')}
+      ${sel('sHold', 'Max holding period', HOLDS, v.max_hold_seconds)}
+      ${num('sDaily', 'Daily loss limit', +(v.daily_loss_limit_pct * 100).toFixed(1), 1, 50, 0.5, '%', 'The bot stops for the day after losing this much. Saved now; enforced when live trading is built.')}
+      ${sel('sInstr', 'Instrument', [['btc_options', 'BTC options'], ['btc_perp', 'BTC Perp (futures)']], v.instrument)}
+      ${sel('sOrder', 'Order type', [['market', 'Market (pays the spread)'], ['limit', 'Limit (cheaper, may not fill)']], v.order_type)}
+      <div class="note" style="color:var(--muted);border-color:var(--line);background:var(--panel2)">Fixed rules, not editable: no leverage, one open position at a time, live trading locked until Milestone 3.</div>
+      <div class="field"><label for="sPw">Your password, to confirm</label><input id="sPw" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary btn-block" type="submit" id="sBtn">Save settings</button>
+      <div class="err" id="sErr"></div>
+    </form></aside>`;
+  $('overlay').querySelectorAll('[data-close]').forEach(el => el.onclick = () => $('overlay').innerHTML = '');
+  $('setForm').onsubmit = async e => {
+    e.preventDefault(); $('sErr').textContent = ''; $('sBtn').disabled = true;
+    const p = id => Math.round(parseFloat($(id).value) * 100) / 10000;
+    try {
+      const r = await api('/settings', { method: 'PUT', body: JSON.stringify({
+        confidence_threshold: p('sConf'), allocation_pct: p('sAlloc'), stop_loss_pct: p('sStop'), max_hold_seconds: +$('sHold').value,
+        daily_loss_limit_pct: p('sDaily'), instrument: $('sInstr').value, order_type: $('sOrder').value, password: $('sPw').value }) });
+      saved = r; $('overlay').innerHTML = '';
+      toast(!r.changed?.length ? 'No changes' : r.sent_to_engine ? 'Settings saved and sent to the engine' : 'Settings saved (applied when the live engine is connected)');
+      poll(true);
+    } catch (err) { $('sErr').textContent = err.message; $('sPw').value = ''; }
+    finally { if ($('sBtn')) $('sBtn').disabled = false; }
+  };
+}
+
+/* ---------- strategy calculator ---------- */
+let calc = { moves: null, perp: null, perpErr: null, inp: null };
+async function renderCalc() {
+  if (!calc.moves) calc.moves = await api('/studies/btc-moves');
+  if (!saved) { try { await loadSettings(); } catch (e) {} }
+  try { calc.perp = await api('/market/perp'); calc.perpErr = null; } catch (e) { calc.perpErr = e.message; }
+  if (studyCache == null) { try { studyCache = await api('/studies/holding-time'); } catch (e) {} }
+  const v = saved?.settings || {};
+  calc.inp ??= { balance: 10000, alloc: +((v.allocation_pct ?? 0.1) * 100).toFixed(1), order: v.order_type || 'market', maker: 0, hold: v.max_hold_seconds ?? 15 };
+  const m = calc.perp, i = calc.inp;
+  $('page').innerHTML = `
+    <div class="card hero" style="margin-bottom:18px"><div class="k" style="color:#aab6cf">Strategy calculator · live Coinbase BTC Perp prices · ${(calc.moves.minutes).toLocaleString('en-US')} minutes of BTC history</div>
+      <div style="font-size:24px;font-weight:800;letter-spacing:-.4px;margin-top:6px;position:relative;z-index:1;max-width:980px">How often must the bot be right just to break even?</div>
+      <div class="explain" style="color:#aab6cf;position:relative;z-index:1">Every trade pays a cost (spread + fees). It wins or loses roughly the average BTC move for the holding time. If the move is small compared with the cost, the bot needs an unrealistic win rate. Change the inputs to see the effect.</div></div>
+    <div class="grid">
+      <div class="card c4"><div class="card-h"><h3>Your inputs</h3></div>
+        <div class="field" style="margin-top:0"><label for="cBal">Account balance (USD)</label><input id="cBal" type="number" min="100" step="100" value="${i.balance}"></div>
+        <div class="field"><label for="cAlloc">Capital per trade (%)</label><input id="cAlloc" type="number" min="1" max="100" step="1" value="${i.alloc}"></div>
+        <div class="field"><label for="cHold">Holding time</label><select id="cHold" class="select">${calc.moves.holds.map(h => `<option value="${h.minutes * 60}" ${h.minutes * 60 == i.hold ? 'selected' : ''}>${esc(h.label)}</option>`).join('')}</select></div>
+        <div class="field"><label>Order type</label><div class="seg" id="cOrder"><button type="button" data-o="market" class="${i.order === 'market' ? 'on' : ''}">Market</button><button type="button" data-o="limit" class="${i.order === 'limit' ? 'on' : ''}">Limit (maker)</button></div></div>
+        <div class="field ${i.order === 'limit' ? '' : 'hidden'}" id="cMakerF"><label for="cMaker">Maker fee per side</label><select id="cMaker" class="select">
+          ${[[0, '0% (some Coinbase fee tiers)'], [0.0002, '0.02%'], [0.0004, '0.04%']].map(([k, t]) => `<option value="${k}" ${k == i.maker ? 'selected' : ''}>${t}</option>`).join('')}</select>
+          <div class="k" style="margin-top:4px">Your connected Coinbase key shows your real fee.</div></div>
+        ${m ? '' : `<div class="warn">${icon('alert')}<span>Live Coinbase prices unavailable (${esc(calc.perpErr)}). Using assumed values.</span></div>`}
+      </div>
+      <div class="c8" id="cOut"></div>
+    </div>`;
+  const upd = () => { i.balance = +$('cBal').value || 0; i.alloc = +$('cAlloc').value || 0; i.hold = +$('cHold').value; i.maker = +$('cMaker').value; drawCalc(); };
+  ['cBal', 'cAlloc', 'cHold', 'cMaker'].forEach(id => $(id).oninput = upd);
+  $('cOrder').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { i.order = b.dataset.o; $('cOrder').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('cMakerF').classList.toggle('hidden', i.order !== 'limit'); upd(); });
+  drawCalc();
+}
+function drawCalc() {
+  const i = calc.inp, m = calc.perp || { price: dash?.btc_index_usd || 100000, spread_pct: 0.0001, fee_per_side: 0.0005, contract_size_btc: 0.01, min_contracts: 1, fee_source: 'assumed' };
+  m.contract_notional_usd ??= m.price * m.contract_size_btc;
+  const cost = i.order === 'limit' ? 2 * i.maker : m.spread_pct + 2 * m.fee_per_side;
+  const position = i.balance * i.alloc / 100, contracts = Math.floor(position / m.contract_notional_usd);
+  const breakEven = mv => (mv + cost) / (2 * mv);
+  const verdict = be => be >= 1 ? ['neg', 'Impossible'] : be >= 0.6 ? ['neg', 'Not realistic'] : be >= 0.53 ? ['', 'Hard'] : ['pos', 'Needs a real edge'];
+  const sel = calc.moves.holds.find(h => h.minutes * 60 == i.hold) || calc.moves.holds[0];
+  const be = breakEven(sel.mean_abs_move), [vc, vt] = verdict(be);
+  const optRows = studyCache?.results || [];
+  const optCost = optRows.length ? Math.abs(optRows.reduce((t, r) => t + r.avg_result_pct * r.trades, 0) / optRows.reduce((t, r) => t + r.trades, 0)) : null;
+  const rows = calc.moves.holds.map(h => { const b = breakEven(h.mean_abs_move), [c, t] = verdict(b);
+    return `<tr class="${h === sel ? 'sel' : ''}" style="${h === sel ? 'background:rgba(79,140,255,.08)' : ''}"><td><b>${esc(h.label)}</b>${h.estimated ? ' <span class="k">est.</span>' : ''}</td>
+      <td class="tr num">${pct(h.mean_abs_move, 3)}</td><td class="tr num hide-sm">${usd(position * h.mean_abs_move)}</td><td class="tr num hide-sm">${pct(cost, 3)}</td>
+      <td class="tr num ${c}"><b>${b >= 1 ? 'Impossible' : pct(b, 1)}</b></td><td class="${c} hide-sm">${t}</td></tr>`; }).join('');
+  $('cOut').innerHTML = `<div class="grid">
+    <div class="c12"><div class="grid kpis">
+      ${kpi('pie', 'var(--accent2)', 'Position per trade', usd(position), `${i.alloc}% of ${usd(i.balance)}`)}
+      ${kpi('layers', contracts >= m.min_contracts ? 'var(--green)' : 'var(--red)', 'BTC Perp contracts', contracts, contracts >= m.min_contracts ? `1 contract ≈ ${usd(m.contract_notional_usd)}` : `Too small: 1 contract needs ${usd(m.contract_notional_usd)}`, contracts >= m.min_contracts ? '' : 'neg')}
+      ${kpi('receipt', 'var(--violet)', 'Cost per trade', usd(position * cost), pct(cost, 3) + (i.order === 'limit' ? ' · maker fees, no spread' : ' · spread + fees both sides'))}
+      ${kpi('trophy', vc === 'neg' ? 'var(--red)' : vc === 'pos' ? 'var(--green)' : 'var(--amber)', 'Break-even win rate', be >= 1 ? 'Impossible' : pct(be, 1), `${esc(sel.label)} holds · ${be >= 1 ? "cost is bigger than the average move" : vt}`, vc)}
+    </div></div>
+    <div class="card c12"><div class="card-h"><h3>Every holding time</h3><span class="r muted" style="font-size:12px">${esc(calc.moves.from)} to ${esc(calc.moves.to)}</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Hold</th><th class="tr">Avg move</th><th class="tr hide-sm">≈ per trade</th><th class="tr hide-sm">Cost</th><th class="tr">Must win</th><th class="hide-sm">Verdict</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="explain">"Must win" = share of trades the bot must get right = (move + cost) ÷ (2 × move). A coin flip is 50%. Our AI models reached about 50–55% on unseen data, so only rows near 50% are realistic targets. Not counted: slippage on large orders, funding, and the stop loss.${i.order === 'limit' ? ' Limit orders fill only when the price comes to you, often just before it moves against you, and some never fill, so real results are worse than this table.' : ''}${optCost ? ` For comparison, BTC options cost about <b>${pct(optCost, 1)}</b> per trade in our study, far more than any move above.` : ''}</div></div>
+  </div>`;
 }
 
 async function command(cmd) {

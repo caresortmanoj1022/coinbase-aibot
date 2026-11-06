@@ -18,6 +18,15 @@ class StudyController extends Controller
         return response()->json(json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR));
     }
 
+    /** Typical BTC moves per holding time, measured on 2 years of 1-minute prices (for the strategy calculator). */
+    public function btcMoves(): JsonResponse
+    {
+        $path = resource_path('demo/btc_moves.json');
+        abort_unless(is_file($path), 404, 'BTC move statistics have not been published yet.');
+
+        return response()->json(json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR));
+    }
+
     /** Model v1 / v2 results (engine/tools/export_ai_summary.py). */
     public function aiModel(): JsonResponse
     {

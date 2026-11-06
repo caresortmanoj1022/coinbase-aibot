@@ -71,7 +71,7 @@ class ReplayEngineSource implements EngineSource
         return false;
     }
 
-    public function queueCommand(string $command, string $requestedBy): int
+    public function queueCommand(string $command, string $requestedBy, ?array $payload = null): int
     {
         throw new RuntimeException('Replay mode does not accept bot commands.');
     }
