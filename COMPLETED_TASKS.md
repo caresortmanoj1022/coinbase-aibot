@@ -1,0 +1,70 @@
+# Completed Tasks
+
+Everything delivered so far, by date. Times and dates come from the project's commit history; client deliverables that are not code (documents, PDFs, builds) are listed on the day they were produced.
+
+**Status on 6 Nov 2026:** Milestone 1 completed and paid. Milestone 2 in progress.
+
+---
+
+## Milestone 1: Prototype and research ✅ (paid)
+
+### 2 November 2026
+**Feasibility and planning**
+- Feasibility report on Coinbase and BTC options: APIs, account eligibility, historical data sources, rate limits, risks ([COINBASE_API_RESEARCH.md](COINBASE_API_RESEARCH.md)).
+- Live measurement of BTC options spreads on 904 contracts (median 3.21 %), showing the 15 s / 3 % / 97 % strategy cannot cover costs.
+- Project documents: requirements, technical architecture, database schema, trading strategy, backtesting method, AI model, risk management, API, security, deployment and roadmap.
+
+**Working prototype (paper trading, no real money)**
+- Python trading engine on live BTC options prices: 97 % confidence filter, 10 % sizing with compounding, 3 % stop loss, 15-second exit, partial fills, emergency stop, restart recovery.
+- Laravel 12 backend: login, owner / view-only roles, activity log, dashboard, bot controls, trades and performance APIs. Upgraded from Laravel 11 because of a critical login-bypass advisory.
+- Web dashboard, redesigned for desktop: dashboard, bot controls, active trade with 15-second replay, trade history, performance.
+- Android app (Flutter), built in the cloud with GitHub Actions: 6 screens on recorded real-market data.
+- Test server package for cPanel (`infra/build-cpanel.sh`): replay mode, safe sub-folder setup, one-step upload.
+
+### 3 November 2026
+- **Holding-time study:** 1,056 simulated options trades on live prices at 15 s, 30 s, 60 s, 120 s, 5 min and 15 min, including the client's 93 % / 7 % idea. Result: 0 winning trades, average −11.6 % per trade.
+- Study published three ways: results page (shareable link), PDF (`dist/client/BTC-Options-Holding-Time-Study.pdf`), and a Study page on the website and in the app.
+- **Assets page:** read-only Coinbase balances, the owner's own deposit addresses with QR codes, deposit / withdrawal history. Never shows sample addresses, never moves funds.
+- Project proposal with 3 milestones, roadmap and payment schedule (Claude Docs).
+- Research: what US clients can trade on Coinbase (options only for US institutions so far; US retail planned).
+- Client support: identified the reference platform as a likely "fixed-time trading" scam and the "recovery" offer as a follow-up scam; advice to stop paying, keep evidence and report to the FBI (IC3), FTC and CFTC.
+- Updated APK with the Study screen.
+
+### 4 November 2026 (morning)
+- Checked the client's Coinbase account from his screenshots: US personal account, no options, BTC Perp (futures) visible in Advanced mode.
+
+---
+
+## Milestone 2: Connect and validate (in progress)
+
+### 4 November 2026
+- **Connect Coinbase:** the owner pastes a read-only key into the app. The app checks its permissions with Coinbase, refuses keys that can trade or move money, stores it encrypted, reads the real fee tier, and allows disconnecting. 6 tests.
+- **BTC Perp (futures) track:**
+  - Live market page from Coinbase public data, refreshed every 3 s: price, bid / ask, spread, round-trip cost, funding, contract size.
+  - Finding: BTC Perp costs **0.113 %** per round trip, about **103× cheaper** than the BTC options tested.
+  - Position sizing: 1 contract ≈ $786, so 10 % sizing without leverage needs about $7,860.
+  - Holding-time study on live perp prices: 1,080 trades (confirmed by a second run). Short holds still did not cover costs: 0–5.6 % winners up to 15 min.
+- Test server package updated with the BTC Perp page.
+- APK updated: Research tab with live BTC Perp prices and the perp study.
+
+### 5 November 2026
+- **History data:** 1,051,201 minutes of BTC-USD (2 years) and 431,174 minutes of BTC Perp (1 year) from Coinbase.
+- **AI model v1** (profit after costs, 5 / 15 / 60 min): AUC up to 0.74, but learned volatility, not direction. No profitable setting on 5 months of unseen data. "97 %" signals at 60 min won only 31.8 %.
+- **AI model v2** (direction, 1 h / 4 h / 1 day, 4 quarterly walk-forward tests over 12 months): direction AUC 0.49–0.51, best real accuracy 52.7 %. "97 %" signals were right only 23–48 %.
+- No-look-ahead tests for features and labels; random-price sanity check (AUC ≈ 0.5, as expected).
+- **Order-book recorder** started: one row per second with book depth, buy / sell imbalance, trade flow, perp–spot gap, funding.
+- **AI model page** on the website and in the app (Research → AI model), with a "confidence vs reality" chart.
+- Test server package and APK updated.
+
+### 6 November 2026
+- **AI model v3 (order book):** data pipeline, 21 order-book features, gap-safe labels, tests, pilot training on 5.6 hours of recorded data. Pipeline works; results need 2–4 weeks of continuous data.
+- **Trading-cost study (limit vs market orders)** on the recorded order book: limit orders can cut the cost per round trip from 0.112 % to 0.016–0.058 %, up to ~85 % cheaper depending on the client's maker fee. 59 % of limit orders fill within 10 s, 75 % within 30 s.
+- New private GitHub repository **coinbase-aibot** (caresortmanoj1022) with the full project history on `main`.
+- This file.
+
+---
+
+## Waiting on the client
+- Read-only Coinbase API key (connect in the app) to confirm his real fee level.
+- Approval of the cloud server (about $20–80 / month) so the recorder runs 24/7.
+- Approval of historical options data (about $700+ / month) if the options track continues.
