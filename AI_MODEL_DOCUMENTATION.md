@@ -31,3 +31,18 @@ Model confidence is not a win rate until checked on unseen data. The report show
 
 ## Options model
 Needs historical options quotes (Tardis.dev, pending budget approval). Same pipeline design, with option bid/ask instead of perp prices.
+
+## Model v3: order-book model (pilot, 6 Nov 2026)
+**Code:** `engine/ml/orderbook.py` (recorder data, features, labels), `engine/ml/train_v3.py`; tests `engine/tests/test_ml_orderbook.py`.
+- Data: the per-second BTC Perp recorder (`engine/tools/perp_recorder.py`). Gaps over 5 s split the data into segments; no feature window or label crosses a gap.
+- Features (21): book imbalance (top, 5 bps, 25 bps), trade-flow imbalance over 10 s to 5 min, trade count, short returns and volatility, spread, perp–spot basis and its change, funding, depth changes.
+- Pilot on 5.6 hours (20,300 s): AUC 0.45–0.53 at 10 s to 1 min (chance level), 0.68 at 5 min on only ~10 independent test periods: **not meaningful yet**. Top inputs: trade flow and trading activity. Needs 2–4 weeks of continuous recording.
+
+## Cost study: limit (maker) vs market (taker) orders (6 Nov 2026)
+**Code:** `engine/ml/maker_study.py`. Conservative fills (price must trade through the order). Results on 20,300 s, random direction (measures cost only):
+| Setup | Avg net per round trip |
+|---|---|
+| Taker in / taker out | −0.112 % |
+| Maker in / taker out, maker fee 0 / 0.02 % / 0.05 % | −0.058 % / −0.078 % / −0.108 % |
+| Maker in / maker out, maker fee 0 / 0.02 % / 0.05 % | −0.016…−0.026 % / −0.052…−0.058 % / −0.105 % |
+Fill rate: 59 % within 10 s, 75 % within 30 s. The client's real maker fee (shown once his View key is connected) decides how much this saves.
