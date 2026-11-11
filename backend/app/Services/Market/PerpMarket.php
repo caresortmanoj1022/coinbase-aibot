@@ -19,21 +19,39 @@ class PerpMarket
         return Cache::remember('market.perp', 3, fn () => $this->fetch());
     }
 
+    /** Uncached snapshot, for trade entry and exit prices. */
+    public function fresh(): array
+    {
+        $snap = $this->fetch();
+        Cache::put('market.perp', $snap, 3);
+
+        return $snap;
+    }
+
     private function fetch(): array
     {
         $id = config('coinbase.perp_product_id');
         $base = rtrim(config('coinbase.base_url'), '/').'/api/v3/brokerage/market';
         try {
-            $product = Http::acceptJson()->timeout(8)->get("$base/products/$id");
+            // Product details (contract size, funding, volume) change slowly: cached for 30 s so a trade's
+            // entry / exit only waits for the order book.
+            $p = Cache::get('market.perp.product');
+            if ($p === null) {
+                $product = Http::acceptJson()->timeout(8)->get("$base/products/$id");
+                if ($product->failed()) {
+                    throw new CoinbaseException('Coinbase market data is not available right now.');
+                }
+                $p = $product->json();
+                Cache::put('market.perp.product', $p, 30);
+            }
             $book = Http::acceptJson()->timeout(8)->get("$base/product_book", ['product_id' => $id, 'limit' => 1]);
         } catch (ConnectionException) {
             throw new CoinbaseException('Could not reach Coinbase market data. Try again in a moment.');
         }
-        if ($product->failed() || $book->failed()) {
+        if ($book->failed()) {
             throw new CoinbaseException('Coinbase market data is not available right now.');
         }
 
-        $p = $product->json();
         $details = $p['future_product_details'] ?? [];
         $bid = (float) ($book->json('pricebook.bids.0.price') ?? 0);
         $ask = (float) ($book->json('pricebook.asks.0.price') ?? 0);

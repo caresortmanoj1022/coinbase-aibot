@@ -171,6 +171,13 @@ a.btn { text-decoration:none; }
 
 /* bottom nav for phones */
 .bnav { display:none; }
+.navsec { font-size:11px; letter-spacing:.8px; text-transform:uppercase; color:var(--dim); padding:14px 12px 4px; font-weight:800; }
+.tbtns { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; }
+.tbtn { border:0; border-radius:16px; padding:20px 12px; cursor:pointer; color:#fff; font:800 19px/1.2 Inter, system-ui, sans-serif; transition:transform .08s, filter .15s; }
+.tbtn small { display:block; font-weight:600; font-size:12px; opacity:.85; margin-top:4px; }
+.tbtn:hover { filter:brightness(1.08); } .tbtn:active { transform:translateY(1px); } .tbtn[disabled] { opacity:.45; cursor:not-allowed; }
+.tbtn.up { background:linear-gradient(135deg,#15803d,#22c55e); box-shadow:0 10px 24px rgba(34,197,94,.28); }
+.tbtn.down { background:linear-gradient(135deg,#c42c3b,#f04452); box-shadow:0 10px 24px rgba(240,68,82,.28); }
 @media (max-width: 1100px) {
   .c3 { grid-column:span 6; } .c4, .c5, .c7, .c8 { grid-column:span 12; }
 }
@@ -265,14 +272,17 @@ a.btn { text-decoration:none; }
 
 <script>
 const API = @json(url('/api/v1'));
+// [id, title, icon, short title, role (optional), group (optional)]. Phones show 'phone' pages + a More menu.
 const PAGES = [
-  ['dashboard', 'Dashboard', 'grid', 'Home'], ['controls', 'Bot controls', 'sliders', 'Controls'], ['active', 'Active trade', 'timer', 'Active'],
-  ['history', 'Trade history', 'list', 'History'], ['performance', 'Performance', 'chart', 'Stats'],
-  ['study', 'Holding-time study', 'flask', 'Study'],
-  ['perp', 'BTC Perp (futures)', 'trend', 'Perp'],
-  ['ai', 'AI model', 'brain', 'AI'],
-  ['calc', 'Strategy calculator', 'pie', 'Calc'],
-  ['assets', 'Assets', 'wallet', 'Assets', 'owner'],
+  ['trade', 'Trade', 'bolt', 'Trade', null, 'phone'],
+  ['dashboard', 'Bot dashboard', 'grid', 'Bot', null, 'phone'], ['controls', 'Bot controls', 'sliders', 'Controls', null, 'phone'],
+  ['active', 'Active trade', 'timer', 'Active'], ['history', 'Trade history', 'list', 'History', null, 'phone'],
+  ['performance', 'Performance', 'chart', 'Stats'],
+  ['assets', 'Assets', 'wallet', 'Assets', 'owner', 'phone'],
+  ['study', 'Holding-time study', 'flask', 'Study', null, 'research'],
+  ['perp', 'BTC Perp (futures)', 'trend', 'Perp', null, 'research'],
+  ['ai', 'AI model', 'brain', 'AI', null, 'research'],
+  ['calc', 'Strategy calculator', 'pie', 'Calc', null, 'research'],
 ];
 const ICONS = {
   logo: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M7 4v3M7 15v5M17 3v4M17 13v4"/><rect x="5" y="7" width="4" height="8" rx="1" fill="#fff"/><rect x="15" y="7" width="4" height="6" rx="1" fill="#fff"/></svg>',
@@ -304,7 +314,7 @@ const ICONS = {
   x: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
 };
 
-let token = null, user = null, page = 'dashboard', tick = null, tickN = 0;
+let token = null, user = null, page = 'trade', tick = null, tickN = 0;
 let dash = null, bot = null, prices = [], tradesCache = [], perfIncludeTest = false, histFilter = 'all';
 let replay = { trade: null, start: 0, raf: 0 };
 try { token = sessionStorage.getItem('token'); user = JSON.parse(sessionStorage.getItem('user') || 'null'); } catch (e) {}
@@ -391,6 +401,7 @@ function toast(msg) {
 /* ---------- auth & shell ---------- */
 function signOut() {
   token = null; user = null; clearInterval(tick); cancelAnimationFrame(replay.raf);
+  clearTimeout(pTimer); practice = null; pResult = null; pInp.amount = null; page = 'trade';
   try { sessionStorage.removeItem('token'); sessionStorage.removeItem('user'); } catch (e) {}
   showLogin();
 }
@@ -400,9 +411,19 @@ async function showApp() {
   $('userEmail').textContent = user?.email || ''; $('userRole').textContent = user?.role || '';
   $('avatar').textContent = (user?.email || '?').charAt(0).toUpperCase();
   const visible = PAGES.filter(p => !p[4] || p[4] === user?.role);
-  if (!visible.some(p => p[0] === page)) page = 'dashboard';
-  const navHtml = (short) => visible.map(([id, title, ic, shortTitle]) => `<button data-page="${id}" class="${id === page ? 'active' : ''}">${icon(ic)}<span>${short ? shortTitle : title}</span></button>`).join('');
-  $('nav').innerHTML = navHtml(false); $('bnav').innerHTML = navHtml(true);
+  if (!visible.some(p => p[0] === page)) page = 'trade';
+  const btn = ([id, title, ic, shortTitle], short) => `<button data-page="${id}" class="${id === page ? 'active' : ''}">${icon(ic)}<span>${short ? shortTitle : title}</span></button>`;
+  $('nav').innerHTML = visible.filter(p => p[5] !== 'research').map(p => btn(p)).join('')
+    + '<div class="navsec">Research</div>' + visible.filter(p => p[5] === 'research').map(p => btn(p)).join('');
+  $('bnav').innerHTML = visible.filter(p => p[5] === 'phone').map(p => btn(p, true)).join('')
+    + `<button id="bnavMore">${icon('list')}<span>More</span></button>`;
+  $('bnavMore').onclick = () => {
+    const rest = visible.filter(p => p[5] !== 'phone');
+    $('overlay').innerHTML = `<div class="scrim" data-close></div><aside class="drawer"><div style="display:flex;align-items:center;gap:10px"><b style="font-size:16px">More</b><button class="icon-btn" data-close>${icon('x')}</button></div>
+      <nav class="nav" style="margin-top:14px">${rest.filter(p => p[5] !== 'research').map(p => btn(p)).join('')}<div class="navsec">Research</div>${rest.filter(p => p[5] === 'research').map(p => btn(p)).join('')}</nav></aside>`;
+    $('overlay').querySelectorAll('[data-close]').forEach(el => el.onclick = () => $('overlay').innerHTML = '');
+    $('overlay').querySelectorAll('[data-page]').forEach(b => b.onclick = () => { $('overlay').innerHTML = ''; go(b.dataset.page); });
+  };
   document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => go(b.dataset.page));
   try { prices = (await api('/market/history?seconds=180')).samples.map(s => s.price); } catch (e) { prices = []; }
   go(page); clearInterval(tick); tick = setInterval(poll, 1000);
@@ -428,6 +449,7 @@ async function poll(force) {
     if (page === 'dashboard') { if (force || tickN % 2 === 0 || !bot) bot = await api('/bot'); if (force || tickN % 5 === 0 || !tradesCache.length) tradesCache = (await api('/trades?per_page=50')).data; renderDashboard(); }
     else if (page === 'controls') { bot = await api('/bot'); if (force || !saved || tickN % 10 === 0) await loadSettings().catch(() => {}); renderControls(); }
     else if (page === 'calc') { if (force) await renderCalc(); }
+    else if (page === 'trade') { await renderTrade(force); }
     else if (page === 'active') { await renderActive(force); }
     else if (page === 'history') { if (force || tickN % 5 === 0) { tradesCache = (await api('/trades?per_page=100')).data; renderHistory(); } }
     else if (page === 'performance') { if (force || tickN % 5 === 0) renderPerformance(await api('/performance' + (perfIncludeTest ? '?include_test=1' : ''))); }
@@ -531,6 +553,114 @@ function renderControls() {
   wireCommon();
   document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => command(b.dataset.cmd));
   if ($('editSettings')) $('editSettings').onclick = openSettings;
+}
+
+/* ---------- Trade: manual CALL / PUT practice on real Coinbase prices ---------- */
+let practice = null, pMarket = null, pMarketErr = null, pResult = null, pKey = '', pTimer = 0, pClock = 0;
+const pInp = { amount: null, hold: 15 };
+const holdTxt = s => s < 60 ? s + ' sec' : (s / 60) + ' min';
+function pEstimate(t, m) {
+  if (!t || !m?.bid || !m?.ask) return null;
+  const exit = t.side === 'CALL' ? m.bid : m.ask, btcAmt = t.amount_usd / t.entry_price;
+  const gross = t.side === 'CALL' ? btcAmt * (exit - t.entry_price) : btcAmt * (t.entry_price - exit);
+  return gross - t.fee_per_side * (t.amount_usd + btcAmt * exit);
+}
+async function pLoad() { practice = await api('/practice'); pClock = practice.server_time_ms - Date.now(); if (practice.open) pSchedule(practice.open); }
+function pSchedule(t) {
+  clearTimeout(pTimer);
+  pTimer = setTimeout(async function check() {
+    try {
+      const r = await api('/practice/trades/' + t.id);
+      if (r.trade.status === 'open') { pTimer = setTimeout(check, 500); return; }
+      pResult = r.trade; await pLoad(); if (page === 'trade') renderTrade(false, true);
+    } catch (e) { pTimer = setTimeout(check, 1500); }
+  }, Math.max(0, t.exit_due_ms - (Date.now() + pClock)) + 200);
+}
+async function renderTrade(force, rebuild) {
+  if (force || !practice) await pLoad();
+  if (force || tickN % 2 === 0 || !pMarket) { try { pMarket = await api('/market/perp'); pMarketErr = null; } catch (e) { pMarketErr = e.message; } }
+  const p = practice, t = p.open, m = pMarket;
+  const key = (t?.id ?? '-') + '|' + (pResult?.id ?? '-') + '|' + p.stats.trades;
+  if (force || rebuild || key !== pKey || !$('tradeRoot')) { pKey = key; pBuild(); }
+  if (m) {
+    $('pPrice').textContent = usd(m.price);
+    $('pBook').textContent = `Buy ${usd(m.ask)} · Sell ${usd(m.bid)} · cost ${pct(m.round_trip_cost_pct, 3)} per trade`;
+  } else $('pBook').textContent = pMarketErr || '';
+  if (t) {
+    const left = Math.max(0, Math.ceil((t.exit_due_ms - (Date.now() + pClock)) / 1000));
+    $('pLeft').textContent = left;
+    $('pLeftK').textContent = left ? 'seconds left' : 'closing at market price…';
+    $('pRing').innerHTML = ring(left / t.hold_seconds, t.side === 'CALL' ? '#22c55e' : '#f04452', 200);
+    const e = pEstimate(t, m);
+    $('pLive').innerHTML = e == null ? '–' : `<span class="${cls(e)}">${usd(e, true)}</span>`;
+  }
+}
+const m0cost = () => pMarket?.round_trip_cost_pct ? pct(pMarket.round_trip_cost_pct, 2) : '0.11%';
+function pBuild() {
+  const p = practice, t = p.open, s = p.stats, r = pResult;
+  pInp.amount ??= Math.floor(p.balance_usd * 0.10);
+  const kv = (k, v, c = '') => `<div class="kv"><span>${k}</span><span class="num ${c}">${v}</span></div>`;
+  const recent = p.recent.map(x => `<tr><td class="num hide-sm">${esc(new Date(x.entry_at_ms).toLocaleTimeString('en-GB'))}</td><td>${sideChip(x.side)}</td>
+    <td class="tr num">${usd(x.amount_usd)}</td><td class="hide-sm">${holdTxt(x.hold_seconds)}</td>
+    <td class="tr num hide-sm">${usd(x.entry_price)} → ${usd(x.exit_price)}</td><td class="tr num hide-sm">${usd(x.fees_usd)}</td>
+    <td class="tr num ${cls(x.net_pnl_usd)}"><b>${usd(x.net_pnl_usd, true)}</b></td></tr>`).join('');
+  const newTrade = `<div class="card-h"><h3>New trade</h3><span class="r chip" style="background:rgba(79,140,255,.14);color:var(--accent2)">PRACTICE</span></div>
+      <div class="field" style="margin-top:0"><label for="pAmt">Amount (USD)</label><input id="pAmt" type="number" min="10" step="10" value="${pInp.amount}"></div>
+      <div class="chips" style="margin-top:8px">${[0.1, 0.25, 0.5].map(f => `<button type="button" data-frac="${f}">${f * 100}% of balance</button>`).join('')}</div>
+      <div class="field"><label>Time</label><div class="chips" id="pHolds">${p.holds.map(h => `<button type="button" data-hold="${h}" class="${h === pInp.hold ? 'on' : ''}">${holdTxt(h)}</button>`).join('')}</div></div>
+      <div class="tbtns"><button class="tbtn up" data-side="CALL">▲ CALL<small>BTC goes up</small></button><button class="tbtn down" data-side="PUT">▼ PUT<small>BTC goes down</small></button></div>
+      <div class="err" id="pErr"></div>
+      <div class="explain" style="margin-top:4px">CALL wins if BTC is higher when the time is up, PUT wins if it is lower. Like real trading, you buy at the higher price, sell at the lower one, and pay the Coinbase fee both ways.</div>`;
+  const openCard = t ? `<div class="card-h"><h3>Trade running</h3><span class="r">${sideChip(t.side)}</span></div>
+      <div class="ring-wrap"><div id="pRing"></div><div class="ring-center"><div class="n num" id="pLeft">–</div><div class="k" id="pLeftK">seconds left</div></div></div>
+      ${kv('Amount', usd(t.amount_usd))}${kv('Entry price', usd(t.entry_price))}${kv('If it closed now', '<b id="pLive">–</b>')}` : '';
+  const result = r ? `<div class="card-h"><h3>Last result</h3><span class="r">${sideChip(r.side)}</span></div>
+      <div class="big num ${cls(r.net_pnl_usd)}">${usd(r.net_pnl_usd, true)}</div>
+      <div class="k" style="margin-bottom:10px">${r.net_pnl_usd > 0 ? 'You won this one' : 'You lost this one'} · ${holdTxt(r.hold_seconds)}</div>
+      ${kv('Entry → exit', `${usd(r.entry_price)} → ${usd(r.exit_price)}`)}
+      ${kv('Price result', usd(r.gross_pnl_usd, true), cls(r.gross_pnl_usd))}${kv('Coinbase fees', '-' + usd(r.fees_usd))}${kv('Balance now', usd(r.balance_after_usd))}
+      ${r.settled_late_seconds >= 3 ? `<div class="explain">Closed ${r.settled_late_seconds} s late because the page was closed; the price at that moment was used.</div>` : ''}`
+    : `<div class="card-h"><h3>Last result</h3></div><div class="empty"><b>Your result appears here</b>Pick an amount and a time, then tap CALL or PUT.</div>`;
+  const hk = 'class="k" style="color:#aab6cf"';
+  $('page').innerHTML = `<div id="tradeRoot" class="grid">
+    <div class="card hero c12"><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end;position:relative;z-index:1">
+      <div style="flex:1;min-width:220px"><div ${hk}>Practice balance</div><div class="big num" style="margin-top:6px">${usd(p.balance_usd)}</div>
+        <div class="k" style="color:#aab6cf;margin-top:4px">Practice money on real Coinbase BTC Perp prices and fees. Nothing is sent to Coinbase.</div></div>
+      <div style="min-width:200px"><div ${hk}>BTC price now</div><div class="num" style="font-size:26px;font-weight:800" id="pPrice">–</div><div class="k num" style="color:#aab6cf" id="pBook"></div></div>
+    </div>
+    <div class="hero-row">
+      <div><span ${hk}>Trades</span><b class="num">${s.trades}</b></div>
+      <div><span ${hk}>Won / lost</span><b class="num">${s.wins} / ${s.losses}</b></div>
+      <div><span ${hk}>Win rate</span><b class="num">${s.win_rate == null ? '–' : pct(s.win_rate, 0)}</b></div>
+      <div><span ${hk}>Total result</span><b class="num ${cls(s.net_pnl_usd)}">${usd(s.net_pnl_usd, true)}</b></div>
+      <div><span ${hk}>Fees paid</span><b class="num">${usd(s.fees_usd)}</b></div>
+      ${s.trades && !t ? '<div style="margin-left:auto"><button class="btn btn-ghost sm" id="pReset">Reset practice</button></div>' : ''}
+    </div></div>
+    <div class="card c7">${t ? openCard : newTrade}</div>
+    <div class="card c5">${result}</div>
+    <div class="card c12"><div class="card-h"><h3>Your practice trades</h3><a href="#" class="r" data-goto="calc" style="color:var(--accent2);font-size:12.5px">Why short trades lose →</a></div>
+      ${recent ? `<div class="table-wrap"><table><thead><tr><th class="hide-sm">Time</th><th>Side</th><th class="tr">Amount</th><th class="hide-sm">Held</th><th class="tr hide-sm">Entry → exit</th><th class="tr hide-sm">Fees</th><th class="tr">Result</th></tr></thead><tbody>${recent}</tbody></table></div>`
+        : '<div class="empty">No practice trades yet.</div>'}
+      <div class="explain">Every trade starts by paying the gap between the buy and sell price plus the fee on both sides (about ${m0cost()} in total). In 15 seconds BTC usually moves less than that, so most short trades end slightly negative even when the direction is right.</div></div>
+  </div>`;
+  wireCommon();
+  if (!t) {
+    $('pAmt').oninput = e => pInp.amount = +e.target.value;
+    document.querySelectorAll('[data-frac]').forEach(b => b.onclick = () => { pInp.amount = Math.floor(practice.balance_usd * b.dataset.frac); $('pAmt').value = pInp.amount; });
+    document.querySelectorAll('[data-hold]').forEach(b => b.onclick = () => { pInp.hold = +b.dataset.hold; document.querySelectorAll('[data-hold]').forEach(x => x.classList.toggle('on', x === b)); });
+    document.querySelectorAll('[data-side]').forEach(b => b.onclick = () => pPlace(b.dataset.side));
+  }
+  if ($('pReset')) $('pReset').onclick = async () => {
+    if (!(await confirmModal('Reset practice?', 'Your practice trades are deleted and the balance goes back to $10,000.', 'Reset'))) return;
+    try { await api('/practice/reset', { method: 'POST' }); pResult = null; pInp.amount = null; await pLoad(); renderTrade(false, true); } catch (e) { toast(e.message); }
+  };
+}
+async function pPlace(side) {
+  document.querySelectorAll('[data-side]').forEach(b => b.disabled = true); $('pErr').textContent = '';
+  try {
+    const r = await api('/practice/trades', { method: 'POST', body: JSON.stringify({ side, amount_usd: +$('pAmt').value, hold_seconds: pInp.hold }) });
+    pClock = r.server_time_ms - Date.now(); practice.open = r.trade; pResult = null; pSchedule(r.trade); renderTrade(false, true);
+  } catch (e) { if ($('pErr')) { $('pErr').textContent = e.message; document.querySelectorAll('[data-side]').forEach(b => b.disabled = false); } }
 }
 
 /* ---------- editable risk settings (owner, password + audit) ---------- */

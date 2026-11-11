@@ -56,7 +56,7 @@ What is still to do, as of **6 November 2026**. Done work is in [COMPLETED_TASKS
 | T1 | SQLite database | PostgreSQL (+ time-series storage for market data) |
 | T2 | Bot commands through a database table | Redis command / event bus, signed commands |
 | T3 | App polls the server every second | Live updates over WebSockets (Laravel Reverb) |
-| T4 | Risk settings read from server config | Owner-editable settings in the app, with audit log |
+| T4 | ~~Risk settings read from server config~~ | ✅ Done 6 Nov: owner-editable settings with password and audit log |
 | T5 | PHP 8.2 (XAMPP) | PHP 8.3+ on the server |
 | T6 | Test server shows a recorded session (replay mode) | Live engine on the cloud server |
 | T7 | Exchange keys encrypted with the app key | Separate key-encryption key held outside the database |

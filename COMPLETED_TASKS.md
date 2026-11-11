@@ -64,6 +64,10 @@ Everything delivered so far, by date. Times and dates come from the project's co
 - **Editable risk settings** (Bot controls → Edit settings): confidence threshold, capital per trade, stop loss, holding time (15 s to 1 day), daily loss limit, instrument (options / BTC Perp), order type (market / limit). Owner only, password required, every change in the audit log, sent straight to the running engine. Fixed rules stay locked: no leverage, one position, no live trading.
 - **Strategy calculator** page: balance, % per trade, holding time and order type → position size, BTC Perp contracts, cost per trade, and the win rate needed to break even, using live Coinbase prices and 2 years of BTC moves.
 
+### 11 November 2026
+- **Trade page (simple mode),** the new first screen after login, because the client asked for a process that feels familiar. He picks an amount and a time (15 s to 5 min) and taps **CALL** (BTC up) or **PUT** (BTC down). A countdown runs and the result appears. Prices are real Coinbase BTC Perp prices: the trade buys at the ask, sells at the bid, and pays the fee on both sides. The balance is practice money only ($10,000, can be reset) and nothing is sent to Coinbase. 5 tests.
+- **Simpler menu:** Trade, bot pages and Assets first; the studies, AI model and calculator moved under **Research**. On phones there is a bottom bar with a **More** menu.
+
 ---
 
 ## Waiting on the client

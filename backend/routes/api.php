@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BotController;
 use App\Http\Controllers\Api\CoinbaseConnectionController;
 use App\Http\Controllers\Api\MarketController;
+use App\Http\Controllers\Api\PracticeController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\StudyController;
 use App\Http\Controllers\Api\TradeController;
@@ -33,6 +34,11 @@ Route::prefix('v1')->group(function () {
         Route::get('/settings', [SettingsController::class, 'show']);
         Route::put('/settings', [SettingsController::class, 'update'])->middleware('throttle:10,1');
         Route::get('/market/perp', [MarketController::class, 'perp']);
+
+        Route::get('/practice', [PracticeController::class, 'index']);
+        Route::post('/practice/trades', [PracticeController::class, 'store'])->middleware('throttle:30,1');
+        Route::get('/practice/trades/{id}', [PracticeController::class, 'show'])->whereNumber('id');
+        Route::post('/practice/reset', [PracticeController::class, 'reset'])->middleware('throttle:5,1');
 
         Route::get('/coinbase/connection', [CoinbaseConnectionController::class, 'show']);
         Route::post('/coinbase/connection', [CoinbaseConnectionController::class, 'store'])->middleware('throttle:5,1');
