@@ -2,7 +2,7 @@
 
 Everything delivered so far, by date. Times and dates come from the project's commit history; client deliverables that are not code (documents, PDFs, builds) are listed on the day they were produced.
 
-**Status on 6 Nov 2026:** Milestone 1 completed and paid. Milestone 2 in progress.
+**Status on 13 Nov 2026:** Milestone 1 completed and paid. Milestone 2 in progress.
 
 ---
 
@@ -68,9 +68,20 @@ Everything delivered so far, by date. Times and dates come from the project's co
 - **Trade page (simple mode),** the new first screen after login, because the client asked for a process that feels familiar. He picks an amount and a time (15 s to 5 min) and taps **CALL** (BTC up) or **PUT** (BTC down). A countdown runs and the result appears. Prices are real Coinbase BTC Perp prices: the trade buys at the ask, sells at the bid, and pays the fee on both sides. The balance is practice money only ($10,000, can be reset) and nothing is sent to Coinbase. 5 tests.
 - **Simpler menu:** Trade, bot pages and Assets first; the studies, AI model and calculator moved under **Research**. On phones there is a bottom bar with a **More** menu.
 
+### 13 November 2026
+- **Client's Coinbase key connected** (View only). His real futures fee is **0.10% taker**, double the 0.05% assumed so far. The Trade page, BTC Perp page and calculator now use it automatically.
+- **Mobile app connected to the server** (v0.3), because the client wants to use only the app:
+  - Real sign-in with the same login as the website; the login is kept in the phone's secure storage.
+  - **Trade** tab: CALL / PUT practice, same account and prices as the website.
+  - **Assets** tab (owner): balances, real taker and maker fees, deposit addresses with QR codes, recent activity, connect / disconnect Coinbase. The key is sent once and stored only on the server.
+  - **Bot** tab: overview, controls, active trade, history, performance (recorded session for now) and **Settings** (owner edits with password).
+  - **Research** tab: BTC Perp, AI model, options study and the **strategy calculator**.
+  - 16 app tests; built in the cloud. Code on branch `mobile-app-server` until it is checked on a phone.
+
 ---
 
 ## Waiting on the client
-- Read-only Coinbase API key (connect in the app) to confirm his real fee level.
+- Where his money is held: the connected account shows $0.00 (main account, another portfolio, or the futures account?).
+- iPhone or Android? An iPhone needs an Apple Developer account ($99 / year) for a private TestFlight install.
 - Approval of the cloud server (about $20–80 / month) so the recorder runs 24/7.
 - Approval of historical options data (about $700+ / month) if the options track continues.
