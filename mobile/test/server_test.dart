@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:btc_options_bot/api.dart';
+import 'package:btc_options_bot/calculator.dart';
 import 'package:btc_options_bot/practice.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -95,5 +96,23 @@ void main() {
     expect(p.stats.winRate, 0);
     expect(holdText(15), '15 sec');
     expect(holdText(120), '2 min');
+  });
+
+  group('strategy calculator (same maths as the website)', () {
+    test('market orders pay spread plus taker fee both ways; limit orders pay maker fee both ways', () {
+      expect(tradeCost(limit: false, spread: 0.0001, takerFee: 0.001, makerFee: 0.0004), closeTo(0.0021, 1e-12));
+      expect(tradeCost(limit: true, spread: 0.0001, takerFee: 0.001, makerFee: 0.0004), closeTo(0.0008, 1e-12));
+    });
+
+    test('break-even win rate and verdicts', () {
+      // 15 s: move 0.02%, cost 0.21% -> must win (0.0002 + 0.0021) / 0.0004 = 575% -> impossible
+      expect(verdictFor(breakEvenWinRate(0.0002, 0.0021)), Verdict.impossible);
+      // 1 day: move 1.6%, cost 0.21% -> 56.6% -> hard
+      final be = breakEvenWinRate(0.016, 0.0021);
+      expect(be, closeTo(0.565625, 1e-9));
+      expect(verdictFor(be), Verdict.hard);
+      expect(verdictFor(0.52), Verdict.needsEdge);
+      expect(verdictFor(0.7), Verdict.notRealistic);
+    });
   });
 }

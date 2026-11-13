@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../api.dart';
 import '../format.dart';
@@ -97,6 +99,16 @@ class _AssetsScreenState extends State<AssetsScreen> {
       builder: (_) => _ConnectSheet(api: api),
     );
     if (connected == true) await _load();
+  }
+
+  void _openAccount(Map<String, dynamic> account) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (_) => AccountSheet(api: api, account: account),
+    );
   }
 
   @override
@@ -211,7 +223,9 @@ class _AssetsScreenState extends State<AssetsScreen> {
             : Column(children: [
                 for (final (i, a) in accounts.indexed) ...[
                   if (i > 0) const Divider(height: 1, color: AppColors.border),
-                  Padding(
+                  InkWell(
+                    onTap: () => _openAccount(a),
+                    child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Row(children: [
                       CircleAvatar(
@@ -229,14 +243,17 @@ class _AssetsScreenState extends State<AssetsScreen> {
                       ),
                       Text(a['usd_estimate'] == null ? '–' : usd((a['usd_estimate'] as num).toDouble()),
                           style: const TextStyle(fontWeight: FontWeight.w700)),
+                      const Icon(Icons.chevron_right, color: AppColors.muted),
                     ]),
+                  ),
                   ),
                 ],
               ]),
       ),
       const SizedBox(height: 10),
       const Text(
-        'Read-only. Deposits and withdrawals are done in the Coinbase app; this app never moves money.',
+        'Tap an asset to see your deposit address and recent activity. Read-only: withdrawals are done in the '
+        'Coinbase app; this app never moves money.',
         style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4),
       ),
       const SizedBox(height: 8),
@@ -375,6 +392,138 @@ class _ConnectSheetState extends State<_ConnectSheet> {
             'The key is checked with Coinbase and stored encrypted on the server, never on this phone. Keys that '
             'can trade or move money are refused.',
             style: TextStyle(color: AppColors.muted, fontSize: 12, height: 1.4),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// One Coinbase asset: the owner's own deposit addresses (with QR codes) and recent deposits / withdrawals.
+class AccountSheet extends StatefulWidget {
+  const AccountSheet({super.key, required this.api, required this.account});
+
+  final ApiClient api;
+  final Map<String, dynamic> account;
+
+  @override
+  State<AccountSheet> createState() => _AccountSheetState();
+}
+
+class _AccountSheetState extends State<AccountSheet> {
+  List<Map<String, dynamic>>? _addresses;
+  List<Map<String, dynamic>>? _txs;
+  String? _addrErr;
+  String? _txErr;
+
+  String get _id => '${widget.account['id']}';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final r = await widget.api.get('/wallet/$_id/addresses');
+      _addresses = ((r['addresses'] as List?) ?? const []).cast<Map<String, dynamic>>();
+    } on ApiException catch (e) {
+      _addrErr = e.message;
+    }
+    if (mounted) setState(() {});
+    try {
+      final r = await widget.api.get('/wallet/$_id/transactions');
+      _txs = ((r['transactions'] as List?) ?? const []).cast<Map<String, dynamic>>();
+    } on ApiException catch (e) {
+      _txErr = e.message;
+    }
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.account;
+    final code = '${a['code']}';
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.85,
+      maxChildSize: 0.95,
+      builder: (context, scroll) => ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(20, 18, 20, 28), children: [
+        Text('${a['name']}', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+        Text('${a['balance']} $code', style: const TextStyle(color: AppColors.muted)),
+        SectionTitle('Deposit address'),
+        if (_addresses == null && _addrErr == null)
+          const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator()))
+        else if (_addrErr != null)
+          Text(_addrErr!, style: const TextStyle(color: AppColors.amber))
+        else if (_addresses!.isEmpty)
+          Text('No deposit address yet. Create one in the Coinbase app (Receive → $code); it will show here.',
+              style: const TextStyle(color: AppColors.muted, height: 1.4))
+        else
+          for (final ad in _addresses!.take(3)) _address(ad, code),
+        SectionTitle('Recent activity'),
+        if (_txs == null && _txErr == null)
+          const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator()))
+        else if (_txErr != null)
+          Text(_txErr!, style: const TextStyle(color: AppColors.amber))
+        else if (_txs!.isEmpty)
+          const Text('No deposits or withdrawals yet.', style: TextStyle(color: AppColors.muted))
+        else
+          for (final t in _txs!.take(20))
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(label('${t['type'] ?? ''}'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(
+                      '${(t['created_at'] as String?)?.substring(0, 10) ?? ''} · ${label('${t['status'] ?? ''}')}',
+                      style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                    ),
+                  ]),
+                ),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text('${t['amount'] ?? ''} ${t['currency'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  if (t['native_amount'] != null)
+                    Text('${t['native_amount']} ${t['native_currency'] ?? ''}',
+                        style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                ]),
+              ]),
+            ),
+      ]),
+    );
+  }
+
+  Widget _address(Map<String, dynamic> ad, String code) {
+    final address = '${ad['address']}';
+    final network = ad['network'] as String?;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: AppCard(
+        child: Column(children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+            child: QrImageView(data: address, size: 180, backgroundColor: Colors.white),
+          ),
+          const SizedBox(height: 12),
+          SelectableText(address, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: address));
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Address copied')));
+            },
+            icon: const Icon(Icons.copy, size: 18),
+            label: const Text('Copy address'),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Send only $code${network == null ? '' : ' on the ${label(network)} network'} to this address. '
+            'Always check the address in the Coinbase app before sending a large amount.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.amber, fontSize: 12, height: 1.4),
           ),
         ]),
       ),

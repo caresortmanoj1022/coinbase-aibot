@@ -114,13 +114,15 @@ class _HomeShellState extends State<HomeShell> {
           for (final t in tabs)
             switch (t.title) {
               'Trade' => TradeScreen(api: api, active: current == 'Trade'),
-              'Bot' => ListenableBuilder(listenable: widget.demo, builder: (_, __) => BotScreen(c: widget.demo)),
+              'Bot' => ListenableBuilder(
+                  listenable: widget.demo,
+                  builder: (_, __) => BotScreen(c: widget.demo, api: api, owner: _owner, active: current == 'Bot')),
               'Assets' => AssetsScreen(api: api, active: current == 'Assets'),
               _ => ListenableBuilder(
                   listenable: widget.demo,
                   builder: (_, __) => widget.demo.session == null
                       ? const Center(child: CircularProgressIndicator())
-                      : ResearchScreen(c: widget.demo)),
+                      : ResearchScreen(c: widget.demo, api: api, owner: _owner, active: current == 'Research')),
             },
         ],
       ),
