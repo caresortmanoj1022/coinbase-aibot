@@ -1,7 +1,7 @@
 name: btc_options_bot
-description: BTC options paper-trading bot (prototype, offline demo mode).
+description: BTC trading bot app (paper trading), connected to the project server.
 publish_to: "none"
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -10,6 +10,8 @@ dependencies:
   flutter:
     sdk: flutter
   intl: any
+  http: ^1.2.2
+  flutter_secure_storage: ^9.2.4
 
 dev_dependencies:
   flutter_test:

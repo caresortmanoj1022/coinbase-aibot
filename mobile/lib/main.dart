@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'demo_controller.dart';
-import 'screens/active_trade_screen.dart';
-import 'screens/controls_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/history_screen.dart';
+import 'screens/assets_screen.dart';
+import 'screens/bot_screen.dart';
 import 'screens/login_screen.dart';
-import 'screens/performance_screen.dart';
 import 'screens/research_screen.dart';
+import 'screens/trade_screen.dart';
+import 'session.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -19,13 +18,16 @@ void main() {
     statusBarIconBrightness: Brightness.light,
     systemNavigationBarColor: AppColors.surface,
   ));
-  runApp(BotApp(controller: DemoController()..load()));
+  runApp(BotApp(session: AppSession()..restore(), demo: DemoController()..load()));
 }
 
 class BotApp extends StatelessWidget {
-  const BotApp({super.key, required this.controller});
+  const BotApp({super.key, required this.session, required this.demo});
 
-  final DemoController controller;
+  final AppSession session;
+
+  /// Recorded paper session and bundled studies, shown on the Bot and Research tabs.
+  final DemoController demo;
 
   @override
   Widget build(BuildContext context) {
@@ -34,22 +36,34 @@ class BotApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       home: ListenableBuilder(
-        listenable: controller,
+        listenable: session,
         builder: (context, _) {
-          if (controller.session == null) {
+          if (session.restoring) {
             return const Scaffold(body: Center(child: CircularProgressIndicator()));
           }
-          return controller.loggedIn ? HomeShell(c: controller) : LoginScreen(controller: controller);
+          return session.signedIn
+              ? HomeShell(key: ValueKey(session.user!.id), session: session, demo: demo)
+              : LoginScreen(session: session);
         },
       ),
     );
   }
 }
 
-class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.c});
+class _Tab {
+  const _Tab(this.title, this.label, this.icon, this.selectedIcon);
 
-  final DemoController c;
+  final String title;
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+}
+
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key, required this.session, required this.demo});
+
+  final AppSession session;
+  final DemoController demo;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -57,45 +71,57 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
-  final _replayRequests = ValueNotifier<int>(0);
 
-  static const _titles = ['Dashboard', 'Bot controls', 'Active trade', 'Trade history', 'Performance', 'Research'];
+  bool get _owner => widget.session.user?.isOwner ?? false;
 
-  @override
-  void dispose() {
-    _replayRequests.dispose();
-    super.dispose();
-  }
+  List<_Tab> get _tabs => [
+        const _Tab('Trade', 'Trade', Icons.swap_vert, Icons.swap_vert_circle),
+        const _Tab('Bot', 'Bot', Icons.smart_toy_outlined, Icons.smart_toy),
+        if (_owner) const _Tab('Assets', 'Assets', Icons.account_balance_wallet_outlined, Icons.account_balance_wallet),
+        const _Tab('Research', 'Research', Icons.science_outlined, Icons.science),
+      ];
 
-  void _replay() {
-    setState(() => _tab = 2);
-    _replayRequests.value++;
+  Future<void> _logout() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sign out?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Sign out')),
+        ],
+      ),
+    );
+    if (ok == true) await widget.session.logout();
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.c;
+    final tabs = _tabs;
+    final current = tabs[_tab].title;
+    final api = widget.session.api;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_titles[_tab], style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 22)),
+        title: Text(current, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 22)),
         actions: [
-          const Padding(padding: EdgeInsets.only(right: 4), child: Center(child: Tag('PAPER · DEMO'))),
-          IconButton(
-            tooltip: 'Log out',
-            icon: const Icon(Icons.logout_rounded),
-            onPressed: c.logout,
-          ),
+          const Padding(padding: EdgeInsets.only(right: 4), child: Center(child: Tag('PAPER'))),
+          IconButton(tooltip: 'Sign out', icon: const Icon(Icons.logout_rounded), onPressed: _logout),
         ],
       ),
       body: IndexedStack(
         index: _tab,
         children: [
-          DashboardScreen(c: c),
-          ControlsScreen(c: c, onReplay: _replay),
-          ActiveTradeScreen(c: c, replayRequests: _replayRequests),
-          HistoryScreen(c: c),
-          PerformanceScreen(c: c),
-          ResearchScreen(c: c),
+          for (final t in tabs)
+            switch (t.title) {
+              'Trade' => TradeScreen(api: api, active: current == 'Trade'),
+              'Bot' => ListenableBuilder(listenable: widget.demo, builder: (_, __) => BotScreen(c: widget.demo)),
+              'Assets' => AssetsScreen(api: api, active: current == 'Assets'),
+              _ => ListenableBuilder(
+                  listenable: widget.demo,
+                  builder: (_, __) => widget.demo.session == null
+                      ? const Center(child: CircularProgressIndicator())
+                      : ResearchScreen(c: widget.demo)),
+            },
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -103,13 +129,8 @@ class _HomeShellState extends State<HomeShell> {
         indicatorColor: AppColors.accent.withValues(alpha: 0.18),
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.space_dashboard_outlined), selectedIcon: Icon(Icons.space_dashboard), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.tune_outlined), selectedIcon: Icon(Icons.tune), label: 'Controls'),
-          NavigationDestination(icon: Icon(Icons.timer_outlined), selectedIcon: Icon(Icons.timer), label: 'Active'),
-          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long), label: 'History'),
-          NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'Stats'),
-          NavigationDestination(icon: Icon(Icons.science_outlined), selectedIcon: Icon(Icons.science), label: 'Research'),
+        destinations: [
+          for (final t in tabs) NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selectedIcon), label: t.label),
         ],
       ),
     );

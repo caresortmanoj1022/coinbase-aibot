@@ -15,7 +15,6 @@ class DemoController extends ChangeNotifier {
   Map<String, dynamic>? aiModels;
   int _cursor = 0;
   bool running = true;
-  bool loggedIn = false;
   Timer? _timer;
 
   Future<void> load() async {
@@ -64,16 +63,6 @@ class DemoController extends ChangeNotifier {
         session!.trades.where((t) => includeTest || !t.isTest).toList(),
         session!.startingBalanceUsd,
       );
-
-  void login() {
-    loggedIn = true;
-    notifyListeners();
-  }
-
-  void logout() {
-    loggedIn = false;
-    notifyListeners();
-  }
 
   void start() {
     running = true;
