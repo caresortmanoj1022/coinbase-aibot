@@ -289,7 +289,8 @@ class _TradeScreenState extends State<TradeScreen> {
         ]),
         const SizedBox(height: 10),
         const Text(
-          'Practice money on real Coinbase BTC Perp prices and fees. Nothing is sent to Coinbase.',
+          'Here you trade by hand to get a feel for the costs. The automatic bot is on the Bot tab. '
+          'Practice money on real Coinbase BTC Perp prices and fees; nothing is sent to Coinbase.',
           style: TextStyle(color: Color(0xFFAAB6CF), fontSize: 11.5, height: 1.35),
         ),
       ]),

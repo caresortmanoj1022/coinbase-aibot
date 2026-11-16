@@ -129,3 +129,39 @@ def test_old_database_gets_payload_column(tmp_path):
     store = Store(path)
     cols = {r[1] for r in store.db.execute("PRAGMA table_info(bot_commands)")}
     assert "payload" in cols
+
+
+def _book_loss(store, amount):
+    store.db.execute("INSERT INTO ledger (ts_ms, type, amount_usd) VALUES (?, 'realised_pnl', ?)", (now_ms(), -amount))
+
+
+def test_daily_loss_limit_stops_the_bot_and_blocks_restart(setup):
+    s, m, store, eng = setup
+    eng.running = True
+    _book_loss(store, 400)  # 4 % of the 10,000 the day started with: under the 5 % limit
+    eng._enforce_daily_loss_limit()
+    assert eng.running
+    _book_loss(store, 100)  # now 5 %
+    eng._enforce_daily_loss_limit()
+    assert not eng.running
+    store.db.execute("INSERT INTO bot_commands (command, created_at_ms) VALUES ('start', 0)")
+    run(eng._process_commands())
+    assert not eng.running
+    assert store.db.execute("SELECT result FROM bot_commands").fetchone()[0].startswith("rejected: today's loss limit")
+    assert run(eng._test_trade()).startswith("rejected")
+    assert eng.position is None
+
+
+def test_yesterdays_losses_do_not_count(setup):
+    s, m, store, eng = setup
+    store.db.execute("INSERT INTO ledger (ts_ms, type, amount_usd) VALUES (?, 'realised_pnl', -2000)",
+                     (now_ms() - 2 * 86_400_000,))
+    assert not eng.daily_loss_hit()
+
+
+def test_daily_loss_limit_can_be_changed_from_the_app(setup):
+    s, m, store, eng = setup
+    store.db.execute("INSERT INTO bot_commands (command, payload, created_at_ms) VALUES ('settings_changed', ?, 0)",
+                     ('{"daily_loss_limit_pct": 0.02}',))
+    run(eng._process_commands())
+    assert s.daily_loss_limit_pct == 0.02

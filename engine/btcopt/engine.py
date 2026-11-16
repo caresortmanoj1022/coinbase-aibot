@@ -112,6 +112,7 @@ class Engine:
                     await self._manage_position()
                 else:
                     self._evaluate()
+                    self._enforce_daily_loss_limit()
                     if self.running:
                         await self._maybe_enter()
                 self.error = None
@@ -128,7 +129,11 @@ class Engine:
             name = cmd["command"]
             result = "ok"
             if name == "start":
-                self.running = True
+                if self.daily_loss_hit():
+                    result = ("rejected: today's loss limit is reached, so the bot stays stopped until "
+                              "00:00 UTC to protect the balance")
+                else:
+                    self.running = True
             elif name == "stop":
                 self.running = False  # open position, if any, exits on its normal schedule
             elif name == "emergency_stop":
@@ -146,7 +151,8 @@ class Engine:
 
     # Risk settings the owner can change from the app; instrument and order type are stored by the
     # backend and take effect when those modes exist in the engine.
-    APPLIED_SETTINGS = ("confidence_threshold", "allocation_pct", "stop_loss_pct", "max_hold_seconds")
+    APPLIED_SETTINGS = ("confidence_threshold", "allocation_pct", "stop_loss_pct", "max_hold_seconds",
+                        "daily_loss_limit_pct")
 
     def _apply_settings(self, payload: str | None) -> str:
         try:
@@ -160,9 +166,25 @@ class Engine:
                 applied.append(key)
         return "ok: applied " + ", ".join(applied) if applied else "ok: nothing to apply"
 
+    def daily_loss_hit(self) -> bool:
+        """True once today's (UTC) realised loss reaches the daily limit of the balance at the start of the day."""
+        midnight_ms = now_ms() // 86_400_000 * 86_400_000
+        today = self.store.realised_since(midnight_ms)
+        if today >= 0:
+            return False
+        start_balance = self.store.balance_usd() - today
+        return -today >= self.s.daily_loss_limit_pct * start_balance
+
+    def _enforce_daily_loss_limit(self) -> None:
+        if self.running and self.daily_loss_hit():
+            self.running = False
+            log.warning("daily loss limit reached: bot stopped until 00:00 UTC")
+
     async def _test_trade(self) -> str:
         if self.position is not None:
             return "rejected: position already open"
+        if self.daily_loss_hit():
+            return "rejected: today's loss limit is reached"
         if not self._market_ready():
             return "rejected: market data not ready"
         cands = [c for c in self.best.values() if c is not None]
@@ -322,6 +344,7 @@ class Engine:
                  fill_ms - p.fill_ms)
         self.position = None
         self._exit_requested = None
+        self._enforce_daily_loss_limit()
         self.status = "waiting_for_opportunity" if self.running else "stopped"
 
     async def _recover(self, row) -> None:
@@ -347,7 +370,8 @@ class Engine:
         balance = self.store.balance_usd()
         settings = {k: getattr(self.s, k) for k in (
             "mode", "confidence_threshold", "allocation_pct", "stop_loss_pct", "max_hold_seconds",
-            "stop_reference", "simulated_latency_ms")}
+            "daily_loss_limit_pct", "stop_reference", "simulated_latency_ms")}
+        settings["daily_loss_limit_hit"] = self.daily_loss_hit()
         settings["model_version"] = MODEL_VERSION
         self.store.write_state(
             mode=self.s.mode, status=self.status, running=int(self.running), connected=int(self.m.connected),

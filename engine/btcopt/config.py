@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     exit_buffer_seconds: float = 1.0
     # Price the stop is measured against: "mark" or "bid". Open client question (research §10 Q3).
     stop_reference: str = "mark"
+    # The bot stops for the rest of the UTC day once that day's realised loss reaches this share of the
+    # balance it started the day with.
+    daily_loss_limit_pct: float = 0.05
 
     # Paper account
     paper_starting_balance_usd: float = 10_000.0

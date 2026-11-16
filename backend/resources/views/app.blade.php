@@ -682,7 +682,7 @@ function openSettings() {
       ${num('sAlloc', 'Capital per trade', +(v.allocation_pct * 100).toFixed(1), 1, 25, 0.5, '%', 'Share of the latest balance used for each trade. 1 to 25%.')}
       ${num('sStop', 'Stop loss per trade', +(v.stop_loss_pct * 100).toFixed(2), 0.5, 20, 0.1, '%', 'The position is closed if it loses this much. 0.5 to 20%.')}
       ${sel('sHold', 'Max holding period', HOLDS, v.max_hold_seconds)}
-      ${num('sDaily', 'Daily loss limit', +(v.daily_loss_limit_pct * 100).toFixed(1), 1, 50, 0.5, '%', 'The bot stops for the day after losing this much. Saved now; enforced when live trading is built.')}
+      ${num('sDaily', 'Daily loss limit', +(v.daily_loss_limit_pct * 100).toFixed(1), 1, 50, 0.5, '%', 'The bot stops itself for the rest of the day (UTC) after losing this much. 1 to 50%.')}
       ${sel('sInstr', 'Instrument', [['btc_options', 'BTC options'], ['btc_perp', 'BTC Perp (futures)']], v.instrument)}
       ${sel('sOrder', 'Order type', [['market', 'Market (pays the spread)'], ['limit', 'Limit (cheaper, may not fill)']], v.order_type)}
       <div class="note" style="color:var(--muted);border-color:var(--line);background:var(--panel2)">Fixed rules, not editable: no leverage, one open position at a time, live trading locked until Milestone 3.</div>

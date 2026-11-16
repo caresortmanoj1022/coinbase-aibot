@@ -38,6 +38,12 @@ class Store:
     def balance_usd(self) -> float:
         return float(self.db.execute("SELECT COALESCE(SUM(amount_usd), 0) FROM ledger").fetchone()[0])
 
+    def realised_since(self, since_ms: int) -> float:
+        """Net realised result (P&L minus fees) booked since the given time."""
+        return float(self.db.execute(
+            "SELECT COALESCE(SUM(amount_usd), 0) FROM ledger WHERE type IN ('realised_pnl', 'fee') AND ts_ms >= ?",
+            (since_ms,)).fetchone()[0])
+
     # --- commands ---------------------------------------------------------
     def pending_commands(self) -> list[sqlite3.Row]:
         return self.db.execute(

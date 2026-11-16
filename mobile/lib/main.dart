@@ -75,8 +75,8 @@ class _HomeShellState extends State<HomeShell> {
   bool get _owner => widget.session.user?.isOwner ?? false;
 
   List<_Tab> get _tabs => [
-        const _Tab('Trade', 'Trade', Icons.swap_vert, Icons.swap_vert_circle),
         const _Tab('Bot', 'Bot', Icons.smart_toy_outlined, Icons.smart_toy),
+        const _Tab('Practice', 'Practice', Icons.swap_vert, Icons.swap_vert_circle),
         if (_owner) const _Tab('Assets', 'Assets', Icons.account_balance_wallet_outlined, Icons.account_balance_wallet),
         const _Tab('Research', 'Research', Icons.science_outlined, Icons.science),
       ];
@@ -102,7 +102,7 @@ class _HomeShellState extends State<HomeShell> {
     final api = widget.session.api;
     return Scaffold(
       appBar: AppBar(
-        title: Text(current, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 22)),
+        title: Text(current == 'Bot' ? 'Automatic bot' : current == 'Practice' ? 'Practice trading' : current, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 22)),
         actions: [
           const Padding(padding: EdgeInsets.only(right: 4), child: Center(child: Tag('PAPER'))),
           IconButton(tooltip: 'Sign out', icon: const Icon(Icons.logout_rounded), onPressed: _logout),
@@ -113,10 +113,8 @@ class _HomeShellState extends State<HomeShell> {
         children: [
           for (final t in tabs)
             switch (t.title) {
-              'Trade' => TradeScreen(api: api, active: current == 'Trade'),
-              'Bot' => ListenableBuilder(
-                  listenable: widget.demo,
-                  builder: (_, __) => BotScreen(c: widget.demo, api: api, owner: _owner, active: current == 'Bot')),
+              'Bot' => BotScreen(api: api, owner: _owner, active: current == 'Bot'),
+              'Practice' => TradeScreen(api: api, active: current == 'Practice'),
               'Assets' => AssetsScreen(api: api, active: current == 'Assets'),
               _ => ListenableBuilder(
                   listenable: widget.demo,
