@@ -46,3 +46,11 @@ Needs historical options quotes (Tardis.dev, pending budget approval). Same pipe
 | Maker in / taker out, maker fee 0 / 0.02 % / 0.05 % | −0.058 % / −0.078 % / −0.108 % |
 | Maker in / maker out, maker fee 0 / 0.02 % / 0.05 % | −0.016…−0.026 % / −0.052…−0.058 % / −0.105 % |
 Fill rate: 59 % within 10 s, 75 % within 30 s. The client's real maker fee (shown once his View key is connected) decides how much this saves.
+
+**Re-run on 16 Nov 2026 with the client's real taker fee (0.10 %, read from his account on 13 Nov)**, same data, `data/studies/maker_study_20261116_1630.json`:
+| Setup | Avg net per round trip |
+|---|---|
+| Taker in / taker out | −0.212 % |
+| Maker in / taker out, maker fee 0 / 0.02 % / 0.05 % / 0.10 % | −0.108 % / −0.128 % / −0.158 % / −0.208 % |
+| Maker in / maker out, maker fee 0 / 0.02 % / 0.05 % / 0.10 % | −0.026…−0.042 % / −0.062…−0.075 % / −0.115…−0.124 % / −0.205 % |
+Fill rate: 63 % within 10 s, 78 % within 30 s. A market round trip now costs about twice what we first assumed. If his maker fee is also 0.10 %, limit orders save almost nothing; the lower his maker fee, the more they save.

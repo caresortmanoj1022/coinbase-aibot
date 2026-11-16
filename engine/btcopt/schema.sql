@@ -66,7 +66,9 @@ CREATE TABLE IF NOT EXISTS paper_trades (
     exit_reason TEXT,
     status TEXT NOT NULL,
     balance_before_usd REAL,
-    balance_after_usd REAL
+    balance_after_usd REAL,
+    entry_price_usd REAL,
+    exit_price_usd REAL
 );
 CREATE TABLE IF NOT EXISTS ledger (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

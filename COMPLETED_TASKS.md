@@ -2,7 +2,7 @@
 
 Everything delivered so far, by date. Times and dates come from the project's commit history; client deliverables that are not code (documents, PDFs, builds) are listed on the day they were produced.
 
-**Status on 13 Nov 2026:** Milestone 1 completed and paid. Milestone 2 in progress.
+**Status on 16 Nov 2026:** Milestone 1 completed and paid. Milestone 2 in progress.
 
 ---
 
@@ -77,6 +77,18 @@ Everything delivered so far, by date. Times and dates come from the project's co
   - **Bot** tab: overview, controls, active trade, history, performance (recorded session for now) and **Settings** (owner edits with password).
   - **Research** tab: BTC Perp, AI model, options study and the **strategy calculator**.
   - 16 app tests; built in the cloud. Code on branch `mobile-app-server` until it is checked on a phone.
+
+### 16 November 2026
+- **The app opens on the automatic bot** (client: "I asked for a bot that will conduct the trading for me"): status, Start / Stop / Emergency stop (owner), what the bot sees, results, "Your money is protected" section, bot trades. The CALL / PUT screen became the optional **Practice** tab. APK v0.4.
+- **Daily loss limit enforced by the engine:** after losing the set share of the day's starting balance (5 % by default) the bot stops itself until 00:00 UTC and refuses Start and test trades. 3 tests.
+- **The paper bot can now trade Coinbase BTC Perp** (the instrument the client can actually use), not only Deribit options. Set by the owner's existing "Instrument" setting:
+  - Live Coinbase BTC Perp order book and trades (public data, no key, nothing sent to Coinbase). CALL = long, PUT = short, 1x, whole contracts of 0.01 BTC.
+  - **Market orders** pay the client's real 0.10 % taker fee on both sides.
+  - **Limit orders** (Order type: Limit): entry rests at the best price on our side and fills only if the market trades through it; cancelled at no cost after 10 s. Timed exits try a limit first, then a market order after 5 s. Stop loss and emergency stop always close at market, and the stop loss is still watched while a limit exit waits.
+  - The server sends the client's real taker and maker fee from his connected Coinbase key to the bot (on connect, on every settings change, and with `php artisan engine:sync-settings`).
+  - The bot keeps the owner's settings after a restart (before, it fell back to the defaults).
+  - Checked live on 16 Nov: a 15 s market test trade lost $1.24, of which $1.29 was fees; a limit test order did not fill and was cancelled at no cost. 19 new tests (engine 43, backend 41).
+- **Cost study re-run at the real 0.10 % fee:** a market round trip costs **0.21 %** (double the 0.11 % assumed). Limit orders cut this to 0.03–0.21 %, depending on the client's maker fee.
 
 ---
 

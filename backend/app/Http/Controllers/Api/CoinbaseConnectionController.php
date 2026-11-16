@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\ExchangeConnection;
+use App\Models\TradingSetting;
 use App\Services\Coinbase\CoinbaseException;
 use App\Services\Coinbase\KeyVerifier;
+use App\Services\EngineSource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -26,7 +28,7 @@ class CoinbaseConnectionController extends Controller
         return response()->json($this->describe(ExchangeConnection::coinbase()));
     }
 
-    public function store(Request $request, KeyVerifier $verifier): JsonResponse
+    public function store(Request $request, KeyVerifier $verifier, EngineSource $engine): JsonResponse
     {
         $this->ownerOnly($request);
         $data = $request->validate([
@@ -56,6 +58,10 @@ class CoinbaseConnectionController extends Controller
         );
         $this->forgetWalletCache();
         AuditLog::record($request, 'coinbase_connected', ['key' => $connection->maskedKeyName(), 'permissions' => $checked['permissions']]);
+        if ($engine->acceptsCommands()) {
+            // The paper bot starts charging the account's real fee rates.
+            $engine->queueCommand('settings_changed', $request->user()->email, TradingSetting::current()->enginePayload());
+        }
 
         return response()->json($this->describe($connection), 201);
     }

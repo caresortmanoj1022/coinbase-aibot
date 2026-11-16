@@ -324,6 +324,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const usd = (v, signed) => v == null ? '–' : (v < 0 ? '-' : (signed && v > 0 ? '+' : '')) + '$' + Math.abs(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
 const pct = (v, d = 1) => v == null ? '–' : (v * 100).toFixed(d) + '%';
 const btc = v => v == null ? '–' : Number(v).toFixed(4) + ' BTC';
+// Option prices are quoted in BTC; BTC Perp prices in USD.
+const px = (t, which) => t[which + '_price_usd'] != null ? usd(t[which + '_price_usd']) : btc(t[which + '_price_btc']);
 const tm = ms => ms ? new Date(ms).toLocaleTimeString('en-GB', {hour12:false}) + '.' + String(ms % 1000).padStart(3, '0') : '–';
 const dt = ms => ms ? new Date(ms).toLocaleString('en-GB', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', second:'2-digit'}) : '–';
 const dur = ms => ms == null ? '–' : ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(2) + ' s';
@@ -469,9 +471,9 @@ function candidatesTable(threshold, stop, compact) {
   const ba = compact ? '' : 'hide-sm';
   const rows = [['CALL', bot?.best_call], ['PUT', bot?.best_put]].map(([side, c]) => c ? `<tr>
     <td>${sideChip(side)}</td><td>${esc(c.instrument)}</td>${compact ? '' : `<td class="tr num ${ba}">${c.bid} / ${c.ask}</td>`}
-    <td class="tr num ${c.spread_pct > stop ? 'neg' : ''}">${pct(c.spread_pct)}</td><td class="tr num"><b>${pct(c.probability, 2)}</b></td></tr>`
+    <td class="tr num ${c.spread_pct > stop ? 'neg' : ''}">${pct(c.spread_pct, c.spread_pct < 0.01 ? 3 : 1)}</td><td class="tr num"><b>${pct(c.probability, 2)}</b></td></tr>`
     : `<tr><td>${sideChip(side)}</td><td colspan="4" class="muted">No eligible contract</td></tr>`).join('');
-  return `<div class="table-wrap"><table><thead><tr><th>Side</th><th>Contract</th>${compact ? '' : `<th class="tr ${ba}">Bid / Ask (BTC)</th>`}<th class="tr">Spread</th><th class="tr">${compact ? 'Conf.' : 'Confidence'}</th></tr></thead><tbody>${rows}</tbody></table></div>
+  return `<div class="table-wrap"><table><thead><tr><th>Side</th><th>Contract</th>${compact ? '' : `<th class="tr ${ba}">Bid / Ask</th>`}<th class="tr">Spread</th><th class="tr">${compact ? 'Conf.' : 'Confidence'}</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="explain">Red spread = wider than the ${pct(stop, 0)} stop loss. A trade needs ≥ ${pct(threshold, 0)} confidence after spread and fees.</div>`;
 }
 function renderDashboard() {
@@ -787,7 +789,7 @@ async function renderActive(force) {
     $('page').innerHTML = activeLayout({
       side: p.side, instrument: p.instrument, is_test: p.is_test, held: p.held_ms, limit: hold, remaining: p.remaining_ms,
       color: p.stop_triggered ? '#f04452' : '#4f8cff', title: 'Open position',
-      rows: [['Entry price', btc(p.entry_price_btc)], ['Position amount', `${usd(p.entry_cost_usd)} · ${p.contracts} contracts`],
+      rows: [['Entry price', px(p, "entry")], ['Position amount', `${usd(p.entry_cost_usd)} · ${p.contracts} contracts`],
         ['Entry time', tm(p.entry_fill_ms)], ['Unrealised P&L (at bid)', usd(p.unrealised_pnl_usd_at_bid, true), cls(p.unrealised_pnl_usd_at_bid)],
         ['Stop loss', `${usd(p.stop_loss_usd)} vs ${esc(p.stop_reference)}${p.stop_triggered ? ' · TRIGGERED' : ''}`, p.stop_triggered ? 'neg' : 'pos'],
         ['Exit status', label(p.exit_status)]],
@@ -824,9 +826,9 @@ function drawReplayFrame(t, f, playing) {
   const held = filled ? Math.max(0, Math.min(now, end) - fill) : 0, limit = 15000, stopHit = exitStarted && t.exit_reason === 'stop_loss';
   const step = (done, title, sub, time, danger) => `<div class="step ${done ? 'done' : 'pending'} ${danger ? 'danger' : ''}"><div class="b"></div><div><b>${title}</b><span class="t">${sub}</span></div><span class="t num">${time}</span></div>`;
   const steps = step(true, 'Signal', t.is_test ? `Test trade, forced for demonstration (model ${pct(t.model_probability, 2)})` : `Model confidence ${pct(t.model_probability, 2)}`, tm(t.signal_ms))
-    + step(filled, 'Entry filled', `${t.contracts} contracts @ ${btc(t.entry_price_btc)}${t.contracts < t.requested_contracts ? ` · partial fill (${t.requested_contracts} requested)` : ''}`, tm(t.entry_fill_ms))
+    + step(filled, 'Entry filled', `${t.contracts} contracts @ ${px(t, "entry")}${t.contracts < t.requested_contracts ? ` · partial fill (${t.requested_contracts} requested)` : ''}`, tm(t.entry_fill_ms))
     + step(exitStarted, t.exit_reason === 'stop_loss' ? 'Stop loss triggered' : 'Exit started · ' + esc(label(t.exit_reason)), `after ${dur((t.exit_start_ms || fill) - fill)}`, tm(t.exit_start_ms), t.exit_reason === 'stop_loss')
-    + step(closed, 'Position closed', `@ ${btc(t.exit_price_btc)} · fees ${usd((t.entry_fee_usd || 0) + (t.exit_fee_usd || 0))}`, tm(t.exit_fill_ms));
+    + step(closed, 'Position closed', `@ ${px(t, "exit")} · fees ${usd((t.entry_fee_usd || 0) + (t.exit_fee_usd || 0))}`, tm(t.exit_fill_ms));
   const chips = tradesCache.map(x => `<button class="${x.id === t.id ? 'on' : ''}" data-replay="${x.id}">#${x.id} ${esc(x.side)}${x.is_test ? ' · test' : ''}</button>`).join('');
   $('page').innerHTML = activeLayout({
     side: t.side, instrument: t.instrument, is_test: t.is_test, held, limit, remaining: Math.max(0, limit - held),
@@ -834,7 +836,7 @@ function drawReplayFrame(t, f, playing) {
     badge: playing ? `<span class="chip" style="background:rgba(245,165,36,.14);color:var(--amber)">×${Math.round(6000 / span)} slower</span>` : '',
     footer: `<button class="btn btn-primary" style="margin-top:8px" data-replay="${t.id}">${icon('replay')} ${playing ? 'Restart replay' : 'Replay this trade'}</button>
       <div class="explain">${playing ? 'Real timestamps and prices, slowed down so each step is visible.' : 'No open position: the bot is waiting for a qualifying opportunity.'}</div>`,
-    rows: [['Entry price', btc(t.entry_price_btc)], ['Position amount', `${usd(t.entry_cost_usd)} · ${t.contracts} contracts`], ['Entry time', dt(t.entry_fill_ms)],
+    rows: [['Entry price', px(t, "entry")], ['Position amount', `${usd(t.entry_cost_usd)} · ${t.contracts} contracts`], ['Entry time', dt(t.entry_fill_ms)],
       ['Stop loss', stopHit ? 'Triggered' : 'Armed (3%)', stopHit ? 'neg' : 'pos'],
       ['Exit status', closed ? 'Closed · ' + esc(label(t.exit_reason)) : exitStarted ? 'Closing' : filled ? 'Holding' : 'Order pending'],
       [closed ? 'Realised P&L (after fees)' : 'P&L', closed ? `<b>${usd(t.net_pnl_usd, true)}</b>` : '—', closed ? cls(t.net_pnl_usd) : '']],
@@ -855,12 +857,12 @@ function renderHistory() {
   const list = tradesCache.filter(t => histFilter === 'all' || (histFilter === 'test' ? t.is_test : !t.is_test));
   const rows = list.map(t => `<tr class="click" data-trade="${t.id}">
     <td><b>BTC/USD</b><div class="k">${esc(t.instrument)}</div></td><td>${sideChip(t.side)} ${testChip(t)}</td>
-    <td class="tr num">${usd(t.entry_cost_usd)}</td><td class="tr num">${btc(t.entry_price_btc)}</td><td class="tr num">${btc(t.exit_price_btc)}</td>
+    <td class="tr num">${usd(t.entry_cost_usd)}</td><td class="tr num">${px(t, "entry")}</td><td class="tr num">${px(t, "exit")}</td>
     <td class="num">${dt(t.entry_fill_ms)}</td><td class="num">${dur(t.holding_ms)}</td><td class="tr num">${usd((t.entry_fee_usd || 0) + (t.exit_fee_usd || 0))}</td>
     <td>${esc(label(t.exit_reason))}</td><td class="tr num ${cls(t.net_pnl_usd)}"><b>${usd(t.net_pnl_usd, true)}</b></td></tr>`).join('');
   const cards = list.map(t => `<div class="hcard" data-trade="${t.id}"><div style="display:flex;gap:8px;align-items:center"><b>BTC/USD</b>${sideChip(t.side)}${testChip(t)}
     <span style="margin-left:auto" class="num ${cls(t.net_pnl_usd)}"><b>${usd(t.net_pnl_usd, true)}</b></span></div><div class="k">${esc(t.instrument)}</div>
-    <div class="hgrid"><div><span>Amount</span>${usd(t.entry_cost_usd)}</div><div><span>Entry</span>${btc(t.entry_price_btc)}</div><div><span>Exit</span>${btc(t.exit_price_btc)}</div>
+    <div class="hgrid"><div><span>Amount</span>${usd(t.entry_cost_usd)}</div><div><span>Entry</span>${px(t, "entry")}</div><div><span>Exit</span>${px(t, "exit")}</div>
     <div><span>Opened</span>${tm(t.entry_fill_ms)}</div><div><span>Held</span>${dur(t.holding_ms)}</div><div><span>Exit</span>${esc(label(t.exit_reason))}</div></div></div>`).join('');
   const seg = ['all', 'strategy', 'test'].map(f => `<button class="${histFilter === f ? 'on' : ''}" data-filter="${f}">${label(f)}</button>`).join('');
   $('page').innerHTML = `<div class="card">
@@ -1224,7 +1226,7 @@ async function openTrade(id) {
     ${kv('Status', esc(label(t.status)))}${kv('Exit reason', esc(label(t.exit_reason)))}${kv('Contracts', `${t.contracts} of ${t.requested_contracts} requested`)}
     ${kv('Allocation (10%)', usd(t.allocation_usd))}${kv('Model confidence', pct(t.model_probability, 2))}
     <div class="card-h" style="margin:22px 0 6px"><h3>Prices & timing</h3></div>
-    ${kv('Entry price', btc(t.entry_price_btc))}${kv('Exit price', btc(t.exit_price_btc))}${kv('BTC index at entry', usd(t.entry_index_usd))}
+    ${kv('Entry price', px(t, "entry"))}${kv('Exit price', px(t, "exit"))}${kv('BTC index at entry', usd(t.entry_index_usd))}
     ${kv('Signal', dt(t.signal_ms))}${kv('Entry fill', tm(t.entry_fill_ms))}${kv('Exit fill', tm(t.exit_fill_ms))}${kv('Holding', dur(t.holding_ms))}
     <div class="card-h" style="margin:22px 0 6px"><h3>Money</h3></div>
     ${kv('Investment', usd(t.entry_cost_usd))}${kv('Exit value', usd(t.exit_value_usd))}${kv('Gross P&L', usd(t.gross_pnl_usd, true), cls(t.gross_pnl_usd))}

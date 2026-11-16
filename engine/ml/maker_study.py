@@ -10,7 +10,7 @@ For entries sampled every --every seconds, in both directions:
 Net results are shown for several maker fee levels, because the client's real maker fee is only known
 once his read-only key is connected. Random direction: averages show cost, not skill.
 
-Usage: python -m ml.maker_study --taker-fee 0.0005
+Usage: python -m ml.maker_study --taker-fee 0.001
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from .orderbook import load_recorder
 ROOT = Path(__file__).resolve().parents[2]
 HORIZONS = [30, 60, 300]
 WAITS = [10, 30]
-MAKER_FEES = [0.0, 0.0002, 0.0005]
+MAKER_FEES = [0.0, 0.0002, 0.0005, 0.001]
 
 
 def first_through(price_series: np.ndarray, level: float, start: int, wait: int, below: bool) -> int | None:
@@ -37,7 +37,7 @@ def first_through(price_series: np.ndarray, level: float, start: int, wait: int,
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--taker-fee", type=float, default=0.0005)
+    ap.add_argument("--taker-fee", type=float, default=0.001)  # client's real rate (13 Nov)
     ap.add_argument("--every", type=int, default=10)
     args = ap.parse_args()
     df = load_recorder()

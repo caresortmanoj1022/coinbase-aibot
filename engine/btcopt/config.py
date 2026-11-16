@@ -26,6 +26,22 @@ class Settings(BaseSettings):
     # balance it started the day with.
     daily_loss_limit_pct: float = 0.05
 
+    # What the bot trades and how. "btc_options" (Deribit data) or "btc_perp" (Coinbase BTC Perp);
+    # "market" or "limit" orders. Both are owner settings in the app and arrive with settings_changed.
+    instrument: str = "btc_options"
+    order_type: str = "market"
+
+    # Coinbase BTC Perp fees as a share of the position's value, per side. 0.10 % taker is the client's
+    # real rate (read from his account on 13 Nov). Until the backend sends his maker rate, the maker
+    # fee is assumed equal to the taker fee, so limit orders are never shown cheaper than they are.
+    perp_taker_fee_pct: float = 0.001
+    perp_maker_fee_pct: float = 0.001
+    perp_max_spread_pct: float = 0.002
+    # A limit entry that has not filled after this long is cancelled; a limit exit falls back to a
+    # market order (taker fee) after this long, so a position is never held open waiting for a fill.
+    limit_entry_timeout_s: float = 10.0
+    limit_exit_timeout_s: float = 5.0
+
     # Paper account
     paper_starting_balance_usd: float = 10_000.0
     simulated_latency_ms: int = 150

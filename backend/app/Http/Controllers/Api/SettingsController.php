@@ -51,7 +51,7 @@ class SettingsController extends Controller
 
         $sent = false;
         if ($changed && $this->engine->acceptsCommands()) {
-            $this->engine->queueCommand('settings_changed', $request->user()->email, $after);
+            $this->engine->queueCommand('settings_changed', $request->user()->email, $settings->enginePayload());
             $sent = true;
         }
 

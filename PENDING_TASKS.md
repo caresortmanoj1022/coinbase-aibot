@@ -1,6 +1,6 @@
 # Pending Tasks
 
-What is still to do, as of **6 November 2026**. Done work is in [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
+What is still to do, as of **16 November 2026**. Done work is in [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
 
 **Who:** *Us* = development team · *Client* = action or approval needed from the client · *Blocked* = waiting on a client item first.
 
@@ -9,8 +9,8 @@ What is still to do, as of **6 November 2026**. Done work is in [COMPLETED_TASKS
 ## Waiting on the client
 | # | Task | Why it matters | Who |
 |---|---|---|---|
-| C1 | Connect his **read-only Coinbase key** in the app (Assets → Connect Coinbase) | Shows his real maker / taker fee, which decides how much limit orders save; shows his real balance | Client |
-| C2 | Approve the **cloud server** (about $20–80 / month) | The order-book recorder and paper trading must run 24/7 | Client |
+| C1 | ~~Connect his read-only Coinbase key~~ ✅ 13 Nov (0.10 % taker). Still open: his account shows $0; where is his money held? | Real balance | Client |
+| C2 | Approve the **cloud server** (about $5–12 / month for the paper stage) | The order-book recorder and paper trading must run 24/7 | Client |
 | C3 | Approve **historical options data** (Tardis.dev, about $700+ / month, 1–2 months) | Needed only if the options track continues | Client |
 | C4 | Confirm in writing that **BTC Perp (futures)** may be tested alongside options | The proposal mentions options only | Client |
 | C5 | Feedback on the test website and the Android app | Changes are cheapest now | Client |
@@ -25,11 +25,11 @@ What is still to do, as of **6 November 2026**. Done work is in [COMPLETED_TASKS
 | 2.2 | Set up the cloud server: engine, recorder, backend, database, backups, monitoring | C2 | Blocked |
 | 2.3 | Move the order-book recorder to the server and record 2–4 weeks without gaps | 2.2 | Blocked |
 | 2.4 | Train **AI model v3** on the recorded order book; retrain weekly; report calibration honestly | 2.3 | Pipeline ready |
-| 2.5 | Add **limit-order (maker) execution** to the paper engine, with real fill tracking | C1 for real fees | To do |
+| 2.5 | ~~Limit-order (maker) execution in the paper engine~~ ✅ 16 Nov, with BTC Perp trading and real fees | — | Done |
 | 2.6 | Test **longer holds** and **risk-control use** of the AI (when not to trade, position size) | — | To do |
 | 2.7 | Backtester for **BTC options** on historical quotes (streamed, BTC only) | C3 | Blocked |
 | 2.8 | **Paper trading for 2–4 weeks** on the server with the chosen settings, weekly reports | 2.2, 2.4, 2.5 | Blocked |
-| 2.9 | Connect the **mobile app to the server**: real login, live data, Assets screen | 2.2 | To do |
+| 2.9 | ~~Connect the mobile app to the server~~ ✅ 13–16 Nov (v0.4, bot first). Left: check on a real phone, merge to `main` | — | Done |
 | 2.10 | **Go / no-go report** for the client: options vs BTC Perp, costs, AI results, paper results | 2.8 | To do |
 | 2.11 | Update the proposal: "BTC options and BTC Perp tested; instrument chosen at the go / no-go gate" | C4 | To do |
 

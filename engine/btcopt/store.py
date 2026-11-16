@@ -28,6 +28,10 @@ class Store:
         # Databases created before command payloads existed get the column added in place.
         if "payload" not in {r[1] for r in self.db.execute("PRAGMA table_info(bot_commands)")}:
             self.db.execute("ALTER TABLE bot_commands ADD COLUMN payload TEXT")
+        trade_cols = {r[1] for r in self.db.execute("PRAGMA table_info(paper_trades)")}
+        for col in ("entry_price_usd", "exit_price_usd"):  # BTC Perp prices are in USD
+            if col not in trade_cols:
+                self.db.execute(f"ALTER TABLE paper_trades ADD COLUMN {col} REAL")
 
     # --- ledger / balance -------------------------------------------------
     def ensure_initial_deposit(self, amount_usd: float) -> None:
@@ -53,6 +57,12 @@ class Store:
         self.db.execute("UPDATE bot_commands SET processed_at_ms = ?, result = ? WHERE id = ?",
                         (now_ms(), result, cmd_id))
 
+    def last_applied_settings(self) -> str | None:
+        """Payload of the newest settings change the engine accepted, so a restart keeps the owner's settings."""
+        row = self.db.execute("SELECT payload FROM bot_commands WHERE command = 'settings_changed' "
+                              "AND result LIKE 'ok%' ORDER BY id DESC LIMIT 1").fetchone()
+        return row[0] if row else None
+
     # --- signals ----------------------------------------------------------
     def log_signal(self, **row) -> int:
         cols = ", ".join(row)
@@ -73,6 +83,10 @@ class Store:
 
     def open_trades(self) -> list[sqlite3.Row]:
         return self.db.execute("SELECT * FROM paper_trades WHERE status IN ('open', 'closing')").fetchall()
+
+    def cancel_pending_orders(self, reason: str) -> None:
+        self.db.execute("UPDATE paper_trades SET status = 'cancelled', exit_reason = ? WHERE status = 'pending'",
+                        (reason,))
 
     def settle_trade(self, trade_id: int, gross_pnl: float, fees: float) -> None:
         """Book realised P&L and fees to the ledger in one transaction."""
