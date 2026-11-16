@@ -1,4 +1,4 @@
-# Project ka poora hisaab (Hinglish)
+# Project ka poora hisaab
 
 Yeh file aapke liye hai: project kya hai, ab tak kya bana hai, client abhi kya check kar sakta hai, aur aage kya baaki hai.
 Last update: **11 November 2026**. English mein detail chahiye toh [COMPLETED_TASKS.md](COMPLETED_TASKS.md) aur [PENDING_TASKS.md](PENDING_TASKS.md) dekhein.
