@@ -61,5 +61,5 @@ systemctl is-active --quiet btc-engine && echo "    bot engine: running" || { ec
 local_get /up | grep -qi 'application up' && echo "    website: ok" || echo "    ! website did not answer: sudo btc-bot logs web"
 
 echo "==> Keeping the 3 newest releases"
-ls -1dt $APP/releases/* | tail -n +4 | grep -v "^$(readlink -f $APP/current)$" | xargs -r rm -rf
+ls -1dt $APP/releases/* | tail -n +4 | { grep -v "^$(readlink -f $APP/current)$" || true; } | xargs -r rm -rf
 echo "==> Release $(cat "$REL/RELEASE" 2>/dev/null || echo "$TS") is live."
