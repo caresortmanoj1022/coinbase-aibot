@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BotController;
 use App\Http\Controllers\Api\CoinbaseConnectionController;
@@ -13,12 +14,14 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::get('/health', [AlertController::class, 'health'])->middleware('throttle:60,1');
 
     Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
 
         Route::get('/dashboard', [BotController::class, 'dashboard']);
+        Route::get('/alerts', [AlertController::class, 'index']);
         Route::get('/bot', [BotController::class, 'show']);
         Route::post('/bot/{command}', [BotController::class, 'command'])
             ->whereIn('command', ['start', 'stop', 'emergency-stop', 'test-trade']);

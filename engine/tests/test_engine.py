@@ -165,3 +165,18 @@ def test_daily_loss_limit_can_be_changed_from_the_app(setup):
                      ('{"daily_loss_limit_pct": 0.02}',))
     run(eng._process_commands())
     assert s.daily_loss_limit_pct == 0.02
+
+
+def test_restart_resumes_only_if_the_owner_last_pressed_start(tmp_path):
+    def restart():
+        s = Settings(db_path=tmp_path / "r.sqlite")
+        return Engine(s, MarketState(), Store(s.db_path))
+
+    store = Store(tmp_path / "r.sqlite")
+    assert not restart().running                       # fresh install: stopped
+    store.db.execute("INSERT INTO bot_commands (command, created_at_ms, result) VALUES ('start', 0, 'ok')")
+    assert restart().running                           # crash or reboot while running: carries on
+    store.db.execute("INSERT INTO bot_commands (command, created_at_ms, result) VALUES ('emergency_stop', 0, 'ok')")
+    assert not restart().running                       # emergency stop is never undone by a restart
+    store.db.execute("INSERT INTO bot_commands (command, created_at_ms, result) VALUES ('start', 0, 'rejected: limit')")
+    assert not restart().running                       # a refused start does not count

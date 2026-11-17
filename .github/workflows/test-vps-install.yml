@@ -1,0 +1,98 @@
+name: Test VPS install
+
+# Runs infra/vps/install.sh on a fresh Ubuntu 24.04 machine, as on a new cloud server, and checks
+# that the bot, website, login, alerts, backups, updates and rollback all work.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, mobile-app-server]
+    paths: ["infra/vps/**", ".github/workflows/test-vps-install.yml"]
+
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the release
+        run: bash infra/vps/build-release.sh
+
+      - name: Install on this machine (as on a fresh server)
+        run: |
+          REL=$(ls dist/vps/btc-bot-*.tar.gz)
+          mkdir -p /tmp/rel && tar -xzf "$REL" -C /tmp/rel
+          # No real domain here, so the HTTPS step is expected to fail and be reported.
+          sudo bash /tmp/rel/btc-bot-*/infra/vps/install.sh bot.example.test owner@example.test "$REL" alerts@example.test
+
+      - name: Bot, recorder and website are running
+        run: |
+          sleep 30
+          sudo btc-bot status
+          systemctl is-active btc-engine btc-recorder nginx
+          curl -sf -H 'Host: bot.example.test' http://127.0.0.1/api/v1/health | tee /dev/stderr | grep -q '"ok":true'
+
+      - name: Owner can sign in and the bot sees live prices
+        run: |
+          PW=$(sudo grep 'Owner login' /root/btc-bot-credentials.txt | sed 's/.* \/ //')
+          TOKEN=$(curl -sf -H 'Host: bot.example.test' -H 'Accept: application/json' -H 'Content-Type: application/json' \
+            -d "{\"email\":\"owner@example.test\",\"password\":\"$PW\",\"device_name\":\"ci\"}" \
+            http://127.0.0.1/api/v1/auth/login | python3 -c 'import sys, json; print(json.load(sys.stdin)["token"])')
+          api() { curl -sf -H 'Host: bot.example.test' -H 'Accept: application/json' -H "Authorization: Bearer $TOKEN" "$@"; }
+          api http://127.0.0.1/api/v1/dashboard | tee /dev/stderr | python3 -c '
+          import sys, json
+          d = json.load(sys.stdin)
+          assert d["engine_online"] and not d["replay"], d
+          assert d["btc_index_usd"] and d["btc_index_usd"] > 1000, d'
+          # Start, then restart the engine: it must carry on running (owner pressed Start).
+          api -X POST http://127.0.0.1/api/v1/bot/start
+          sleep 5
+          sudo systemctl restart btc-engine
+          sleep 10
+          api http://127.0.0.1/api/v1/bot | tee /dev/stderr | python3 -c 'import sys, json; assert json.load(sys.stdin)["running"]'
+          api http://127.0.0.1/api/v1/alerts
+
+      - name: Alerts are emailed when the bot stops
+        run: |
+          sudo systemctl stop btc-engine
+          sleep 10
+          cd /opt/btc-bot/current/backend
+          sudo -u btcbot sed -i 's/^ALERT_GRACE_SECONDS=.*//' /opt/btc-bot/shared/.env
+          echo 'ALERT_GRACE_SECONDS=1' | sudo tee -a /opt/btc-bot/shared/.env
+          sudo btc-bot reload
+          sudo -u btcbot php artisan bot:monitor; sleep 2; sudo -u btcbot php artisan bot:monitor
+          sudo grep -h 'The bot has stopped running' /opt/btc-bot/shared/storage/logs/*.log
+          sudo systemctl start btc-engine
+          sleep 10
+          sudo -u btcbot php artisan bot:monitor
+          sudo grep -h 'Back to normal' /opt/btc-bot/shared/storage/logs/*.log
+          sudo btc-bot test-alert
+
+      - name: Scheduler, backup, update and rollback
+        run: |
+          sudo -u btcbot bash -c 'cd /opt/btc-bot/current/backend && php artisan schedule:list'
+          sudo btc-bot backup
+          sudo ls -l /opt/btc-bot/shared/backups/*/
+          sudo btc-bot deploy "$(ls $PWD/dist/vps/btc-bot-*.tar.gz)"
+          ls /opt/btc-bot/releases
+          sudo btc-bot rollback
+          sleep 10
+          curl -sf -H 'Host: bot.example.test' http://127.0.0.1/api/v1/health
+
+      - name: Security checks
+        run: |
+          sudo stat -c '%a %U %n' /opt/btc-bot/shared/.env /opt/btc-bot/shared/data /root/btc-bot-credentials.txt
+          test "$(sudo stat -c '%a' /opt/btc-bot/shared/.env)" = 600
+          # Secrets and data must not be reachable from the web.
+          for p in /.env /../.env /storage/logs/ /index.php/../.env; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: bot.example.test' "http://127.0.0.1$p")
+            echo "$p -> $code"; [ "$code" != 200 ] || { echo "exposed: $p"; exit 1; }
+          done
+          sudo ufw status
+
+      - name: Logs on failure
+        if: failure()
+        run: |
+          sudo journalctl -u btc-engine -n 80 --no-pager || true
+          sudo tail -n 80 /opt/btc-bot/shared/storage/logs/*.log || true
+          sudo tail -n 40 /var/log/nginx/error.log || true

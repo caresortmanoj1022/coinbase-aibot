@@ -132,6 +132,11 @@ class Engine:
         if saved:
             self._apply_settings(saved)
         self.store.cancel_pending_orders("engine_restart")
+        # After a crash, reboot or update the bot carries on if the owner's last command was Start
+        # (the daily loss limit is still checked before any trade). Stop and Emergency stop stay stopped.
+        if self.store.last_start_stop() == "start" and not self.daily_loss_hit():
+            self.running = True
+            log.info("resuming: the owner's last command was start")
 
     @property
     def perp(self) -> bool:

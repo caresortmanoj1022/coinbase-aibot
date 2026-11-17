@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Day-to-day helper for the BTC bot server. Run "sudo btc-bot" for the list of commands.
+set -euo pipefail
+
+APP=/opt/btc-bot
+SHARED=$APP/shared
+artisan() { (cd $APP/current/backend && sudo -u btcbot php artisan "$@" --no-ansi); }
+# Fetch a path from this server's own website, over HTTPS once the certificate exists.
+local_get() {
+  local url host
+  url="$(grep '^APP_URL=' /opt/btc-bot/shared/.env | cut -d= -f2)"; host="${url#*://}"
+  curl -s -m 10 --resolve "$host:443:127.0.0.1" "https://$host$1" 2>/dev/null     || curl -s -m 10 -H "Host: $host" "http://127.0.0.1$1"
+}
+
+
+case "${1:-help}" in
+  status)
+    echo "Release:   $(cat $APP/current/RELEASE 2>/dev/null || readlink $APP/current)"
+    for s in btc-engine btc-recorder nginx; do printf '%-10s %s\n' "$s" "$(systemctl is-active $s)"; done
+    printf '%-10s %s\n' health "$(local_get /api/v1/health || echo unreachable)"
+    echo "Open alerts:"
+    sqlite3 $SHARED/data/app.sqlite "SELECT '  ' || opened_at || '  ' || title FROM bot_alerts WHERE resolved_at IS NULL" 2>/dev/null || true
+    echo "Last backup: $(tail -n 1 $SHARED/backups/backup.log 2>/dev/null || echo 'none yet')"
+    echo "Disk: $(df -h / | awk 'NR==2 {print $4" free of "$2}')   Memory: $(free -h | awk '/Mem/ {print $7" free of "$2}')"
+    ;;
+  logs)
+    case "${2:-engine}" in
+      engine)   journalctl -u btc-engine -n 100 --no-pager ;;
+      recorder) journalctl -u btc-recorder -n 50 --no-pager ;;
+      web)      tail -n 100 "$(ls -t $SHARED/storage/logs/*.log 2>/dev/null | head -1)" 2>/dev/null || echo "no web log yet" ;;
+      *)        echo "usage: btc-bot logs [engine|recorder|web]"; exit 1 ;;
+    esac ;;
+  restart)
+    systemctl restart btc-engine btc-recorder && echo "Bot and recorder restarted." ;;
+  reload)
+    artisan config:cache >/dev/null && echo "Settings (.env) reloaded." ;;
+  test-alert)
+    artisan bot:test-alert ;;
+  backup)
+    sudo -u btcbot bash $APP/current/infra/vps/backup.sh ;;
+  deploy)
+    bash $APP/current/infra/vps/deploy.sh "${2:?usage: btc-bot deploy <release.tar.gz>}" ;;
+  rollback)
+    PREV="$(cat $APP/previous-release 2>/dev/null || true)"
+    [ -n "$PREV" ] && [ -d "$PREV" ] || { echo "No previous release to go back to."; exit 1; }
+    CUR="$(readlink -f $APP/current)"
+    ln -sfn "$PREV" $APP/current.new && mv -T $APP/current.new $APP/current
+    echo "$CUR" > $APP/previous-release
+    artisan config:cache >/dev/null; artisan route:cache >/dev/null
+    systemctl restart btc-engine btc-recorder; systemctl reload nginx
+    echo "Rolled back to $(cat $APP/current/RELEASE 2>/dev/null || echo "$PREV")." ;;
+  *)
+    cat <<EOF
+btc-bot status              services, health, open alerts, last backup, disk and memory
+btc-bot logs [engine|recorder|web]
+btc-bot restart             restart the bot and the recorder
+btc-bot reload              re-read /opt/btc-bot/shared/.env after editing it
+btc-bot test-alert          send a test email to the alert recipients
+btc-bot backup              take a backup now
+btc-bot deploy <file>       install a new release (.tar.gz from infra/vps/build-release.sh)
+btc-bot rollback            go back to the previous release
+EOF
+    ;;
+esac

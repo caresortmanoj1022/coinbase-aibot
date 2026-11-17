@@ -44,6 +44,7 @@ class _AutoBotScreenState extends State<AutoBotScreen> {
   Map<String, dynamic>? _position;
   Map<String, dynamic>? _settings;
   List<Map<String, dynamic>> _trades = const [];
+  List<Map<String, dynamic>> _alerts = const []; // open problems found by the server's monitor
   List<double> _prices = const [];
   String? _err;
   String? _busy; // command being sent
@@ -78,6 +79,7 @@ class _AutoBotScreenState extends State<AutoBotScreen> {
   }
 
   Future<void> _load({bool full = false}) async {
+    if (full) _loadAlerts();
     try {
       final results = await Future.wait([
         api.get('/dashboard'),
@@ -103,6 +105,16 @@ class _AutoBotScreenState extends State<AutoBotScreen> {
       });
     } on ApiException catch (e) {
       if (mounted) setState(() => _err = e.message);
+    }
+  }
+
+  /// Separate from [_load] so a server without the alerts endpoint still shows everything else.
+  Future<void> _loadAlerts() async {
+    try {
+      final r = await api.get('/alerts');
+      if (mounted) setState(() => _alerts = ((r['open'] as List?) ?? const []).cast<Map<String, dynamic>>());
+    } on ApiException {
+      // Older server: no alerts to show.
     }
   }
 
@@ -178,6 +190,7 @@ class _AutoBotScreenState extends State<AutoBotScreen> {
           ),
           const SizedBox(height: 12),
         ],
+        for (final a in _alerts) ...[_alertCard(a), const SizedBox(height: 12)],
         _statusCard(d),
         const SizedBox(height: 12),
         if (_position != null) ...[_positionCard(_position!), const SizedBox(height: 12)],
@@ -188,6 +201,29 @@ class _AutoBotScreenState extends State<AutoBotScreen> {
         _safetyCard(),
         SectionTitle('Bot trades', trailing: Text('${_trades.length} latest', style: const TextStyle(color: AppColors.muted, fontSize: 12))),
         _tradesCard(),
+      ]),
+    );
+  }
+
+  Widget _alertCard(Map<String, dynamic> a) {
+    final color = a['level'] == 'critical' ? AppColors.red : AppColors.amber;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(Icons.warning_amber_rounded, color: color, size: 22),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${a['title']}', style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text('${a['message']}', style: const TextStyle(color: AppColors.text, fontSize: 12.5, height: 1.35)),
+          ]),
+        ),
       ]),
     );
   }

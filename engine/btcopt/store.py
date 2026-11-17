@@ -63,6 +63,12 @@ class Store:
                               "AND result LIKE 'ok%' ORDER BY id DESC LIMIT 1").fetchone()
         return row[0] if row else None
 
+    def last_start_stop(self) -> str | None:
+        """The owner's most recent accepted start / stop / emergency_stop command."""
+        row = self.db.execute("SELECT command FROM bot_commands WHERE command IN ('start', 'stop', 'emergency_stop') "
+                              "AND result = 'ok' ORDER BY id DESC LIMIT 1").fetchone()
+        return row[0] if row else None
+
     # --- signals ----------------------------------------------------------
     def log_signal(self, **row) -> int:
         cols = ", ".join(row)
