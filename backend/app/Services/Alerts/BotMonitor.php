@@ -78,9 +78,17 @@ class BotMonitor
             ]);
             $alert->fill(['title' => $p['title'], 'message' => $p['message']]);
             $due = ! $p['grace'] || $alert->opened_at->diffInSeconds(now()) >= config('alerts.grace_seconds');
-            if ($alert->notified_at === null && $due && $this->send("⚠ {$p['title']}", $p['message'])) {
-                $alert->notified_at = now();
-                $log[] = "notified: {$key}";
+            if ($alert->notified_at === null && $due) {
+                if ($this->send("⚠ {$p['title']}", $p['message'])) {
+                    $alert->notified_at = now();
+                    $log[] = "notified: {$key}";
+                } else {
+                    $log[] = "open: {$key} (email not sent, see the log; retrying next minute)";
+                }
+            } elseif ($alert->notified_at === null) {
+                $log[] = "open: {$key} (waiting {$this->graceLeft($alert)} s before emailing)";
+            } else {
+                $log[] = "open: {$key} (already emailed)";
             }
             $alert->save();
         }
@@ -99,6 +107,11 @@ class BotMonitor
         }
 
         return $log ?: ['all good'];
+    }
+
+    private function graceLeft(BotAlert $alert): int
+    {
+        return max(0, config('alerts.grace_seconds') - (int) $alert->opened_at->diffInSeconds(now()));
     }
 
     public function dailySummary(): bool

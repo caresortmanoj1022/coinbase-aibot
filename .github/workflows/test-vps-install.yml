@@ -61,11 +61,11 @@ jobs:
           echo 'ALERT_GRACE_SECONDS=1' | sudo tee -a /opt/btc-bot/shared/.env
           sudo btc-bot reload
           sudo -u btcbot php artisan bot:monitor; sleep 2; sudo -u btcbot php artisan bot:monitor
-          sudo grep -h 'The bot has stopped running' /opt/btc-bot/shared/storage/logs/*.log
+          sudo grep -h 'The bot program on the server is not running' /opt/btc-bot/shared/storage/logs/*.log
           sudo systemctl start btc-engine
           sleep 10
           sudo -u btcbot php artisan bot:monitor
-          sudo grep -h 'Back to normal' /opt/btc-bot/shared/storage/logs/*.log
+          sudo grep -h 'This problem has cleared by itself' /opt/btc-bot/shared/storage/logs/*.log
           sudo btc-bot test-alert
 
       - name: Scheduler, backup, update and rollback
