@@ -19,6 +19,9 @@ class TradingSetting extends Model
 
     protected $fillable = [...self::EDITABLE, 'updated_by'];
 
+    /** New settings rows start on BTC Perp (the column default predates that decision). */
+    protected $attributes = ['instrument' => 'btc_perp'];
+
     protected function casts(): array
     {
         return [

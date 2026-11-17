@@ -119,6 +119,20 @@ class _AutoBotScreenState extends State<AutoBotScreen> {
   }
 
   bool get _replay => _dash?['replay'] == true;
+
+  /// What the bot trades, as the bot itself reports it (falls back to the saved setting).
+  String? get _tradesText {
+    final engine = (_bot?['settings'] as Map?) ?? const {};
+    final instrument = engine['instrument'] ?? _settings?['instrument'];
+    final order = engine['order_type'] ?? _settings?['order_type'];
+    final what = switch (instrument) {
+      'btc_perp' => 'Bitcoin futures (BTC Perp) on Coinbase',
+      'btc_options' => 'BTC options',
+      _ => null,
+    };
+    if (what == null) return null;
+    return order == 'limit' ? 'Trades $what · limit orders (lower fees)' : 'Trades $what · market orders';
+  }
   bool get _running => _bot?['running'] == true;
 
   Future<void> _command(String cmd) async {
@@ -268,6 +282,14 @@ class _AutoBotScreenState extends State<AutoBotScreen> {
         Text(usd(_d(d['available_balance_usd'])), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
         Text('Next trade size: ${usd(_d(d['next_allocation_usd']))} · BTC ${usd(_d(d['btc_index_usd']))}',
             style: const TextStyle(color: Color(0xFFAAB6CF), fontSize: 12.5)),
+        if (_tradesText != null) ...[
+          const SizedBox(height: 4),
+          Row(children: [
+            const Icon(Icons.show_chart, size: 15, color: Color(0xFFAAB6CF)),
+            const SizedBox(width: 6),
+            Expanded(child: Text(_tradesText!, style: const TextStyle(color: Color(0xFFAAB6CF), fontSize: 12.5))),
+          ]),
+        ],
         if (_prices.length > 2) ...[
           const SizedBox(height: 10),
           Sparkline(values: _prices, height: 60),

@@ -259,7 +259,7 @@ a.btn { text-decoration:none; }
         @if ($recordedAt)
         <span>Test server: replaying a paper-trading session recorded {{ $recordedAt }} on real market prices. Bot controls are available when the live engine is connected. Not real money.</span>
         @else
-        <span>Paper trading: simulated fills on live Deribit market prices. Not real money.</span>
+        <span>Paper trading: simulated fills on live market prices (Coinbase BTC Perp, or Deribit for options). Not real money.</span>
         @endif
       </div>
       <div id="page" class="fade-in"></div>
@@ -500,7 +500,7 @@ function renderDashboard() {
     <div class="card c8">
       <div class="card-h"><h3>BTC / USD index</h3><span class="r num ${cls(ch)}" style="font-weight:700">${usd(d.btc_index_usd)} <span style="font-size:12px">${ch >= 0 ? '▲' : '▼'} ${usd(Math.abs(ch))}</span></span></div>
       <div data-chart="btc">${areaChart(prices, chartWidth('btc', window.innerWidth > 1100 ? 0.66 : 1), 230, ch >= 0 ? '#22c55e' : '#f04452', { axis: true, fmt: v => '$' + Math.round(v).toLocaleString('en-US') })}</div>
-      <div class="explain" style="margin-top:6px">Last ${prices.length} seconds · ${d.replay ? 'recorded session' : 'Deribit BTC index'}</div>
+      <div class="explain" style="margin-top:6px">Last ${prices.length} seconds · ${d.replay ? 'recorded session' : 'live BTC price'}</div>
     </div>
     <div class="card c4">
       <div class="card-h"><h3>AI opportunity filter</h3><span class="r chip" style="background:rgba(79,140,255,.14);color:var(--accent2)">MIN ${pct(thr, 0)}</span></div>

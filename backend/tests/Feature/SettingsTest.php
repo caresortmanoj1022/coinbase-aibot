@@ -35,7 +35,7 @@ class SettingsTest extends TestCase
         $this->replay();
         $this->actingAs($this->user('viewer'))->getJson('/api/v1/settings')->assertOk()
             ->assertJson(['settings' => ['confidence_threshold' => 0.97, 'allocation_pct' => 0.1, 'stop_loss_pct' => 0.03,
-                'max_hold_seconds' => 15, 'instrument' => 'btc_options', 'order_type' => 'market'],
+                'max_hold_seconds' => 15, 'instrument' => 'btc_perp', 'order_type' => 'market'],
                 'fixed_rules' => ['leverage' => 1, 'max_open_positions' => 1]]);
     }
 

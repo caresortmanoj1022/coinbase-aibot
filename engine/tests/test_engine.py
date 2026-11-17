@@ -12,7 +12,7 @@ INSTR = "BTC-TEST-78000-C"
 
 @pytest.fixture
 def setup(tmp_path):
-    s = Settings(db_path=tmp_path / "t.sqlite", simulated_latency_ms=0, paper_starting_balance_usd=10_000,
+    s = Settings(db_path=tmp_path / "t.sqlite", instrument="btc_options", simulated_latency_ms=0, paper_starting_balance_usd=10_000,
                  max_hold_seconds=0.3, exit_buffer_seconds=0.1)
     m = MarketState(index_price=78_000, index_ms=now_ms(), connected=True)
     m.quotes[INSTR] = Quote(INSTR, "call", 78_000, now_ms() + 86_400_000, bid=0.0225, ask=0.0235,

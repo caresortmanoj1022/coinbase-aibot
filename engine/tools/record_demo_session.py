@@ -57,7 +57,9 @@ def main() -> None:
 
     out = {
         "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "source": "Paper engine on live Deribit public BTC options prices (simulated fills, no real orders)",
+        "source": ("Paper bot on live Coinbase BTC Perp prices (simulated fills, no real orders)"
+                   if json.loads(state["settings_json"]).get("instrument") == "btc_perp" else
+                   "Paper engine on live Deribit public BTC options prices (simulated fills, no real orders)"),
         "settings": json.loads(state["settings_json"]),
         "starting_balance_usd": deposit,
         "timeline": timeline,

@@ -28,7 +28,7 @@ class Settings(BaseSettings):
 
     # What the bot trades and how. "btc_options" (Deribit data) or "btc_perp" (Coinbase BTC Perp);
     # "market" or "limit" orders. Both are owner settings in the app and arrive with settings_changed.
-    instrument: str = "btc_options"
+    instrument: str = "btc_perp"  # BTC options are not offered to US retail customers
     order_type: str = "market"
 
     # Coinbase BTC Perp fees as a share of the position's value, per side. 0.10 % taker is the client's
