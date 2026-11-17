@@ -2,7 +2,7 @@
 
 Everything delivered so far, by date. Times and dates come from the project's commit history; client deliverables that are not code (documents, PDFs, builds) are listed on the day they were produced.
 
-**Status on 16 Nov 2026:** Milestone 1 completed and paid. Milestone 2 in progress.
+**Status on 17 Nov 2026:** Milestone 1 completed and paid. Milestone 2 in progress.
 
 ---
 
@@ -89,6 +89,11 @@ Everything delivered so far, by date. Times and dates come from the project's co
   - The bot keeps the owner's settings after a restart (before, it fell back to the defaults).
   - Checked live on 16 Nov: a 15 s market test trade lost $1.24, of which $1.29 was fees; a limit test order did not fill and was cancelled at no cost. 19 new tests (engine 43, backend 41).
 - **Cost study re-run at the real 0.10 % fee:** a market round trip costs **0.21 %** (double the 0.11 % assumed). Limit orders cut this to 0.03–0.21 %, depending on the client's maker fee.
+
+### 17 November 2026
+- **Server setup kit** (`infra/vps/`, guide in `DEPLOYMENT_GUIDE.md` section B): one command turns a fresh Ubuntu 24.04 server into the full system with HTTPS, the bot and recorder as services that restart by themselves and start at boot, a firewall, automatic security updates, daily backups (14 days), updates that keep data and settings, rollback, and a `btc-bot` helper (status, logs, restart, backup). Tested end to end on a fresh Ubuntu machine in GitHub Actions: install, live prices, owner login, Start, restart, alerts, backup, update, rollback, and no secrets reachable from the web.
+- **Alerts:** the server checks the bot every minute and emails the owner (or a list) if the bot stops, loses market prices or reports an error for 2 minutes, or hits the daily loss limit, and again when it is back to normal. Daily report at 8:00 New York time. A public health link for a free uptime monitor. Open problems show as a banner in the app (APK v0.5). 9 tests.
+- **The bot carries on after a restart** if the owner's last command was Start (Stop and Emergency stop stay stopped). 1 test.
 
 ---
 
