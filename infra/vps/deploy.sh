@@ -51,9 +51,9 @@ PREV="$(readlink -f $APP/current 2>/dev/null || true)"
 ln -sfn "$REL" $APP/current.new
 mv -T $APP/current.new $APP/current
 [ -n "$PREV" ] && echo "$PREV" > $APP/previous-release
-systemctl reload 'php*-fpm.service'
+systemctl reload-or-restart 'php*-fpm.service'
 systemctl restart btc-engine btc-recorder
-nginx -t -q && systemctl reload nginx
+nginx -t -q && systemctl enable -q nginx && systemctl reload-or-restart nginx
 
 echo "==> Checking"
 sleep 8

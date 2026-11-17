@@ -47,7 +47,7 @@ case "${1:-help}" in
     ln -sfn "$PREV" $APP/current.new && mv -T $APP/current.new $APP/current
     echo "$CUR" > $APP/previous-release
     artisan config:cache >/dev/null; artisan route:cache >/dev/null
-    systemctl restart btc-engine btc-recorder; systemctl reload nginx
+    systemctl restart btc-engine btc-recorder; systemctl reload-or-restart nginx
     echo "Rolled back to $(cat $APP/current/RELEASE 2>/dev/null || echo "$PREV")." ;;
   *)
     cat <<EOF
