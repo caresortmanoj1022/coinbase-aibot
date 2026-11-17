@@ -230,9 +230,8 @@ step "Installing the release"
 bash "$HERE/deploy.sh" "$TARBALL"
 
 step "Owner login"
-OWNER_PW="$(head -c 18 /dev/urandom | base64 | tr -d '/+=' | head -c 16)"
-(cd $APP/current/backend && sudo -u btcbot env OWNER_EMAIL="$OWNER_EMAIL" OWNER_PW="$OWNER_PW" php artisan tinker --no-ansi --execute \
-  'App\Models\User::create(["name" => "Owner", "email" => getenv("OWNER_EMAIL"), "password" => getenv("OWNER_PW"), "role" => "owner"]);' >/dev/null)
+OWNER_PW="$(python3 -c 'import secrets; print(secrets.token_urlsafe(14))')"
+(cd $APP/current/backend && sudo -u btcbot env BOT_USER_PASSWORD="$OWNER_PW"   php artisan bot:create-user "$OWNER_EMAIL" --name=Owner --role=owner --no-ansi --no-interaction)
 
 step "HTTPS certificate"
 HTTPS=yes
