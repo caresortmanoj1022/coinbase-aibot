@@ -94,10 +94,11 @@ QUEUE_CONNECTION=sync
 ENGINE_MODE=live
 ENGINE_DB_PATH=$SHARED/data/paper.sqlite
 
-# Alert emails. Until SMTP is filled in, emails are only written to the log.
+# Alert emails. Until SMTP is filled in, emails are only written to storage/logs/mail.log.
 # See DEPLOYMENT_GUIDE.md "Alert emails", then run: sudo btc-bot reload && sudo btc-bot test-alert
 ALERT_EMAILS=$ALERT_EMAILS
 MAIL_MAILER=log
+MAIL_LOG_CHANNEL=mail
 MAIL_HOST=
 MAIL_PORT=587
 MAIL_USERNAME=

@@ -52,6 +52,14 @@ return [
 
     'channels' => [
 
+        // Emails written instead of sent (MAIL_MAILER=log, MAIL_LOG_CHANNEL=mail), whatever LOG_LEVEL is.
+        'mail' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/mail.log'),
+            'level' => 'debug',
+            'replace_placeholders' => true,
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', env('LOG_STACK', 'single')),

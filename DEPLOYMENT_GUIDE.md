@@ -85,7 +85,7 @@ MAIL_PASSWORD=app-password        # Gmail: an "App password" (needs 2-step verif
 MAIL_FROM_ADDRESS=sender@gmail.com
 ALERT_EMAILS=client@email,dev@email
 ```
-then `sudo btc-bot reload && sudo btc-bot test-alert`. Until this is done, alerts are only written to the log.
+then `sudo btc-bot reload && sudo btc-bot test-alert`. Until this is done, alerts are only written to `/opt/btc-bot/shared/storage/logs/mail.log`.
 
 ### Everyday commands
 | Command | Does |
