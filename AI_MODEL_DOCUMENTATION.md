@@ -54,3 +54,24 @@ Fill rate: 59 % within 10 s, 75 % within 30 s. The client's real maker fee (show
 | Maker in / taker out, maker fee 0 / 0.02 % / 0.05 % / 0.10 % | −0.108 % / −0.128 % / −0.158 % / −0.208 % |
 | Maker in / maker out, maker fee 0 / 0.02 % / 0.05 % / 0.10 % | −0.026…−0.042 % / −0.062…−0.075 % / −0.115…−0.124 % / −0.205 % |
 Fill rate: 63 % within 10 s, 78 % within 30 s. A market round trip now costs about twice what we first assumed. If his maker fee is also 0.10 %, limit orders save almost nothing; the lower his maker fee, the more they save.
+
+
+## Study: longer holding times and "when not to trade" filters (17 Nov 2026)
+**Code:** `engine/ml/hold_filter_study.py`, results `data/studies/hold_filter_study_20261117_1406.json`.
+**Question:** at the client's real cost (0.212 % per round trip: 0.10 % taker fee each side plus spread), does holding longer, or skipping some trades, give the bot an edge?
+**Method:** 2 years of 1-minute BTC-USD prices (Nov 2024 to Nov 2026). No overlapping trades, 10 % of the balance per trade with compounding, 3 % stop loss checked every minute. Filter settings were chosen on year 1 only; **every number below is year 2**, which the choice never saw. BTC fell 21 % in year 2.
+
+| Hold | Typical move | Win rate needed | Best simple strategy (year 2) | Year-2 total at 10 % per trade |
+|---|---|---|---|---|
+| 15 min | 0.10 % | impossible (move < cost) | all lose ≈ the full cost per trade | −98 % to −99.9 % |
+| 1 hour | 0.20 % | impossible | all ≈ −0.21 % per trade | −60 % to −85 % |
+| 4 hours | 0.39 % | 77 % | mean reversion with trend filter: −0.17 % per trade | −16 % (others −24 % to −42 %) |
+| 1 day | 1.12 % | 59 % | follow the 7-day trend: −0.14 % per trade | −2 % to −10 % |
+| 3 days | 2.05 % | 55 % | momentum with trend filter: −0.15 % per trade | −1 % to −7 % |
+| 1 week | 3.46 % | 53 % | follow the 7-day trend: **+0.55 %** per trade, 41 % won | **+2.8 %** (51 trades) |
+
+**"When not to trade" filters** (skip quiet markets; trade only with the 7-day trend) cut the number of trades and so the losses, but did not turn any strategy positive at 15 minutes to 3 days.
+
+**The one positive result is not an edge.** Following the 7-day trend for a week made +0.55 % per trade in year 2 but **lost −0.61 % per trade in year 1**; year 2 was a falling market where being short more often paid. Statistically (t ≈ 0.7 on 51 trades) it is indistinguishable from luck.
+
+**Conclusion:** at a 0.21 % round-trip cost, no holding time and no simple filter tested gives a reliable edge. Short holds (the client's 15 s to 1 hour) lose almost exactly the cost on every trade, so the faster the bot trades, the faster it loses. Longer holds lose less per year only because they trade less. What could still change this: much lower costs (limit orders with a low maker fee, see the cost study), or a real predictive signal (AI v3 on the order book, needing 2–4 weeks of recorded data on the server). Until one of these is shown on unseen data, the bot correctly declines to trade, and real money should not be used.

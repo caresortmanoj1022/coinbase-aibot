@@ -26,7 +26,7 @@ What is still to do, as of **17 November 2026**. Done work is in [COMPLETED_TASK
 | 2.3 | Move the order-book recorder to the server and record 2–4 weeks without gaps | 2.2 | Blocked |
 | 2.4 | Train **AI model v3** on the recorded order book; retrain weekly; report calibration honestly | 2.3 | Pipeline ready |
 | 2.5 | ~~Limit-order (maker) execution in the paper engine~~ ✅ 16 Nov, with BTC Perp trading and real fees | — | Done |
-| 2.6 | Test **longer holds** and **risk-control use** of the AI (when not to trade, position size) | — | To do |
+| 2.6 | ~~Test longer holds and "when not to trade" filters~~ ✅ 17 Nov: no reliable edge from 15 min to 1 week at the real cost | — | Done |
 | 2.7 | Backtester for **BTC options** on historical quotes (streamed, BTC only) | C3 | Blocked |
 | 2.8 | **Paper trading for 2–4 weeks** on the server with the chosen settings, weekly reports | 2.2, 2.4, 2.5 | Blocked |
 | 2.9 | ~~Connect the mobile app to the server~~ ✅ 13–16 Nov (v0.4, bot first). Left: check on a real phone, merge to `main` | — | Done |
