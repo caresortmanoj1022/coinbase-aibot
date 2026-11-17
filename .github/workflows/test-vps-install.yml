@@ -72,7 +72,7 @@ jobs:
         run: |
           sudo -u btcbot bash -c 'cd /opt/btc-bot/current/backend && php artisan schedule:list'
           sudo btc-bot backup
-          sudo ls -l /opt/btc-bot/shared/backups/*/
+          sudo bash -c 'ls -l /opt/btc-bot/shared/backups/*/'
           sudo btc-bot deploy "$(ls $PWD/dist/vps/btc-bot-*.tar.gz)"
           ls /opt/btc-bot/releases
           sudo btc-bot rollback
