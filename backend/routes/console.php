@@ -21,6 +21,22 @@ Artisan::command('engine:sync-settings', function (App\Services\EngineSource $en
     return 0;
 })->purpose('Send the saved risk settings and Coinbase fee rates to the paper engine');
 
+Artisan::command('exchange:reencrypt', function (App\Services\Security\KeyVault $vault) {
+    $moved = 0;
+    foreach (App\Models\ExchangeConnection::all() as $c) {
+        $stored = $c->getRawOriginal('private_key');
+        if ($stored !== null && $vault->needsReencrypt($stored)) {
+            $c->private_key = $c->private_key;   // decrypt the old way, encrypt the new way
+            $c->save();
+            $moved++;
+        }
+    }
+    $this->info(($vault->usesKeyFile() ? 'Exchange keys use the separate key file. ' : 'No EXCHANGE_KEY_FILE set: exchange keys use the app key. ')
+        ."Re-encrypted: {$moved}.");
+
+    return 0;
+})->purpose('Move stored exchange keys to the current encryption (separate key file when EXCHANGE_KEY_FILE is set)');
+
 Artisan::command('bot:monitor', function (App\Services\Alerts\BotMonitor $monitor) {
     foreach ($monitor->run() as $line) {
         $this->line($line);

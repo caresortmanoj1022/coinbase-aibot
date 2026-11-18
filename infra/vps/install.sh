@@ -64,11 +64,18 @@ systemctl enable --now fail2ban >/dev/null
 
 step "Service account and folders"
 id btcbot >/dev/null 2>&1 || useradd --system --create-home --home-dir /home/btcbot --shell /usr/sbin/nologin btcbot
-mkdir -p $APP/releases $SHARED/data/recorder $SHARED/backups \
+mkdir -p $APP/releases $SHARED/data/recorder $SHARED/backups $SHARED/keys \
   $SHARED/storage/{app/public,framework/{cache/data,sessions,views},logs}
 chown -R btcbot:btcbot $SHARED
 chmod 755 $APP $APP/releases
-chmod 700 $SHARED/data $SHARED/backups
+chmod 700 $SHARED/data $SHARED/backups $SHARED/keys
+
+step "Key that encrypts the stored Coinbase key (kept out of the database, .env and backups)"
+if [ ! -f $SHARED/keys/exchange.key ]; then
+  head -c 32 /dev/urandom | base64 > $SHARED/keys/exchange.key
+fi
+chown btcbot:btcbot $SHARED/keys/exchange.key
+chmod 400 $SHARED/keys/exchange.key
 
 step "Settings file ($SHARED/.env)"
 APP_KEY="base64:$(head -c 32 /dev/urandom | base64)"
@@ -93,6 +100,9 @@ QUEUE_CONNECTION=sync
 # The live paper-trading engine on this server (not the recorded demo).
 ENGINE_MODE=live
 ENGINE_DB_PATH=$SHARED/data/paper.sqlite
+
+# Encrypts the stored Coinbase key. Not in the backups on purpose: if it is lost, reconnect the key in the app.
+EXCHANGE_KEY_FILE=$SHARED/keys/exchange.key
 
 # Alert emails. Until SMTP is filled in, emails are only written to storage/logs/mail.log.
 # See DEPLOYMENT_GUIDE.md "Alert emails", then run: sudo btc-bot reload && sudo btc-bot test-alert

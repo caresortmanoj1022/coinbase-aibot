@@ -15,7 +15,9 @@ chmod 700 "$DEST"
 for db in app paper; do
   [ -f "$SHARED/data/$db.sqlite" ] && sqlite3 "$SHARED/data/$db.sqlite" ".backup '$DEST/$db.sqlite'"
 done
-# The .env holds the key that decrypts the stored Coinbase key: without it a restore cannot read it.
+# The settings file (.env). The Coinbase key itself is encrypted with keys/exchange.key, which is
+# deliberately NOT backed up: a copied backup can never reveal it. After a restore onto a new
+# server, the owner reconnects the Coinbase key in the app (one minute, no risk to funds).
 cp "$SHARED/.env" "$DEST/env"
 tar -czf "$DEST/recorder.tar.gz" -C "$SHARED/data" recorder 2>/dev/null || true
 gzip -f "$DEST"/*.sqlite

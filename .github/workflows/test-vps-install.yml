@@ -81,8 +81,12 @@ jobs:
 
       - name: Security checks
         run: |
-          sudo stat -c '%a %U %n' /opt/btc-bot/shared/.env /opt/btc-bot/shared/data /root/btc-bot-credentials.txt
+          sudo stat -c '%a %U %n' /opt/btc-bot/shared/.env /opt/btc-bot/shared/data /root/btc-bot-credentials.txt /opt/btc-bot/shared/keys/exchange.key
           test "$(sudo stat -c '%a' /opt/btc-bot/shared/.env)" = 600
+          test "$(sudo stat -c '%a %U' /opt/btc-bot/shared/keys/exchange.key)" = "400 btcbot"
+          # The key-encryption key is never in a backup.
+          if sudo grep -rqF "$(sudo cat /opt/btc-bot/shared/keys/exchange.key)" /opt/btc-bot/shared/backups/; then echo "key file found in a backup"; exit 1; fi
+          sudo -u btcbot bash -c 'cd /opt/btc-bot/current/backend && php artisan exchange:reencrypt' | grep -q 'separate key file'
           # Secrets and data must not be reachable from the web.
           for p in /.env /../.env /storage/logs/ /index.php/../.env; do
             code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: bot.example.test' "http://127.0.0.1$p")

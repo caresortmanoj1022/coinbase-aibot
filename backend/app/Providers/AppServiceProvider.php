@@ -6,6 +6,7 @@ use App\Models\ExchangeConnection;
 use App\Services\Coinbase\CoinbaseClient;
 use App\Services\Coinbase\CoinbaseJwt;
 use App\Services\Coinbase\KeyVerifier;
+use App\Services\Security\KeyVault;
 use App\Services\EngineRepository;
 use App\Services\Wallet\WalletService;
 use App\Services\EngineSource;
@@ -40,6 +41,8 @@ class AppServiceProvider extends ServiceProvider
 
             return new WalletService(new CoinbaseClient($jwt, config('coinbase.base_url')));
         });
+
+        $this->app->singleton(KeyVault::class, fn () => new KeyVault(config('coinbase.key_file')));
 
         $this->app->bind(KeyVerifier::class, fn () => new KeyVerifier(config('coinbase.base_url')));
     }

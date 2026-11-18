@@ -21,6 +21,7 @@ case "${1:-help}" in
     echo "Open alerts:"
     sqlite3 $SHARED/data/app.sqlite "SELECT '  ' || opened_at || '  ' || title FROM bot_alerts WHERE resolved_at IS NULL" 2>/dev/null || true
     echo "Last backup: $(tail -n 1 $SHARED/backups/backup.log 2>/dev/null || echo 'none yet')"
+    printf 'Key file:  %s\n' "$([ -r $SHARED/keys/exchange.key ] && stat -c '%a %U' $SHARED/keys/exchange.key || echo 'MISSING: reconnect the Coinbase key after restoring it')"
     echo "Disk: $(df -h / | awk 'NR==2 {print $4" free of "$2}')   Memory: $(free -h | awk '/Mem/ {print $7" free of "$2}')"
     ;;
   logs)

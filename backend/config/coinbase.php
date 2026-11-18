@@ -7,6 +7,9 @@ return [
     // ES256 (ECDSA) private key in PEM. In .env, write newlines as \n inside double quotes.
     'private_key' => env('COINBASE_API_PRIVATE_KEY'),
 
+    // Separate key that encrypts the stored exchange keys (KeyVault). Unset: the app key is used.
+    'key_file' => env('EXCHANGE_KEY_FILE'),
+
     'base_url' => env('COINBASE_API_BASE', 'https://api.coinbase.com'),
 
     // Assets shown even with a zero balance.
