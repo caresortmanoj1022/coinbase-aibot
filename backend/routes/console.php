@@ -37,6 +37,13 @@ Artisan::command('exchange:reencrypt', function (App\Services\Security\KeyVault 
     return 0;
 })->purpose('Move stored exchange keys to the current encryption (separate key file when EXCHANGE_KEY_FILE is set)');
 
+Artisan::command('account:check', function (App\Services\Coinbase\AccountCheck $check) {
+    $r = $check->run();
+    $this->line($r['status'].(isset($r['message']) ? ': '.$r['message'] : ''));
+
+    return 0;
+})->purpose('Read the real Coinbase futures account (View-only key) and compare it with the bot');
+
 Artisan::command('bot:monitor', function (App\Services\Alerts\BotMonitor $monitor) {
     foreach ($monitor->run() as $line) {
         $this->line($line);
@@ -54,5 +61,6 @@ Artisan::command('bot:test-alert', function () {
     $this->info('Test alert sent to '.implode(', ', $to));
 })->purpose('Send a test email to the alert recipients');
 
+Schedule::command('account:check')->everyMinute()->withoutOverlapping();
 Schedule::command('bot:monitor')->everyMinute()->withoutOverlapping();
 Schedule::command('bot:daily-summary')->dailyAt(config('alerts.daily_summary_at'));

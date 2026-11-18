@@ -51,6 +51,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/practice/reset', [PracticeController::class, 'reset'])->middleware('throttle:5,1');
 
         Route::get('/coinbase/connection', [CoinbaseConnectionController::class, 'show']);
+        Route::get('/coinbase/account-check', [CoinbaseConnectionController::class, 'accountCheck']);
         Route::post('/coinbase/connection', [CoinbaseConnectionController::class, 'store'])->middleware('throttle:5,1');
         Route::delete('/coinbase/connection', [CoinbaseConnectionController::class, 'destroy']);
 

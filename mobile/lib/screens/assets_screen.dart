@@ -23,6 +23,7 @@ class AssetsScreen extends StatefulWidget {
 class _AssetsScreenState extends State<AssetsScreen> {
   Map<String, dynamic>? _wallet;
   Map<String, dynamic>? _conn;
+  Map<String, dynamic>? _check;
   String? _err;
   bool _loading = false;
 
@@ -46,15 +47,22 @@ class _AssetsScreenState extends State<AssetsScreen> {
     try {
       final conn = await api.get('/coinbase/connection');
       Map<String, dynamic>? wallet;
+      Map<String, dynamic>? check;
       String? walletErr;
       try {
         wallet = await api.get('/wallet');
       } on ApiException catch (e) {
         walletErr = e.message;
       }
+      try {
+        check = await api.get('/coinbase/account-check');
+      } on ApiException {
+        check = null; // older server without the check
+      }
       if (!mounted) return;
       setState(() {
         _conn = conn;
+        _check = check;
         _wallet = wallet;
         _err = walletErr;
       });
@@ -143,6 +151,17 @@ class _AssetsScreenState extends State<AssetsScreen> {
     );
   }
 
+  /// The once-a-minute check of the real Coinbase account: (text, all good?).
+  (String, bool)? _checkLine() {
+    final c = _check;
+    return switch (c?['status']) {
+      'ok' => ('Account check: no real BTC Perp positions or orders, as expected', true),
+      'mismatch' => ('${c!['message']}', false),
+      'failed' => ('Account check could not read Coinbase: ${c!['message']}', false),
+      _ => null,
+    };
+  }
+
   Widget _notConnected() {
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -194,6 +213,17 @@ class _AssetsScreenState extends State<AssetsScreen> {
           const Tag('CONNECTED · VIEW ONLY', color: AppColors.green),
           const SizedBox(height: 8),
           Text('Key ${conn['key'] ?? ''}', style: const TextStyle(color: Color(0xFFAAB6CF), fontSize: 12)),
+          if (_checkLine() case final line?) ...[
+            const SizedBox(height: 8),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(line.$2 ? Icons.check_circle_outline : Icons.warning_amber_rounded,
+                  size: 16, color: line.$2 ? AppColors.green : AppColors.amber),
+              const SizedBox(width: 6),
+              Expanded(
+                  child: Text(line.$1,
+                      style: TextStyle(color: line.$2 ? const Color(0xFFAAB6CF) : AppColors.amber, fontSize: 12, height: 1.35))),
+            ]),
+          ],
           if (_err != null) ...[
             const SizedBox(height: 8),
             Text(_err!, style: const TextStyle(color: AppColors.amber, fontSize: 12.5)),

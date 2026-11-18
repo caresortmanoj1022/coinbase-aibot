@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\ExchangeConnection;
 use App\Models\TradingSetting;
+use App\Services\Coinbase\AccountCheck;
 use App\Services\Coinbase\CoinbaseException;
 use App\Services\Coinbase\KeyVerifier;
 use App\Services\EngineSource;
@@ -61,6 +62,15 @@ class CoinbaseConnectionController extends Controller
         }
 
         return response()->json($this->describe($connection), 201);
+    }
+
+    /** The latest once-a-minute check of the real Coinbase account against the bot. */
+    public function accountCheck(Request $request): JsonResponse
+    {
+        $this->ownerOnly($request);
+        $r = AccountCheck::latest();
+
+        return response()->json($r === null ? ['status' => 'not_checked_yet'] : array_diff_key($r, ['checked_at_ts' => 1]));
     }
 
     public function destroy(Request $request): JsonResponse

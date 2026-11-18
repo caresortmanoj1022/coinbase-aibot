@@ -4,6 +4,7 @@ namespace App\Services\Alerts;
 
 use App\Models\BotAlert;
 use App\Models\User;
+use App\Services\Coinbase\AccountCheck;
 use App\Services\EngineSource;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -23,7 +24,7 @@ class BotMonitor
     {
         $state = $this->engine->state();
         if ($state === null || ! ($state['engine_online'] ?? false)) {
-            return ['engine_offline' => [
+            return $this->accountProblems() + ['engine_offline' => [
                 'level' => 'critical', 'grace' => true,
                 'title' => 'The bot has stopped running',
                 'message' => 'The bot program on the server is not running, so it is not watching the market. '
@@ -32,7 +33,7 @@ class BotMonitor
             ]];
         }
 
-        $problems = [];
+        $problems = $this->accountProblems();
         if (! ($state['connected'] ?? false)) {
             $problems['market_disconnected'] = [
                 'level' => 'critical', 'grace' => true,
@@ -61,6 +62,32 @@ class BotMonitor
         }
 
         return $problems;
+    }
+
+    /** From the once-a-minute check of the real Coinbase account (AccountCheck). */
+    private function accountProblems(): array
+    {
+        $check = AccountCheck::latest();
+        if ($check === null) {
+            return [];
+        }
+        if ($check['status'] === 'mismatch') {
+            return ['account_mismatch' => [
+                'level' => 'critical', 'grace' => true,
+                'title' => 'Your Coinbase account does not match the bot',
+                'message' => $check['message'],
+            ]];
+        }
+        if ($check['status'] === 'failed' && ($check['failures'] ?? 0) >= 5) {
+            return ['account_check_failed' => [
+                'level' => 'warning', 'grace' => false,
+                'title' => 'The bot cannot read your Coinbase account',
+                'message' => 'For the last few minutes the bot could not check your Coinbase account: "'.$check['message'].'" '
+                    .'If you deleted or changed the API key, connect a new View-only key in the app (Assets).',
+            ]];
+        }
+
+        return [];
     }
 
     /** Opens, emails and resolves alerts. Returns what happened, for the command output. */
