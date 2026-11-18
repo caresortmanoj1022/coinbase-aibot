@@ -339,6 +339,17 @@ class _AutoBotScreenState extends State<AutoBotScreen> {
               'It can be started again after 00:00 UTC.',
               style: TextStyle(color: AppColors.amber, fontSize: 12.5, height: 1.35)),
         ],
+        if ((_bot?['settings'] as Map?)?['entry_block_text'] != null) ...[
+          const SizedBox(height: 10),
+          Row(children: [
+            const Icon(Icons.pause_circle_outline, size: 16, color: AppColors.amber),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text('${(_bot!['settings'] as Map)['entry_block_text']}. Safety check: no new trades for now.',
+                  style: const TextStyle(color: AppColors.amber, fontSize: 12.5, height: 1.35)),
+            ),
+          ]),
+        ],
         if (d['error'] != null) ...[
           const SizedBox(height: 10),
           Text('${d['error']}', style: const TextStyle(color: AppColors.red)),

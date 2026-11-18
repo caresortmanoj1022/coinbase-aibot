@@ -68,7 +68,9 @@ CREATE TABLE IF NOT EXISTS paper_trades (
     balance_before_usd REAL,
     balance_after_usd REAL,
     entry_price_usd REAL,
-    exit_price_usd REAL
+    exit_price_usd REAL,
+    entry_client_order_id TEXT,  -- unique id sent with the order, so a retried send can never place it twice
+    exit_client_order_id TEXT
 );
 CREATE TABLE IF NOT EXISTS ledger (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

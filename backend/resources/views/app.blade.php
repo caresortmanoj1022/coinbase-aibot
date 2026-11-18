@@ -534,6 +534,7 @@ function renderControls() {
         <button class="btn btn-ghost" data-goto="active">${icon('replay')} Replay a recorded trade</button>
       </div>
       <div class="explain">${d.replay ? 'Controls are disabled on this test server because it shows a recorded session. They control the engine when it is connected.' : 'Stop prevents new entries; an open position still exits on schedule. Emergency stop closes it immediately.'} Only the account owner can control the bot.</div>
+      ${s.entry_block_text ? `<div class="note">${icon('pause')} ${esc(s.entry_block_text)}. Safety check: no new trades for now.</div>` : ''}
     </div>
     <div class="card c7">
       <div class="card-h"><h3>Risk settings</h3>${user?.role === 'owner' && saved ? `<button class="r btn btn-primary sm" id="editSettings" style="white-space:nowrap">${icon('sliders')} Edit settings</button>` : '<span class="r muted" style="font-size:12px">Owner only</span>'}</div>

@@ -41,7 +41,9 @@ class BotMonitor
                     .'It keeps reconnecting by itself.',
             ];
         }
-        if (($state['status'] ?? null) === 'error' && ! empty($state['error'])) {
+        // "market data disconnected" is already covered by the alert above.
+        $sameAsDisconnect = isset($problems['market_disconnected']) && ($state['error'] ?? null) === 'market data disconnected';
+        if (($state['status'] ?? null) === 'error' && ! empty($state['error']) && ! $sameAsDisconnect) {
             $problems['bot_error'] = [
                 'level' => 'critical', 'grace' => true,
                 'title' => 'The bot reports a problem',

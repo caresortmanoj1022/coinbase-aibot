@@ -29,9 +29,10 @@ class Store:
         if "payload" not in {r[1] for r in self.db.execute("PRAGMA table_info(bot_commands)")}:
             self.db.execute("ALTER TABLE bot_commands ADD COLUMN payload TEXT")
         trade_cols = {r[1] for r in self.db.execute("PRAGMA table_info(paper_trades)")}
-        for col in ("entry_price_usd", "exit_price_usd"):  # BTC Perp prices are in USD
+        for col, kind in (("entry_price_usd", "REAL"), ("exit_price_usd", "REAL"),  # BTC Perp prices are in USD
+                          ("entry_client_order_id", "TEXT"), ("exit_client_order_id", "TEXT")):
             if col not in trade_cols:
-                self.db.execute(f"ALTER TABLE paper_trades ADD COLUMN {col} REAL")
+                self.db.execute(f"ALTER TABLE paper_trades ADD COLUMN {col} {kind}")
 
     # --- ledger / balance -------------------------------------------------
     def ensure_initial_deposit(self, amount_usd: float) -> None:
@@ -89,6 +90,20 @@ class Store:
 
     def open_trades(self) -> list[sqlite3.Row]:
         return self.db.execute("SELECT * FROM paper_trades WHERE status IN ('open', 'closing')").fetchall()
+
+    def active_trade_count(self) -> int:
+        """Trades with an order working or a position not yet settled."""
+        return int(self.db.execute(
+            "SELECT COUNT(*) FROM paper_trades WHERE status IN ('pending', 'open', 'closing')").fetchone()[0])
+
+    def last_closed_ms(self) -> int | None:
+        row = self.db.execute("SELECT MAX(exit_fill_ms) FROM paper_trades WHERE status = 'closed'").fetchone()
+        return int(row[0]) if row and row[0] else None
+
+    def trades_since(self, since_ms: int) -> int:
+        """Real (non-TEST) trades that were filled since the given time."""
+        return int(self.db.execute(
+            "SELECT COUNT(*) FROM paper_trades WHERE is_test = 0 AND entry_fill_ms >= ?", (since_ms,)).fetchone()[0])
 
     def cancel_pending_orders(self, reason: str) -> None:
         self.db.execute("UPDATE paper_trades SET status = 'cancelled', exit_reason = ? WHERE status = 'pending'",

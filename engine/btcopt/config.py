@@ -62,6 +62,15 @@ class Settings(BaseSettings):
     max_quote_age_ms: int = 5000
     max_spread_pct: float = 0.15
 
+    # Safety checks before every new trade (see risk.py). Exits are never blocked.
+    max_price_jump_pct: float = 0.01      # BTC moving more than 1 % ...
+    price_jump_window_s: float = 60.0     # ... within one minute pauses new trades ...
+    price_jump_pause_s: float = 300.0     # ... for five minutes
+    min_seconds_between_trades: float = 5.0
+    max_trades_per_day: int = 100         # real (non-TEST) trades per UTC day
+    # With a position open and no fresh prices for this long, the bot reports an error (and an alert email).
+    stale_position_alert_s: float = 10.0
+
     # Model
     vol_window_seconds: int = 300
     momentum_window_seconds: int = 30

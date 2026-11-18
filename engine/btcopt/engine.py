@@ -13,12 +13,14 @@ import asyncio
 import json
 import logging
 import math
+import uuid
 from dataclasses import dataclass
 
 from .config import Settings
 from .feed import MarketState, Quote, now_ms
 from .perp import (CONTRACT_BTC, PERP_PRODUCT, LimitOrder, PerpBook, PerpPaperBroker, fee_usd, prob_up_down,
                    round_trip_cost, size_contracts as perp_size)
+from .risk import REASON_TEXT, RiskGuard
 from .pricing import OptionSnapshot, ReturnStats, fee_btc, prob_net_positive, size_contracts
 from .store import Store
 
@@ -117,6 +119,9 @@ class Engine:
         self.broker = PaperBroker(settings, market)
         self.perp_broker = PerpPaperBroker(settings, self.book)
         self.stats = ReturnStats(settings.vol_window_seconds)
+        self.risk = RiskGuard(settings)
+        self.entry_block: str | None = None  # why new trades are paused right now, if they are
+        self._stale_since_ms: int | None = None
         self.running = False
         self.status = "stopped"
         self.position: Position | None = None
@@ -147,9 +152,12 @@ class Engine:
         recovered = self.store.open_trades()
         while True:
             try:
+                self.error = None
                 ts, price = self._price()
                 if price > 0:
                     self.stats.add(ts, price)
+                    if self._market_ready():
+                        self.risk.observe(ts, price)
                 if recovered:
                     ready = [r for r in recovered if self._venue_ready(r["instrument"] == PERP_PRODUCT)]
                     for row in ready:
@@ -157,7 +165,11 @@ class Engine:
                     recovered = [r for r in recovered if r not in ready]
                 await self._process_commands()
                 if self.position is not None:
-                    await self._manage_position()
+                    if self._venue_ready(self.position.perp) or self._exit_requested == "emergency":
+                        self._stale_since_ms = None
+                        await self._manage_position()
+                    else:
+                        self._hold_without_prices()
                 elif self.entry_order is not None:
                     self._check_entry_order()
                 else:
@@ -165,13 +177,23 @@ class Engine:
                     self._enforce_daily_loss_limit()
                     if self.running:
                         await self._maybe_enter()
-                self.error = None
+                    else:
+                        self.entry_block = None
             except Exception as exc:  # noqa: BLE001 - surface any failure as bot status
                 log.exception("engine loop error")
                 self.error = str(exc)
                 self.status = "error"
             self._publish_state()
             await asyncio.sleep(self.s.loop_interval_ms / 1000)
+
+    def _hold_without_prices(self) -> None:
+        """A position is open but prices are stale: never judge the stop loss on old prices; report it."""
+        t = now_ms()
+        self._stale_since_ms = self._stale_since_ms or t
+        if t - self._stale_since_ms >= self.s.stale_position_alert_s * 1000:
+            self.status = "error"
+            self.error = ("no fresh prices from Coinbase while a position is open; the stop loss and exit "
+                          "resume as soon as prices return")
 
     def _price(self) -> tuple[int, float]:
         """Latest BTC price for the volatility estimate: the perp mid, or the Deribit index for options."""
@@ -259,6 +281,9 @@ class Engine:
             return "rejected: today's loss limit is reached"
         if not self._market_ready():
             return "rejected: market data not ready"
+        block = self.risk.market_block(self.store)
+        if block in ("market_moving_fast", "order_already_active"):
+            return f"rejected: {REASON_TEXT[block].lower()}"
         cands = [c for c in self.best.values() if c is not None]
         if not cands:
             return "rejected: no tradable candidate"
@@ -325,11 +350,13 @@ class Engine:
         t = now_ms() / 1000
         log_now = t - self._last_signal_log >= self.s.signal_log_interval_s
         chosen: tuple[Candidate, int] | None = None
+        block = self.entry_block = self.risk.market_block(self.store)
         for side, cand in self.best.items():
             if cand is None:
                 continue
-            accepted = cand.probability >= self.s.confidence_threshold
-            reason = None if accepted else "below_threshold"
+            confident = cand.probability >= self.s.confidence_threshold
+            accepted = confident and block is None
+            reason = None if accepted else (block if confident else "below_threshold")
             if not (accepted or log_now):
                 continue
             sig_id = self.store.log_signal(
@@ -355,7 +382,8 @@ class Engine:
         signal_ms = now_ms()
         base = dict(signal_id=signal_id, is_test=int(is_test), side=cand.side, instrument=q.instrument,
                     requested_contracts=contracts, allocation_usd=allocation,
-                    model_probability=cand.probability, signal_ms=signal_ms, balance_before_usd=balance)
+                    model_probability=cand.probability, signal_ms=signal_ms, balance_before_usd=balance,
+                    entry_client_order_id=str(uuid.uuid4()))
         if contracts <= 0:
             self.store.insert_trade(contracts=0, status="rejected", exit_reason="below_min_size", **base)
             return
@@ -384,9 +412,17 @@ class Engine:
         contracts = perp_size(allocation, self.book.ask if buy else self.book.bid)
         base = dict(signal_id=signal_id, is_test=int(is_test), side=cand.side, instrument=PERP_PRODUCT,
                     requested_contracts=contracts, allocation_usd=allocation,
-                    model_probability=cand.probability, signal_ms=now_ms(), balance_before_usd=balance)
+                    model_probability=cand.probability, signal_ms=now_ms(), balance_before_usd=balance,
+                    entry_client_order_id=str(uuid.uuid4()))
         if contracts < 1:
             self.store.insert_trade(contracts=0, status="rejected", exit_reason="below_min_size", **base)
+            return
+        price, shown = (self.book.ask, self.book.ask_size) if buy else (self.book.bid, self.book.bid_size)
+        block = self.risk.order_block(contracts, contracts * CONTRACT_BTC * price, balance,
+                                      math.inf if self.s.order_type == "limit" else shown)
+        if block:
+            self.store.insert_trade(contracts=0, status="rejected", exit_reason=block, **base)
+            log.info("entry refused: %s", block)
             return
         if self.s.order_type == "limit":
             order = self.perp_broker.place_limit("buy" if buy else "sell", contracts)
@@ -399,15 +435,17 @@ class Engine:
             log.info("limit %s %d @ %.2f placed (p=%.4f, test=%s)", order.side, contracts, order.price,
                      cand.probability, is_test)
             return
+        # The trade is recorded before the order is sent, so a crash mid-order still leaves a record and
+        # the "order already active" check blocks a second order until it is settled.
+        trade_id = self.store.insert_trade(contracts=0, status="pending", **base)
         self.status = "order_pending"
         self._publish_state()
         fill = await self.perp_broker.market("buy" if buy else "sell", contracts)
         if fill is None:
-            self.store.insert_trade(contracts=0, status="rejected", exit_reason="no_liquidity", **base)
+            self.store.update_trade(trade_id, status="rejected", exit_reason="no_liquidity")
             self.status = "waiting_for_opportunity" if self.running else "stopped"
             return
         price, qty, ts = fill
-        trade_id = self.store.insert_trade(contracts=0, status="pending", **base)
         self._open_perp(trade_id, cand.side, qty, price, self.s.perp_taker_fee_pct, ts, is_test)
 
     def _open_perp(self, trade_id: int, side: str, contracts: int, price: float, fee_rate: float, ts: int,
@@ -539,7 +577,8 @@ class Engine:
             if self.exit_order is None:
                 self.exit_order = self.perp_broker.place_limit(close_side, int(p.contracts))
                 if self.exit_order is not None:
-                    self.store.update_trade(p.trade_id, status="closing", exit_start_ms=now_ms())
+                    self.store.update_trade(p.trade_id, status="closing", exit_start_ms=now_ms(),
+                                            exit_client_order_id=str(uuid.uuid4()))
                     return
             elif self.exit_order.filled(self.book):
                 self._settle_perp(self.exit_order.price, self.s.perp_maker_fee_pct, now_ms(), reason)
@@ -549,7 +588,8 @@ class Engine:
             reason = "max_hold_time_market"  # the limit did not fill in time
         self.exit_order = None
         self._publish_state()
-        self.store.update_trade(p.trade_id, status="closing", exit_start_ms=now_ms())
+        self.store.update_trade(p.trade_id, status="closing", exit_start_ms=now_ms(),
+                                exit_client_order_id=str(uuid.uuid4()))
         result = await self.perp_broker.market(close_side, int(p.contracts))
         if result is None or result[1] < p.contracts:
             self.store.update_trade(p.trade_id, status="exit_failed", exit_reason=reason)
@@ -610,6 +650,11 @@ class Engine:
             settings |= {"taker_fee_rate": self.s.perp_taker_fee_pct, "maker_fee_rate": self.s.perp_maker_fee_pct,
                          "contract_btc": CONTRACT_BTC}
         settings["daily_loss_limit_hit"] = self.daily_loss_hit()
+        settings["entry_block"] = self.entry_block
+        settings["entry_block_text"] = REASON_TEXT.get(self.entry_block) if self.entry_block else None
+        settings["safety_limits"] = {k: getattr(self.s, k) for k in (
+            "max_price_jump_pct", "price_jump_window_s", "price_jump_pause_s", "min_seconds_between_trades",
+            "max_trades_per_day")}
         settings["model_version"] = MODEL_VERSION
         ts, price = self._price()
         self.store.write_state(
