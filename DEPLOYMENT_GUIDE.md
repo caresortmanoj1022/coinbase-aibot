@@ -62,6 +62,7 @@ The owner login is printed at the end and saved in `/root/btc-bot-credentials.tx
 | `/opt/btc-bot/shared/.env` | settings and secrets (mode 600) |
 | `/opt/btc-bot/shared/data` | `app.sqlite` (users, settings, alerts), `paper.sqlite` (bot), `recorder/` (order book) |
 | `/opt/btc-bot/shared/backups` | daily backups, 14 days |
+| `/opt/btc-bot/shared/keys/exchange.key` | encrypts the stored Coinbase key (mode 400). **Not** in the backups on purpose |
 | services | `btc-engine`, `btc-recorder` (systemd, restart within seconds, start at boot); cron runs the monitor every minute and the backup at 03:30 UTC |
 
 The bot resumes by itself after a crash, reboot or update **if the owner's last command was Start**. After Stop or Emergency stop it stays stopped. A paper position open during a restart is closed at the market price when the bot comes back.
@@ -72,6 +73,8 @@ The monitor checks the bot every minute and emails the alert list (or every owne
 - it lost the connection to market prices (after 2 minutes),
 - it reports an error (after 2 minutes),
 - it stopped for the day at the daily loss limit (straight away),
+- the real Coinbase account does not match the bot, e.g. a BTC Perp position or open order the bot did not place (after 2 minutes; checked every minute with the View-only key),
+- the Coinbase account could not be read 5 minutes in a row (e.g. the key was deleted),
 
 and again when each problem clears. A **daily report** goes out at 13:00 UTC (8:00 New York). Open problems also show as a banner on the app's Bot screen.
 
@@ -105,7 +108,7 @@ sudo rm -f /opt/btc-bot/shared/data/*.sqlite-wal /opt/btc-bot/shared/data/*.sqli
 sudo -u btcbot sh -c 'gunzip -c app.sqlite.gz > ../../data/app.sqlite; gunzip -c paper.sqlite.gz > ../../data/paper.sqlite'
 sudo systemctl start btc-engine btc-recorder
 ```
-The `env` file in each backup holds the key that decrypts the stored Coinbase key; restore it too if the server is rebuilt.
+Restore the `env` file from the backup too if the server is rebuilt. The Coinbase key is encrypted with `keys/exchange.key`, which is never backed up: on a new server, install.sh makes a new one and the owner reconnects the Coinbase key in the app (Assets › Connect). This takes a minute and puts no funds at risk.
 
 ## C. Before live trading (Milestone 3, not built)
 - **Environments:** development (local, paper), testing (CI + Deribit testnet), production (live disabled by default).
@@ -114,3 +117,5 @@ The `env` file in each backup holds the key that decrypts the stored Coinbase ke
 - **Secrets:** environment-specific, injected at runtime, never in the image or repo.
 - **Monitoring:** health endpoints, latency metrics, alerts on `EXIT_FAILED` / reconciliation mismatch / stale data.
 - **Go-live checklist:** completed paper period, security review, written client approval, owner enables live with 2FA.
+
+Already in place (18 Nov): two-step login, safety checks before every trade, unique client order ids recorded before each order, a once-a-minute account check with alerts, and the Coinbase key in its own key file. For live orders (3.1), each order must be sent with its client order id, and after a timeout the order must be looked up by that id before anything is re-sent.

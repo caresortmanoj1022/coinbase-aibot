@@ -2,7 +2,7 @@
 
 Everything delivered so far, by date. Times and dates come from the project's commit history; client deliverables that are not code (documents, PDFs, builds) are listed on the day they were produced.
 
-**Status on 17 Nov 2026:** Milestone 1 completed and paid. Milestone 2 in progress.
+**Status on 18 Nov 2026:** Milestone 1 completed and paid. Milestone 2 in progress (waiting for the server). Milestone 3 safety work started.
 
 ---
 
@@ -97,6 +97,13 @@ Everything delivered so far, by date. Times and dates come from the project's co
 - **BTC Perp is the default** for new settings and for settings the owner never changed (options are not offered to US retail). The Bot screen shows what the bot trades and with which order type (APK v0.5.1).
 - **New demo for the test server:** 4.5 minutes of the bot on live Coinbase BTC Perp prices: 334 opportunities checked, none good enough; 5 TEST trades all lost $1.14 to $1.99, mostly the $1.29 in fees, including one where BTC moved the right way.
 - **Study: longer holding times and "when not to trade" filters** at the real 0.21 % cost, 2 years of prices, settings chosen on year 1 and results on year 2. No holding time from 15 min to 1 week and no filter gave a reliable edge. 15 min and 1 hour lose about the full cost on every trade (−60 % to −99 % a year at 10 % per trade); 1 day loses 2–10 % a year. The only positive result (follow the 7-day trend, hold a week: +2.8 %) lost money the year before and is within chance. Details in `AI_MODEL_DOCUMENTATION.md`.
+
+### 18 November 2026 (Milestone 3 safety work, all still paper trading)
+- **Two-step login (3.5):** an authenticator-app code (Google or Microsoft Authenticator) on top of the password, with 8 one-time recovery codes. Once on, it is needed to sign in, change risk settings and connect a Coinbase key. Codes cannot be reused; the secret is stored encrypted. Set up on the website (Controls, with QR code) or in the app (Bot › Settings › Two-step login). 7 backend tests + 1 app test.
+- **Safety checks before every new trade (3.4):** new trades pause for 5 minutes if BTC moves more than 1 % within a minute; never a second order while an earlier trade is unsettled (checked in the database, so it also holds after a restart); 5 s pause between trades; at most 100 real trades a day; never more than the balance (no leverage); enough contracts on offer at the best price. Every order gets a unique id and is recorded before it is sent. With a position open and prices delayed, the stop loss is never judged on old prices and an alert goes out. The app and website say why the bot is paused. 7 tests.
+- **Safer storage of the Coinbase key (T7):** on the cloud server it is encrypted with its own key file, kept out of the database, the settings file and the backups, so a copied backup cannot reveal it. 3 tests; the server install test checks the file.
+- **Account check (3.3, first part):** every minute the server reads the real Coinbase futures account with the View-only key (positions, open orders, buying power; endpoints checked against Coinbase's documentation) and emails an alert if it does not match the bot. While paper trading the bot expects no real positions or orders. Shown on the app's Assets screen (APK v0.6.0). 4 tests.
+- Re-ran the hold study at an assumed 0.05 % round trip (Coinbase's advertised low fee): losses shrink to about zero, but no simple strategy makes money. The real fee still decides a lot; screenshot requested from the client.
 
 ---
 
