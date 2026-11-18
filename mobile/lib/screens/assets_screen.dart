@@ -6,6 +6,7 @@ import '../api.dart';
 import '../format.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'two_factor_screen.dart';
 
 /// The owner's own Coinbase account, read-only: balances, fee level, and connecting / disconnecting a View-only key.
 /// The key is sent once to the server, checked with Coinbase and stored there encrypted; it is never kept on the phone.
@@ -300,6 +301,8 @@ class _ConnectSheetState extends State<_ConnectSheet> {
   final _name = TextEditingController();
   final _key = TextEditingController();
   final _password = TextEditingController();
+  final _code = TextEditingController();
+  bool _needCode = false;
   bool _busy = false;
   String? _err;
 
@@ -308,6 +311,7 @@ class _ConnectSheetState extends State<_ConnectSheet> {
     _name.dispose();
     _key.dispose();
     _password.dispose();
+    _code.dispose();
     super.dispose();
   }
 
@@ -321,10 +325,17 @@ class _ConnectSheetState extends State<_ConnectSheet> {
         'key_name': _name.text.trim(),
         'private_key': _key.text,
         'password': _password.text,
+        if (_code.text.trim().isNotEmpty) 'code': _code.text.trim(),
       });
       if (mounted) Navigator.pop(context, true);
     } on ApiException catch (e) {
-      if (mounted) setState(() => _err = e.message);
+      if (mounted) {
+        setState(() {
+          _err = e.message;
+          _needCode = _needCode || e.needsCode;
+          _code.clear();
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -373,6 +384,10 @@ class _ConnectSheetState extends State<_ConnectSheet> {
             obscureText: true,
             decoration: const InputDecoration(labelText: 'Your app password, to confirm'),
           ),
+          if (widget.api.twoFactorEnabled || _needCode) ...[
+            const SizedBox(height: 12),
+            codeField(_code, enabled: !_busy),
+          ],
           if (_err != null) ...[
             const SizedBox(height: 10),
             Text(_err!, style: const TextStyle(color: AppColors.red, fontSize: 13)),

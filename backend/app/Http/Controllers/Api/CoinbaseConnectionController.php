@@ -9,11 +9,10 @@ use App\Models\TradingSetting;
 use App\Services\Coinbase\CoinbaseException;
 use App\Services\Coinbase\KeyVerifier;
 use App\Services\EngineSource;
+use App\Services\Security\TwoFactor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 /**
  * The owner connects their own Coinbase account with a View-only key. The key is checked with
@@ -35,11 +34,9 @@ class CoinbaseConnectionController extends Controller
             'key_name' => ['required', 'string', 'max:255'],
             'private_key' => ['required', 'string', 'max:4000'],
             'password' => ['required', 'string'],
+            'code' => ['nullable', 'string', 'max:32'],
         ]);
-        if (! Hash::check($data['password'], $request->user()->password)) {
-            AuditLog::record($request, 'coinbase_connect_failed', ['reason' => 'password']);
-            throw ValidationException::withMessages(['password' => 'Your app password is not correct.']);
-        }
+        TwoFactor::confirm($request, $data['password'], $data['code'] ?? null, 'coinbase_connect');
 
         $keyName = trim($data['key_name']);
         $pem = KeyVerifier::normalisePem($data['private_key']);

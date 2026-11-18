@@ -16,6 +16,8 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _code = TextEditingController();
+  bool _needCode = false;
   bool _obscure = true;
   bool _busy = false;
   String? _err;
@@ -30,6 +32,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _code.dispose();
     super.dispose();
   }
 
@@ -44,9 +47,18 @@ class _LoginScreenState extends State<LoginScreen> {
       _err = null;
     });
     try {
-      await widget.session.login(_email.text, _password.text);
+      await widget.session.login(_email.text, _password.text, code: _needCode ? _code.text : null);
     } on ApiException catch (e) {
-      if (mounted) setState(() => _err = e.status == 422 ? 'Email or password is not correct.' : e.message);
+      if (!mounted) return;
+      setState(() {
+        if (e.status == 422 && e.needsCode) {
+          _err = _needCode ? e.message : null;
+          _needCode = true;
+          _code.clear();
+        } else {
+          _err = e.status == 422 ? 'Email or password is not correct.' : e.message;
+        }
+      });
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -115,6 +127,23 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
+                  if (_needCode) ...[
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: _code,
+                      enabled: !_busy,
+                      autofocus: true,
+                      keyboardType: TextInputType.visiblePassword,
+                      autofillHints: const [AutofillHints.oneTimeCode],
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _submit(),
+                      decoration: const InputDecoration(
+                        labelText: '6-digit code from your authenticator app',
+                        helperText: 'Lost your phone? Enter a recovery code instead.',
+                        prefixIcon: Icon(Icons.pin_outlined),
+                      ),
+                    ),
+                  ],
                   if (_err != null) ...[
                     const SizedBox(height: 12),
                     Text(_err!, style: const TextStyle(color: AppColors.red, fontSize: 13.5)),

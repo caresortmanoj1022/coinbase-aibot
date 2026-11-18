@@ -52,6 +52,27 @@ void main() {
       expect(expired, true);
     });
 
+    test('two-step login: the server asking for the code is recognised', () async {
+      final api = ApiClient(
+        baseUrl: 'https://example.test',
+        client: MockClient((_) async => http.Response(
+            jsonEncode({'message': 'Enter the 6-digit code from your authenticator app.', 'two_factor_required': true,
+                'errors': {'code': ['Enter the 6-digit code from your authenticator app.']}}),
+            422)),
+      );
+      await expectLater(
+        api.post('/auth/login', {}),
+        throwsA(isA<ApiException>()
+            .having((e) => e.needsCode, 'needsCode', true)
+            .having((e) => e.message, 'message', contains('6-digit code'))),
+      );
+      final wrongPassword = ApiClient(
+        baseUrl: 'https://example.test',
+        client: MockClient((_) async => http.Response(jsonEncode({'errors': {'password': ['Your app password is not correct.']}}), 422)),
+      );
+      await expectLater(wrongPassword.put('/settings', {}), throwsA(isA<ApiException>().having((e) => e.needsCode, 'needsCode', false)));
+    });
+
     test('a non-JSON hosting error still gives a readable message', () async {
       final api = ApiClient(baseUrl: 'https://example.test', client: MockClient((_) async => http.Response('<html>', 503)));
       await expectLater(api.get('/practice'), throwsA(isA<ApiException>().having((e) => e.message, 'message', contains('503'))));

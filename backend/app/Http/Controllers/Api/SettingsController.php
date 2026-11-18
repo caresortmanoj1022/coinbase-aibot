@@ -6,11 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\TradingSetting;
 use App\Services\EngineSource;
+use App\Services\Security\TwoFactor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class SettingsController extends Controller
 {
@@ -33,11 +32,10 @@ class SettingsController extends Controller
             'instrument' => ['required', Rule::in(TradingSetting::INSTRUMENTS)],
             'order_type' => ['required', Rule::in(TradingSetting::ORDER_TYPES)],
             'password' => ['required', 'string'],
+            'code' => ['nullable', 'string', 'max:32'],
         ]);
-        if (! Hash::check($data['password'], $request->user()->password)) {
-            throw ValidationException::withMessages(['password' => 'Your app password is not correct.']);
-        }
-        unset($data['password']);
+        TwoFactor::confirm($request, $data['password'], $data['code'] ?? null, 'settings_change');
+        unset($data['password'], $data['code']);
 
         $settings = TradingSetting::current();
         $before = $settings->values();

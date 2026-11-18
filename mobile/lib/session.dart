@@ -4,21 +4,25 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'api.dart';
 
 class AppUser {
-  const AppUser({required this.id, required this.name, required this.email, required this.role});
+  const AppUser({required this.id, required this.name, required this.email, required this.role, this.twoFactorEnabled = false});
 
   factory AppUser.fromJson(Map<String, dynamic> j) => AppUser(
         id: (j['id'] as num).toInt(),
         name: j['name'] as String? ?? '',
         email: j['email'] as String? ?? '',
         role: j['role'] as String? ?? 'viewer',
+        twoFactorEnabled: j['two_factor_enabled'] == true,
       );
 
   final int id;
   final String name;
   final String email;
   final String role;
+  final bool twoFactorEnabled;
 
   bool get isOwner => role == 'owner';
+
+  AppUser withTwoFactor(bool on) => AppUser(id: id, name: name, email: email, role: role, twoFactorEnabled: on);
 }
 
 /// The signed-in user. The login token is kept in the phone's secure storage (Android Keystore / iOS
@@ -47,6 +51,7 @@ class AppSession extends ChangeNotifier {
       if (saved != null) {
         api.token = saved;
         user = AppUser.fromJson(await api.get('/auth/me'));
+        api.twoFactorEnabled = user!.twoFactorEnabled;
       }
     } catch (_) {
       api.token = null;
@@ -56,12 +61,27 @@ class AppSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> login(String email, String password) async {
-    final r = await api.post('/auth/login', {'email': email.trim(), 'password': password, 'device_name': 'mobile-app'});
+  /// [code] is the authenticator-app code (or a recovery code) when two-step login is on.
+  Future<void> login(String email, String password, {String? code}) async {
+    final r = await api.post('/auth/login', {
+      'email': email.trim(),
+      'password': password,
+      if (code != null && code.trim().isNotEmpty) 'code': code.trim(),
+      'device_name': 'mobile-app',
+    });
     api.token = r['token'] as String;
     user = AppUser.fromJson(r['user'] as Map<String, dynamic>);
+    api.twoFactorEnabled = user!.twoFactorEnabled;
     notice = null;
     await _storage.write(key: _tokenKey, value: api.token);
+    notifyListeners();
+  }
+
+  /// Two-step login was switched on or off in the app.
+  void setTwoFactor(bool on) {
+    if (user == null) return;
+    user = user!.withTwoFactor(on);
+    api.twoFactorEnabled = on;
     notifyListeners();
   }
 
@@ -81,6 +101,7 @@ class AppSession extends ChangeNotifier {
 
   Future<void> _clear() async {
     api.token = null;
+    api.twoFactorEnabled = false;
     user = null;
     await _storage.delete(key: _tokenKey);
     notifyListeners();

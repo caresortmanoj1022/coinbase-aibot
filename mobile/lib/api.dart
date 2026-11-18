@@ -9,12 +9,16 @@ import 'package:http/http.dart' as http;
 const serverUrl = String.fromEnvironment('SERVER_URL', defaultValue: 'https://testcaresortwork.co.in/coinbase-aiboat');
 
 class ApiException implements Exception {
-  ApiException(this.message, {this.status = 0});
+  ApiException(this.message, {this.status = 0, this.body = const {}});
 
   final String message;
   final int status;
+  final Map<String, dynamic> body;
 
   bool get unauthorised => status == 401;
+
+  /// The server wants the 6-digit code from the authenticator app (two-step login).
+  bool get needsCode => body['two_factor_required'] == true || (body['errors'] is Map && (body['errors'] as Map).containsKey('code'));
 
   @override
   String toString() => message;
@@ -29,6 +33,9 @@ class ApiClient {
   final http.Client _http;
   final String _base;
   String? token;
+
+  /// Whether the signed-in user has two-step login on, so forms can ask for the code up front.
+  bool twoFactorEnabled = false;
 
   /// Called when the server says the login has expired, so the app can return to the sign-in screen.
   void Function()? onUnauthorised;
@@ -70,7 +77,7 @@ class ApiClient {
     if (res.statusCode >= 200 && res.statusCode < 300) return json;
 
     if (res.statusCode == 401 && token != null) onUnauthorised?.call();
-    throw ApiException(errorMessage(res.statusCode, json), status: res.statusCode);
+    throw ApiException(errorMessage(res.statusCode, json), status: res.statusCode, body: json);
   }
 
   /// The most useful message from a Laravel error response.

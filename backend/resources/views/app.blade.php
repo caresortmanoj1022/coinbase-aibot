@@ -225,6 +225,7 @@ a.btn { text-decoration:none; }
       <div class="muted">Sign in to your trading dashboard</div>
       <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
       <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <div class="field hidden" id="codeField"><label for="code">6-digit code from your authenticator app</label><input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="123 456" maxlength="16"><div class="k" style="margin-top:4px">Lost your phone? Enter one of your recovery codes instead.</div></div>
       <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Sign in</button>
       <div class="err" id="loginErr"></div>
       @if ($recordedAt)
@@ -392,7 +393,7 @@ async function api(path, opts = {}) {
   const res = await fetch(API + path, { ...opts, headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
   if (res.status === 401 && token) { signOut(); throw new Error('Your session expired. Please sign in again.'); }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.message || ('Request failed (' + res.status + ')'));
+  if (!res.ok) { const err = new Error(body.message || ('Request failed (' + res.status + ')')); err.status = res.status; err.body = body; throw err; }
   return body;
 }
 function toast(msg) {
@@ -550,11 +551,81 @@ function renderControls() {
         ${saved.engine_connected ? 'Changes are sent to the running engine straight away.' : 'This test server shows a recorded session, so changes are saved here and applied when the live engine is connected.'}
         <a href="#" data-goto="calc" style="color:var(--accent2)">Check these settings in the strategy calculator →</a></div>` : '<div class="empty">Loading settings…</div>'}
     </div>
+    <div class="card c12"><div class="card-h"><h3>Two-step login</h3><span class="r chip" style="${user?.two_factor_enabled ? 'background:rgba(34,197,94,.15);color:var(--green)' : 'background:rgba(139,148,167,.15);color:var(--muted)'}">${user?.two_factor_enabled ? 'ON' : 'OFF'}</span></div>
+      <div class="explain" style="margin-top:-6px">${user?.two_factor_enabled
+        ? 'Signing in, changing settings and connecting Coinbase need a 6-digit code from your authenticator app as well as your password.'
+        : 'Adds a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy) to signing in and to sensitive changes. Required before live trading can ever be switched on.'}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">${user?.two_factor_enabled
+        ? `<button class="btn btn-ghost sm" id="tfaCodes">New recovery codes</button><button class="btn btn-ghost sm" id="tfaOff">Turn off</button>`
+        : `<button class="btn btn-primary sm" id="tfaOn">${icon('shield')} Turn on two-step login</button>`}</div>
+    </div>
     <div class="card c12"><div class="card-h"><h3>Best contracts right now</h3></div>${candidatesTable(s.confidence_threshold ?? .97, s.stop_loss_pct ?? .03)}</div>
   </div>`;
   wireCommon();
   document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => command(b.dataset.cmd));
   if ($('editSettings')) $('editSettings').onclick = openSettings;
+  if ($('tfaOn')) $('tfaOn').onclick = openTwoFactorSetup;
+  if ($('tfaOff')) $('tfaOff').onclick = () => openTwoFactorConfirm('Turn off two-step login', 'Turn off', '/auth/two-factor/disable', () => { setUser({ two_factor_enabled: false }); toast('Two-step login turned off'); });
+  if ($('tfaCodes')) $('tfaCodes').onclick = () => openTwoFactorConfirm('New recovery codes', 'Make new codes', '/auth/two-factor/recovery-codes', r => showRecoveryCodes(r.recovery_codes));
+}
+
+/* ---------- two-step login set-up ---------- */
+function setUser(changes) {
+  user = { ...user, ...changes };
+  try { sessionStorage.setItem('user', JSON.stringify(user)); } catch (e) {}
+  if (page === 'controls') renderControls();
+}
+function drawer(title, body) {
+  $('overlay').innerHTML = `<div class="scrim" data-close></div><aside class="drawer" style="width:min(480px,100%)">
+    <div style="display:flex;align-items:center;gap:10px"><b style="font-size:16px">${esc(title)}</b><button class="icon-btn" data-close>${icon('x')}</button></div>${body}</aside>`;
+  $('overlay').querySelectorAll('[data-close]').forEach(el => el.onclick = () => $('overlay').innerHTML = '');
+}
+function openTwoFactorSetup() {
+  drawer('Turn on two-step login', `<form id="tfaPwForm" autocomplete="off">
+    <div class="explain">1. Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or Authy).</div>
+    <div class="field"><label for="tfaPw">Your password, to start</label><input id="tfaPw" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary btn-block" type="submit" id="tfaBtn">Continue</button><div class="err" id="tfaErr"></div></form>`);
+  $('tfaPwForm').onsubmit = async e => {
+    e.preventDefault(); $('tfaErr').textContent = ''; $('tfaBtn').disabled = true;
+    try {
+      const r = await api('/auth/two-factor/setup', { method: 'POST', body: JSON.stringify({ password: $('tfaPw').value }) });
+      drawer('Turn on two-step login', `<form id="tfaCodeForm" autocomplete="off">
+        <div class="explain">2. In the app, add an account and scan this code. If you can't scan, choose "enter a setup key" and type the key below.</div>
+        <div style="background:#fff;border-radius:12px;padding:10px;width:max-content;margin:0 auto">${r.qr_svg}</div>
+        <div class="field"><label>Setup key</label><div class="num" style="font-size:15px;letter-spacing:.06em;word-break:break-all;user-select:all">${esc(r.secret)}</div></div>
+        <div class="field"><label for="tfaCode">3. Enter the 6-digit code the app shows</label><input id="tfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></div>
+        <button class="btn btn-primary btn-block" type="submit" id="tfaBtn2">Turn on</button><div class="err" id="tfaErr2"></div></form>`);
+      $('tfaCode').focus();
+      $('tfaCodeForm').onsubmit = async e2 => {
+        e2.preventDefault(); $('tfaErr2').textContent = ''; $('tfaBtn2').disabled = true;
+        try {
+          const c = await api('/auth/two-factor/confirm', { method: 'POST', body: JSON.stringify({ code: $('tfaCode').value }) });
+          setUser({ two_factor_enabled: true }); showRecoveryCodes(c.recovery_codes);
+        } catch (err) { $('tfaErr2').textContent = err.message; }
+        finally { if ($('tfaBtn2')) $('tfaBtn2').disabled = false; }
+      };
+    } catch (err) { $('tfaErr').textContent = err.message; $('tfaPw').value = ''; }
+    finally { if ($('tfaBtn')) $('tfaBtn').disabled = false; }
+  };
+}
+function showRecoveryCodes(codes) {
+  drawer('Your recovery codes', `<div class="explain">Two-step login is on. Write these codes down or save them somewhere safe. Each one signs you in <b>once</b> if you lose your phone. They will not be shown again.</div>
+    <div class="num" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:15px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;user-select:all">${codes.map(c => `<span>${esc(c)}</span>`).join('')}</div>
+    <button class="btn btn-primary btn-block" data-close style="margin-top:14px">I have saved them</button>`);
+}
+function openTwoFactorConfirm(title, okLabel, path, done) {
+  drawer(title, `<form id="tfaForm" autocomplete="off">
+    <div class="field"><label for="tfaPw3">Your password</label><input id="tfaPw3" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="tfaCode3">6-digit code from your authenticator app</label><input id="tfaCode3" inputmode="numeric" autocomplete="one-time-code" maxlength="16" required></div>
+    <button class="btn btn-primary btn-block" type="submit" id="tfaBtn3">${esc(okLabel)}</button><div class="err" id="tfaErr3"></div></form>`);
+  $('tfaForm').onsubmit = async e => {
+    e.preventDefault(); $('tfaErr3').textContent = ''; $('tfaBtn3').disabled = true;
+    try {
+      const r = await api(path, { method: 'POST', body: JSON.stringify({ password: $('tfaPw3').value, code: $('tfaCode3').value }) });
+      $('overlay').innerHTML = ''; done(r);
+    } catch (err) { $('tfaErr3').textContent = err.message; }
+    finally { if ($('tfaBtn3')) $('tfaBtn3').disabled = false; }
+  };
 }
 
 /* ---------- Trade: manual CALL / PUT practice on real Coinbase prices ---------- */
@@ -665,6 +736,10 @@ async function pPlace(side) {
   } catch (e) { if ($('pErr')) { $('pErr').textContent = e.message; document.querySelectorAll('[data-side]').forEach(b => b.disabled = false); } }
 }
 
+/* ---------- "confirm it's you": password, plus the authenticator code when two-step login is on ---------- */
+const codeInput = id => user?.two_factor_enabled ? `<div class="field"><label for="${id}">6-digit code from your authenticator app</label><input id="${id}" inputmode="numeric" autocomplete="one-time-code" maxlength="16" required></div>` : '';
+const codeValue = id => $(id) ? $(id).value : null;
+
 /* ---------- editable risk settings (owner, password + audit) ---------- */
 let saved = null;
 const INSTRUMENT_LABEL = { btc_options: 'BTC options', btc_perp: 'BTC Perp' };
@@ -689,6 +764,7 @@ function openSettings() {
       ${sel('sOrder', 'Order type', [['market', 'Market (pays the spread)'], ['limit', 'Limit (cheaper, may not fill)']], v.order_type)}
       <div class="note" style="color:var(--muted);border-color:var(--line);background:var(--panel2)">Fixed rules, not editable: no leverage, one open position at a time, live trading locked until Milestone 3.</div>
       <div class="field"><label for="sPw">Your password, to confirm</label><input id="sPw" type="password" autocomplete="current-password" required></div>
+      ${codeInput('sCode')}
       <button class="btn btn-primary btn-block" type="submit" id="sBtn">Save settings</button>
       <div class="err" id="sErr"></div>
     </form></aside>`;
@@ -699,7 +775,7 @@ function openSettings() {
     try {
       const r = await api('/settings', { method: 'PUT', body: JSON.stringify({
         confidence_threshold: p('sConf'), allocation_pct: p('sAlloc'), stop_loss_pct: p('sStop'), max_hold_seconds: +$('sHold').value,
-        daily_loss_limit_pct: p('sDaily'), instrument: $('sInstr').value, order_type: $('sOrder').value, password: $('sPw').value }) });
+        daily_loss_limit_pct: p('sDaily'), instrument: $('sInstr').value, order_type: $('sOrder').value, password: $('sPw').value, code: codeValue('sCode') }) });
       saved = r; $('overlay').innerHTML = '';
       toast(!r.changed?.length ? 'No changes' : r.sent_to_engine ? 'Settings saved and sent to the engine' : 'Settings saved (applied when the live engine is connected)');
       poll(true);
@@ -1118,6 +1194,7 @@ async function renderAssets(force) {
           <div class="field"><label for="cbKey">API key name</label><input id="cbKey" placeholder="organizations/…/apiKeys/…" spellcheck="false" required></div>
           <div class="field"><label for="cbPem">Private key</label><textarea id="cbPem" rows="5" placeholder="-----BEGIN EC PRIVATE KEY-----" spellcheck="false" required></textarea></div>
           <div class="field"><label for="cbPw">Your app password</label><input id="cbPw" type="password" autocomplete="current-password" required></div>
+          ${codeInput('cbCode')}
           <button class="btn btn-primary btn-block" type="submit" id="cbBtn">Check and connect</button>
           <div class="err" id="cbErr"></div>
         </form>
@@ -1126,7 +1203,7 @@ async function renderAssets(force) {
     $('cbForm').onsubmit = async e => {
       e.preventDefault(); $('cbErr').textContent = ''; $('cbBtn').disabled = true; $('cbBtn').textContent = 'Checking with Coinbase…';
       try {
-        await api('/coinbase/connection', { method: 'POST', body: JSON.stringify({ key_name: $('cbKey').value, private_key: $('cbPem').value, password: $('cbPw').value }) });
+        await api('/coinbase/connection', { method: 'POST', body: JSON.stringify({ key_name: $('cbKey').value, private_key: $('cbPem').value, password: $('cbPw').value, code: codeValue('cbCode') }) });
         $('cbForm').reset(); toast('Coinbase connected (View only)'); renderAssets(true);
       } catch (err) { $('cbErr').textContent = err.message; $('cbPw').value = ''; }
       finally { if ($('cbBtn')) { $('cbBtn').disabled = false; $('cbBtn').textContent = 'Check and connect'; } }
@@ -1247,11 +1324,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay')
 $('loginForm').onsubmit = async e => {
   e.preventDefault(); $('loginErr').textContent = ''; $('loginBtn').disabled = true;
   try {
-    const r = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email: $('email').value, password: $('password').value, device_name: 'web' }) });
-    token = r.token; user = r.user; $('password').value = '';
+    const r = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email: $('email').value, password: $('password').value, code: $('code').value || null, device_name: 'web' }) });
+    token = r.token; user = r.user; $('password').value = ''; $('code').value = ''; $('codeField').classList.add('hidden');
     try { sessionStorage.setItem('token', token); sessionStorage.setItem('user', JSON.stringify(user)); } catch (err) {}
     showApp();
-  } catch (err) { $('loginErr').textContent = err.message; }
+  } catch (err) {
+    $('loginErr').textContent = err.message;
+    if (err.body?.two_factor_required) { $('codeField').classList.remove('hidden'); $('code').value = ''; $('code').focus(); }
+  }
   finally { $('loginBtn').disabled = false; }
 };
 $('logout').onclick = async () => { try { await api('/auth/logout', { method: 'POST' }); } catch (e) {} signOut(); };

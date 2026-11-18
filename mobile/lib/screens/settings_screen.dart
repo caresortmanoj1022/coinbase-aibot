@@ -4,6 +4,7 @@ import '../api.dart';
 import '../format.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'two_factor_screen.dart';
 
 const holdOptions = <int, String>{
   15: '15 sec', 30: '30 sec', 60: '1 min', 120: '2 min', 300: '5 min', 900: '15 min', 3600: '1 hour', 14400: '4 hours', 86400: '1 day',
@@ -135,6 +136,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
           )
         else
           const Text('Only the account owner can change these settings.', style: TextStyle(color: AppColors.muted)),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 50,
+          child: OutlinedButton.icon(
+            onPressed: () async {
+              await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TwoFactorScreen(api: widget.api)));
+              if (mounted) setState(() {});
+            },
+            icon: Icon(widget.api.twoFactorEnabled ? Icons.verified_user : Icons.shield_outlined),
+            label: Text('Two-step login: ${widget.api.twoFactorEnabled ? 'ON' : 'OFF'}'),
+          ),
+        ),
         const SizedBox(height: 12),
         Text(
           '${updated == null ? '' : 'Last changed ${dateTime(updated.millisecondsSinceEpoch)}. '}'
@@ -163,6 +176,8 @@ class _EditSheetState extends State<_EditSheet> {
   late final _stop = TextEditingController(text: _p(widget.current['stop_loss_pct'], 2));
   late final _daily = TextEditingController(text: _p(widget.current['daily_loss_limit_pct'], 1));
   final _password = TextEditingController();
+  final _code = TextEditingController();
+  bool _needCode = false;
   late int _hold = _num(widget.current['max_hold_seconds']).toInt();
   late String _instrument = '${widget.current['instrument']}';
   late String _order = '${widget.current['order_type']}';
@@ -177,7 +192,7 @@ class _EditSheetState extends State<_EditSheet> {
 
   @override
   void dispose() {
-    for (final c in [_conf, _alloc, _stop, _daily, _password]) {
+    for (final c in [_conf, _alloc, _stop, _daily, _password, _code]) {
       c.dispose();
     }
     super.dispose();
@@ -204,12 +219,15 @@ class _EditSheetState extends State<_EditSheet> {
         'confidence_threshold': values[0], 'allocation_pct': values[1], 'stop_loss_pct': values[2],
         'daily_loss_limit_pct': values[3], 'max_hold_seconds': _hold, 'instrument': _instrument,
         'order_type': _order, 'password': _password.text,
+        if (_code.text.trim().isNotEmpty) 'code': _code.text.trim(),
       });
       if (mounted) Navigator.pop(context, r);
     } on ApiException catch (e) {
       if (mounted) setState(() {
         _err = e.message;
-        _password.clear();
+        _needCode = _needCode || e.needsCode;
+        _code.clear();
+        if (!e.needsCode) _password.clear();
       });
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -267,6 +285,10 @@ class _EditSheetState extends State<_EditSheet> {
             obscureText: true,
             decoration: const InputDecoration(labelText: 'Your password, to confirm'),
           ),
+          if (widget.api.twoFactorEnabled || _needCode) ...[
+            const SizedBox(height: 12),
+            codeField(_code, enabled: !_busy),
+          ],
           if (_err != null) ...[
             const SizedBox(height: 10),
             Text(_err!, style: const TextStyle(color: AppColors.red, fontSize: 13)),
