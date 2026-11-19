@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths: ["mobile/**", ".github/workflows/build-android-apk.yml"]
   workflow_dispatch:
+    inputs:
+      server_url:
+        description: "Server the app talks to, e.g. https://bot.example.com (empty = the test server)"
+        required: false
+        default: ""
 
 jobs:
   build:
@@ -45,7 +50,16 @@ jobs:
       - run: flutter test
 
       - name: Build release APK (signed with debug key, for demo installs only)
-        run: flutter build apk --release
+        env:
+          SERVER_URL: ${{ inputs.server_url }}
+        run: |
+          if [ -n "$SERVER_URL" ]; then
+            case "$SERVER_URL" in https://*) ;; *) echo "server_url must start with https://"; exit 1 ;; esac
+            echo "App will use $SERVER_URL"
+            flutter build apk --release --dart-define=SERVER_URL="$SERVER_URL"
+          else
+            flutter build apk --release
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
