@@ -105,6 +105,15 @@ Everything delivered so far, by date. Times and dates come from the project's co
 - **Account check (3.3, first part):** every minute the server reads the real Coinbase futures account with the View-only key (positions, open orders, buying power; endpoints checked against Coinbase's documentation) and emails an alert if it does not match the bot. While paper trading the bot expects no real positions or orders. Shown on the app's Assets screen (APK v0.6.0). 4 tests.
 - Re-ran the hold study at an assumed 0.05 % round trip (Coinbase's advertised low fee): losses shrink to about zero, but no simple strategy makes money. The real fee still decides a lot; screenshot requested from the client.
 
+### 19 November 2026
+- **Server day prepared:** an admin SSH key (the client pastes its public half into DigitalOcean, so no passwords are shared), the install package built and checked, a step-by-step server-day checklist (`infra/vps/SERVER_DAY.md`), and the app build can now be pointed at the new server's address in one command.
+- **Go / no-go report, first draft** (Claude Docs): what the bot can trade, the cost of every trade, every test result, the safety already built, what is still to come, and proposed go / no-go criteria. Today's answer: no-go until the practice period on the server shows a profit.
+- Client support: checked the "OctoBot" site (octobot-ai.net) he found; it shows the signs of a deposit scam (fixed promised profit, bigger deposit = bigger promise, money sent to the platform, a borrowed name). Advised not to deposit, with a checklist for checking any platform.
+
+### 23 November 2026
+- **Change password** in the app (Bot › Settings) and on the website: needs the current password and the two-step code when that is on, signs out other devices, recorded in the activity log. 3 tests. App v0.6.1.
+- **Weekly report email** for the practice period, every Monday at 8:00 New York time: trades and result after fees, balance change, hours watching the market, opportunities and highest confidence, safety pauses, problems and the Coinbase account check; says plainly when the bot was stopped or found nothing worth trading. 2 tests.
+
 ---
 
 ## Waiting on the client

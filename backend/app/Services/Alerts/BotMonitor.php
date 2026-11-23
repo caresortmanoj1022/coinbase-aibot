@@ -6,6 +6,8 @@ use App\Models\BotAlert;
 use App\Models\User;
 use App\Services\Coinbase\AccountCheck;
 use App\Services\EngineSource;
+use App\Services\Reports\WeeklyReport;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -176,6 +178,21 @@ class BotMonitor
     }
 
     /** @return list<string> */
+    /** The weekly practice-period report (every Monday). Returns the text, or null in replay mode. */
+    public function weeklyReport(bool $send = true): ?string
+    {
+        if (! $this->engine->acceptsCommands()) {
+            return null;
+        }
+        $report = app(WeeklyReport::class);
+        $text = $report->text($report->build(CarbonImmutable::now()->startOfDay()));
+        if ($send && ! $this->send('Weekly bot report', $text)) {
+            return null;
+        }
+
+        return $text;
+    }
+
     public static function recipients(): array
     {
         return config('alerts.emails') ?: User::where('role', 'owner')->pluck('email')->all();

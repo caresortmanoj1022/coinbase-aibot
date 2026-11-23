@@ -76,7 +76,7 @@ The monitor checks the bot every minute and emails the alert list (or every owne
 - the real Coinbase account does not match the bot, e.g. a BTC Perp position or open order the bot did not place (after 2 minutes; checked every minute with the View-only key),
 - the Coinbase account could not be read 5 minutes in a row (e.g. the key was deleted),
 
-and again when each problem clears. A **daily report** goes out at 13:00 UTC (8:00 New York). Open problems also show as a banner on the app's Bot screen.
+and again when each problem clears. A **daily report** goes out at 13:00 UTC (8:00 New York), and a **weekly report** every Monday at the same time (trades, result after fees, balance, what the bot saw, safety pauses, problems). Preview it with `php artisan bot:weekly-report --print`. Open problems also show as a banner on the app's Bot screen.
 
 Email needs an SMTP account. Edit `/opt/btc-bot/shared/.env`:
 ```

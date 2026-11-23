@@ -44,6 +44,13 @@ Artisan::command('account:check', function (App\Services\Coinbase\AccountCheck $
     return 0;
 })->purpose('Read the real Coinbase futures account (View-only key) and compare it with the bot');
 
+Artisan::command('bot:weekly-report {--print : show the report here instead of emailing it}', function (App\Services\Alerts\BotMonitor $monitor) {
+    $text = $monitor->weeklyReport(! $this->option('print'));
+    $this->line($text === null ? 'not sent (replay mode or email failed, see the log)' : ($this->option('print') ? $text : 'sent'));
+
+    return $text === null ? 1 : 0;
+})->purpose('Email the weekly practice-trading report (runs every Monday)');
+
 Artisan::command('bot:monitor', function (App\Services\Alerts\BotMonitor $monitor) {
     foreach ($monitor->run() as $line) {
         $this->line($line);
@@ -64,3 +71,4 @@ Artisan::command('bot:test-alert', function () {
 Schedule::command('account:check')->everyMinute()->withoutOverlapping();
 Schedule::command('bot:monitor')->everyMinute()->withoutOverlapping();
 Schedule::command('bot:daily-summary')->dailyAt(config('alerts.daily_summary_at'));
+Schedule::command('bot:weekly-report')->weeklyOn(1, config('alerts.daily_summary_at'));

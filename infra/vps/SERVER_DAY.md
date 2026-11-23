@@ -62,7 +62,7 @@ bash btc-bot-<commit>/infra/vps/install.sh bot.<his-domain> <owner-login-email> 
 1. `gh workflow run build-android-apk.yml --repo caresortmanoj1022/coinbase-aibot --ref mobile-app-server -f server_url=https://bot.<his-domain>`
 2. Download the artifact, rename to `BTC-Bot-v<version>.apk`, send it to the client.
 3. With the client (screen share or call), on his phone:
-   - sign in with the owner login (send him the generated password privately; there is no in-app password change yet);
+   - sign in with the owner login (send him the generated password privately), then **Bot › Settings › Change password**;
    - **Bot › Settings › Two-step login → Turn on** (Google Authenticator), save the recovery codes;
    - **Assets › Connect Coinbase**: he pastes his **View-only** key (a new server has its own database, so the key
      from the test server is not there). If the key has an **IP allowlist**, add the droplet IP in Coinbase first;
