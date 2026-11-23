@@ -14,7 +14,9 @@ use BaconQrCode\Writer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -73,6 +75,31 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         return response()->json($request->user()->profile());
+    }
+
+    /**
+     * The signed-in user changes their own password. Needs the current password (and the authenticator
+     * code when two-step login is on). Other devices are signed out; this one stays signed in.
+     */
+    public function changePassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'code' => ['nullable', 'string', 'max:32'],
+            'password' => ['required', 'string', 'confirmed', 'different:current_password', Password::min(10)->letters()->numbers()],
+        ], [
+            'password.different' => 'The new password must be different from the current one.',
+        ]);
+        TwoFactor::confirm($request, $data['current_password'], $data['code'] ?? null, 'password_change', 'current_password');
+
+        $user = $request->user();
+        $user->forceFill(['password' => $data['password']])->save();
+        $current = $user->currentAccessToken();
+        $keep = $current instanceof PersonalAccessToken ? $current->id : null;
+        $signedOut = $user->tokens()->when($keep, fn ($q, $id) => $q->where('id', '!=', $id))->delete();
+        AuditLog::record($request, 'password_changed', ['other_devices_signed_out' => $signedOut]);
+
+        return response()->json(['ok' => true, 'other_devices_signed_out' => $signedOut]);
     }
 
     /* ---------------- two-step login ---------------- */

@@ -4,6 +4,7 @@ import '../api.dart';
 import '../format.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'password_screen.dart';
 import 'two_factor_screen.dart';
 
 const holdOptions = <int, String>{
@@ -146,6 +147,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             },
             icon: Icon(widget.api.twoFactorEnabled ? Icons.verified_user : Icons.shield_outlined),
             label: Text('Two-step login: ${widget.api.twoFactorEnabled ? 'ON' : 'OFF'}'),
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 50,
+          child: OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PasswordScreen(api: widget.api))),
+            icon: const Icon(Icons.password),
+            label: const Text('Change password'),
           ),
         ),
         const SizedBox(height: 12),

@@ -21,6 +21,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::get('/auth/two-factor', [AuthController::class, 'twoFactorStatus']);
         Route::middleware('throttle:10,1')->group(function () {
+            Route::post('/auth/password', [AuthController::class, 'changePassword']);
             Route::post('/auth/two-factor/setup', [AuthController::class, 'twoFactorSetup']);
             Route::post('/auth/two-factor/confirm', [AuthController::class, 'twoFactorConfirm']);
             Route::post('/auth/two-factor/disable', [AuthController::class, 'twoFactorDisable']);

@@ -552,6 +552,9 @@ function renderControls() {
         ${saved.engine_connected ? 'Changes are sent to the running engine straight away.' : 'This test server shows a recorded session, so changes are saved here and applied when the live engine is connected.'}
         <a href="#" data-goto="calc" style="color:var(--accent2)">Check these settings in the strategy calculator →</a></div>` : '<div class="empty">Loading settings…</div>'}
     </div>
+    <div class="card c12"><div class="card-h"><h3>Password</h3><button class="r btn btn-ghost sm" id="pwChange">Change password</button></div>
+      <div class="explain" style="margin-top:-6px">Use at least 10 characters with letters and numbers. Changing it signs out your other devices.</div>
+    </div>
     <div class="card c12"><div class="card-h"><h3>Two-step login</h3><span class="r chip" style="${user?.two_factor_enabled ? 'background:rgba(34,197,94,.15);color:var(--green)' : 'background:rgba(139,148,167,.15);color:var(--muted)'}">${user?.two_factor_enabled ? 'ON' : 'OFF'}</span></div>
       <div class="explain" style="margin-top:-6px">${user?.two_factor_enabled
         ? 'Signing in, changing settings and connecting Coinbase need a 6-digit code from your authenticator app as well as your password.'
@@ -565,6 +568,7 @@ function renderControls() {
   wireCommon();
   document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => command(b.dataset.cmd));
   if ($('editSettings')) $('editSettings').onclick = openSettings;
+  if ($('pwChange')) $('pwChange').onclick = openPasswordChange;
   if ($('tfaOn')) $('tfaOn').onclick = openTwoFactorSetup;
   if ($('tfaOff')) $('tfaOff').onclick = () => openTwoFactorConfirm('Turn off two-step login', 'Turn off', '/auth/two-factor/disable', () => { setUser({ two_factor_enabled: false }); toast('Two-step login turned off'); });
   if ($('tfaCodes')) $('tfaCodes').onclick = () => openTwoFactorConfirm('New recovery codes', 'Make new codes', '/auth/two-factor/recovery-codes', r => showRecoveryCodes(r.recovery_codes));
@@ -580,6 +584,29 @@ function drawer(title, body) {
   $('overlay').innerHTML = `<div class="scrim" data-close></div><aside class="drawer" style="width:min(480px,100%)">
     <div style="display:flex;align-items:center;gap:10px"><b style="font-size:16px">${esc(title)}</b><button class="icon-btn" data-close>${icon('x')}</button></div>${body}</aside>`;
   $('overlay').querySelectorAll('[data-close]').forEach(el => el.onclick = () => $('overlay').innerHTML = '');
+}
+function openPasswordChange() {
+  drawer('Change password', `<form id="pwForm" autocomplete="off">
+    <div class="field"><label for="pwOld">Current password</label><input id="pwOld" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="pwNew">New password</label><input id="pwNew" type="password" autocomplete="new-password" minlength="10" required>
+      <div class="k" style="margin-top:4px">At least 10 characters, with letters and numbers.</div></div>
+    <div class="field"><label for="pwNew2">New password again</label><input id="pwNew2" type="password" autocomplete="new-password" minlength="10" required></div>
+    ${codeInput('pwCode')}
+    <button class="btn btn-primary btn-block" type="submit" id="pwBtn">Change password</button><div class="err" id="pwErr"></div></form>`);
+  $('pwForm').onsubmit = async e => {
+    e.preventDefault(); $('pwErr').textContent = '';
+    if ($('pwNew').value !== $('pwNew2').value) { $('pwErr').textContent = 'The two new passwords are not the same.'; return; }
+    $('pwBtn').disabled = true;
+    try {
+      const r = await api('/auth/password', { method: 'POST', body: JSON.stringify({ current_password: $('pwOld').value,
+        password: $('pwNew').value, password_confirmation: $('pwNew2').value, code: codeValue('pwCode') }) });
+      $('overlay').innerHTML = '';
+      toast(r.other_devices_signed_out ? `Password changed. ${r.other_devices_signed_out} other device(s) signed out.` : 'Password changed');
+    } catch (err) {
+      const errs = err.body?.errors || {};
+      $('pwErr').textContent = (errs.current_password || errs.password || errs.code || [err.message])[0];
+    } finally { if ($('pwBtn')) $('pwBtn').disabled = false; }
+  };
 }
 function openTwoFactorSetup() {
   drawer('Turn on two-step login', `<form id="tfaPwForm" autocomplete="off">

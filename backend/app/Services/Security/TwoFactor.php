@@ -65,12 +65,12 @@ class TwoFactor
      * "Confirm it's you" before a sensitive action: the app password, plus the authenticator code when
      * two-step login is on. Failures are written to the audit log under "$action_failed".
      */
-    public static function confirm(Request $request, ?string $password, ?string $code, string $action): void
+    public static function confirm(Request $request, ?string $password, ?string $code, string $action, string $passwordField = 'password'): void
     {
         $user = $request->user();
         if (! Hash::check((string) $password, $user->password)) {
             AuditLog::record($request, $action.'_failed', ['reason' => 'password']);
-            throw ValidationException::withMessages(['password' => 'Your app password is not correct.']);
+            throw ValidationException::withMessages([$passwordField => 'Your app password is not correct.']);
         }
         if ($user->hasTwoFactor() && ! self::attempt($user, $code)) {
             AuditLog::record($request, $action.'_failed', ['reason' => 'two_factor_code']);
