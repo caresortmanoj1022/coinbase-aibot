@@ -75,3 +75,12 @@ Fill rate: 63 % within 10 s, 78 % within 30 s. A market round trip now costs abo
 **The one positive result is not an edge.** Following the 7-day trend for a week made +0.55 % per trade in year 2 but **lost −0.61 % per trade in year 1**; year 2 was a falling market where being short more often paid. Statistically (t ≈ 0.7 on 51 trades) it is indistinguishable from luck.
 
 **Conclusion:** at a 0.21 % round-trip cost, no holding time and no simple filter tested gives a reliable edge. Short holds (the client's 15 s to 1 hour) lose almost exactly the cost on every trade, so the faster the bot trades, the faster it loses. Longer holds lose less per year only because they trade less. What could still change this: much lower costs (limit orders with a low maker fee, see the cost study), or a real predictive signal (AI v3 on the order book, needing 2–4 weeks of recorded data on the server). Until one of these is shown on unseen data, the bot correctly declines to trade, and real money should not be used.
+
+## Quick study: Nvidia (NVDA) stock, 1 minute to 1 hour (24 Nov 2026)
+**Question (client):** Coinbase lets US customers trade NVDA shares commission-free. With much lower costs than BTC Perp, can short trades make money?
+
+**Code:** `engine/ml/nvda_study.py`, output `data/studies/nvda_study_20261124_1143.json`. **Data:** Yahoo Finance 1-minute bars, regular hours, **14 trading days only** (3–23 Nov 2026; Yahoo gives at most ~30 calendar days of 1-minute data). Same-day trades, no overlap, no look-ahead. Coinbase's real stock trading cost is not known, so results are shown at 0 / 0.02 / 0.05 / 0.10 % per round trip.
+
+**Results:** NVDA fell 20 % over these 14 days. A typical 1-minute move was 0.08 % (5 min 0.18 %, 1 hour 0.50 %), so a cost of about 0.02 % would no longer swamp the moves the way 0.21 % does on BTC Perp. But no simple strategy showed an edge: every long-only strategy lost money (the falling market), and the best long/short results (follow the last move, 5 to 60 min) had t-statistics of 1.2 to 1.5 before costs, below the ≈ 2 that would suggest more than chance, and did not hold in both halves of the period.
+
+**Conclusion:** no edge found, but 14 days in a one-way falling month is far too little to decide. A proper test needs 1–2 years of 1-minute data (e.g. a free Alpaca data account), plus checks that Coinbase lets a bot place stock orders through its API, whether short selling is possible, Coinbase's real cost per trade, and the US day-trading rules for accounts under $25,000.
