@@ -142,8 +142,9 @@ class CoinbasePerpFeed:
 
 
 # ------------------------------------------------------------------ maths
-def fee_usd(contracts: float, price: float, rate: float) -> float:
-    return contracts * CONTRACT_BTC * price * rate
+def fee_usd(contracts: float, price: float, rate: float, per_contract_usd: float = 0.0) -> float:
+    """One side's fee: Coinbase's share of the value plus the fixed exchange and clearing fee per contract."""
+    return contracts * (CONTRACT_BTC * price * rate + per_contract_usd)
 
 
 def size_contracts(allocation_usd: float, price: float) -> int:
@@ -153,9 +154,12 @@ def size_contracts(allocation_usd: float, price: float) -> int:
     return int(math.floor(allocation_usd / (price * CONTRACT_BTC) + 1e-9))
 
 
-def round_trip_cost(order_type: str, spread_pct: float, taker: float, maker: float) -> float:
-    """Cost of entering and leaving as a share of the position. Same formula as the app's calculator."""
-    return 2 * maker if order_type == "limit" else spread_pct + 2 * taker
+def round_trip_cost(order_type: str, spread_pct: float, taker: float, maker: float,
+                    per_contract_usd: float = 0.0, price: float = 0.0) -> float:
+    """Cost of entering and leaving as a share of the position. Same formula as the app's calculator,
+    plus the fixed exchange and clearing fee per contract (both sides) when a price is given."""
+    fixed = 2 * per_contract_usd / (CONTRACT_BTC * price) if price > 0 else 0.0
+    return (2 * maker if order_type == "limit" else spread_pct + 2 * taker) + fixed
 
 
 def _norm_cdf(x: float) -> float:

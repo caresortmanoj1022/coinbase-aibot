@@ -6,7 +6,7 @@ import pytest
 from btcopt.config import Settings
 from btcopt.engine import Candidate, Engine
 from btcopt.feed import MarketState
-from btcopt.perp import CoinbasePerpFeed, PerpBook, now_ms, prob_up_down, round_trip_cost, size_contracts
+from btcopt.perp import CoinbasePerpFeed, PerpBook, fee_usd, now_ms, prob_up_down, round_trip_cost, size_contracts
 from btcopt.store import Store
 
 
@@ -34,7 +34,7 @@ def setup(tmp_path):
     s = Settings(db_path=tmp_path / "p.sqlite", simulated_latency_ms=0, paper_starting_balance_usd=10_000,
                  max_hold_seconds=0.3, exit_buffer_seconds=0.1, instrument="btc_perp", order_type="market",
                  perp_taker_fee_pct=0.001, perp_maker_fee_pct=0.0004, limit_entry_timeout_s=0.2,
-                 limit_exit_timeout_s=0.2)
+                 limit_exit_timeout_s=0.2, perp_exchange_fee_per_contract_usd=0.0)
     b = book_at()
     store = Store(s.db_path)
     return s, b, store, Engine(s, MarketState(), store, b)
@@ -58,6 +58,23 @@ def test_size_is_whole_contracts_without_leverage():
 def test_round_trip_cost_matches_the_app_calculator():
     assert round_trip_cost("market", 0.0001, 0.001, 0.0004) == pytest.approx(0.0021)
     assert round_trip_cost("limit", 0.0001, 0.001, 0.0004) == pytest.approx(0.0008)
+
+
+def test_fee_matches_the_clients_order_preview():
+    # 26 Nov 2026, 1 contract at $60,955 ($609.55): Coinbase fee $0.61 + exchange and clearing $0.11 = $0.72.
+    assert fee_usd(1, 60_955, 0.001, 0.11) == pytest.approx(0.72, abs=0.005)
+    assert fee_usd(3, 60_955, 0.001, 0.11) == pytest.approx(3 * 0.7196, abs=0.01)
+    # Round trip as a share of the position: 2 x 0.10 % + spread + 2 x $0.11 / $609.55.
+    assert round_trip_cost("market", 0.0001, 0.001, 0.001, 0.11, 60_955) == pytest.approx(0.0021 + 0.22 / 609.55)
+    assert round_trip_cost("market", 0.0001, 0.001, 0.001) == pytest.approx(0.0021)
+
+
+def test_market_trade_books_the_exchange_fee_too(tmp_path):
+    s = Settings(db_path=tmp_path / "f.sqlite", simulated_latency_ms=0, instrument="btc_perp", order_type="market",
+                 perp_taker_fee_pct=0.001, perp_exchange_fee_per_contract_usd=0.11)
+    eng = Engine(s, MarketState(), Store(s.db_path), book_at())
+    run(eng._enter(cand("CALL"), None, is_test=False))
+    assert eng.position.entry_fee_usd == pytest.approx(0.01 * 78_005 * 0.001 + 0.11)
 
 
 def test_probability_is_low_when_cost_exceeds_the_typical_move():

@@ -341,7 +341,8 @@ class Engine:
         b = self.book
         if b.spread_pct > self.s.perp_max_spread_pct:
             return
-        cost = round_trip_cost(self.s.order_type, b.spread_pct, self.s.perp_taker_fee_pct, self.s.perp_maker_fee_pct)
+        cost = round_trip_cost(self.s.order_type, b.spread_pct, self.s.perp_taker_fee_pct, self.s.perp_maker_fee_pct,
+                               self.s.perp_exchange_fee_per_contract_usd, b.mid)
         p_up, p_down = prob_up_down(mu, sigma, self.s.max_hold_seconds, cost)
         info = {"bid": b.bid, "ask": b.ask, "spread_pct": b.spread_pct}
         self.best = {"CALL": Candidate("CALL", None, p_up, dict(info)), "PUT": Candidate("PUT", None, p_down, dict(info))}
@@ -451,7 +452,7 @@ class Engine:
     def _open_perp(self, trade_id: int, side: str, contracts: int, price: float, fee_rate: float, ts: int,
                    is_test: bool) -> None:
         cost = contracts * CONTRACT_BTC * price
-        fee = fee_usd(contracts, price, fee_rate)
+        fee = fee_usd(contracts, price, fee_rate, self.s.perp_exchange_fee_per_contract_usd)
         self.store.update_trade(trade_id, contracts=contracts, status="open", entry_fill_ms=ts, entry_price_usd=price,
                                 entry_index_usd=price, entry_cost_usd=cost, entry_fee_usd=fee)
         self.position = Position(trade_id, side, PERP_PRODUCT, contracts, 0.0, price, cost, fee, ts, is_test,
@@ -498,7 +499,7 @@ class Engine:
         """(gross P&L, exit fee) if the position closed at `price`."""
         direction = 1 if p.side == "CALL" else -1
         gross = direction * p.contracts * CONTRACT_BTC * (price - p.entry_price_usd)
-        return gross, fee_usd(p.contracts, price, fee_rate)
+        return gross, fee_usd(p.contracts, price, fee_rate, self.s.perp_exchange_fee_per_contract_usd)
 
     def _unrealised_perp(self, p: Position) -> dict:
         b = self.book
@@ -648,6 +649,7 @@ class Engine:
             "daily_loss_limit_pct", "stop_reference", "simulated_latency_ms", "instrument", "order_type")}
         if self.perp:
             settings |= {"taker_fee_rate": self.s.perp_taker_fee_pct, "maker_fee_rate": self.s.perp_maker_fee_pct,
+                         "exchange_fee_per_contract_usd": self.s.perp_exchange_fee_per_contract_usd,
                          "contract_btc": CONTRACT_BTC}
         settings["daily_loss_limit_hit"] = self.daily_loss_hit()
         settings["entry_block"] = self.entry_block

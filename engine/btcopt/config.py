@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     # fee is assumed equal to the taker fee, so limit orders are never shown cheaper than they are.
     perp_taker_fee_pct: float = 0.001
     perp_maker_fee_pct: float = 0.001
+    # Exchange and clearing fees, a fixed amount per contract on each side, on top of Coinbase's own fee.
+    # $0.11 per contract: the client's order preview on 26 Nov 2026 (Coinbase fee $0.61 = 0.10 % of
+    # $609.55, plus "Exchange and clearing fees" $0.11).
+    perp_exchange_fee_per_contract_usd: float = 0.11
     perp_max_spread_pct: float = 0.002
     # A limit entry that has not filled after this long is cancelled; a limit exit falls back to a
     # market order (taker fee) after this long, so a position is never held open waiting for a fill.
