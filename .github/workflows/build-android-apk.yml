@@ -49,9 +49,25 @@ jobs:
 
       - run: flutter test
 
-      - name: Build release APK (signed with debug key, for demo installs only)
+      # Fixed release key from the repo secrets, so every new APK installs as an UPDATE over the last one.
+      # Without the secrets (e.g. a fork) the build falls back to the debug key: such APKs need an uninstall first.
+      - name: Release signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::warning::No ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD secrets: signing with the debug key"
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+          python3 tool/use_release_key.py
+
+      - name: Build release APK
         env:
           SERVER_URL: ${{ inputs.server_url }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$SERVER_URL" ]; then
             case "$SERVER_URL" in https://*) ;; *) echo "server_url must start with https://"; exit 1 ;; esac
@@ -60,6 +76,8 @@ jobs:
           else
             flutter build apk --release
           fi
+          # Which key signed it (the release key's SHA-256 starts 39:A5:C9:2A).
+          keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk | grep -E "Owner|SHA256" || true
 
       - uses: actions/upload-artifact@v4
         with:
