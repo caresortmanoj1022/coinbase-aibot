@@ -1,6 +1,6 @@
 # Pending Tasks
 
-What is still to do, as of **23 November 2026**. Done work is in [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
+What is still to do, as of **26 November 2026**. Done work is in [COMPLETED_TASKS.md](COMPLETED_TASKS.md).
 
 **Who:** *Us* = development team · *Client* = action or approval needed from the client · *Blocked* = waiting on a client item first.
 
@@ -23,8 +23,8 @@ What is still to do, as of **23 November 2026**. Done work is in [COMPLETED_TASK
 | # | Task | Depends on | Status |
 |---|---|---|---|
 | 2.1 | Send the client the key-creation steps (View only, ECDSA, server IP allowlist) | C2 for the server IP | Ready to send |
-| 2.2 | Set up the cloud server: engine, recorder, backend, database, backups, monitoring | C2 | Setup kit and alerts ready and tested (17 Nov); needs the server |
-| 2.3 | Move the order-book recorder to the server and record 2–4 weeks without gaps | 2.2 | Blocked |
+| 2.2 | ~~Set up the cloud server~~ ✅ 26 Nov: DigitalOcean, bot + recorder + website running with HTTPS (temporary sslip.io address). Left: sending mailbox for alert emails, the client's Coinbase key, two-step login, Start, uptime monitor | — | Mostly done |
+| 2.3 | Move the order-book recorder to the server and record 2–4 weeks without gaps | 2.2 | Recording since 26 Nov |
 | 2.4 | Train **AI model v3** on the recorded order book; retrain weekly; report calibration honestly | 2.3 | Pipeline ready |
 | 2.5 | ~~Limit-order (maker) execution in the paper engine~~ ✅ 16 Nov, with BTC Perp trading and real fees | — | Done |
 | 2.6 | ~~Test longer holds and "when not to trade" filters~~ ✅ 17 Nov: no reliable edge from 15 min to 1 week at the real cost | — | Done |

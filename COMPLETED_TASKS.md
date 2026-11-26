@@ -114,6 +114,13 @@ Everything delivered so far, by date. Times and dates come from the project's co
 - **Change password** in the app (Bot › Settings) and on the website: needs the current password and the two-step code when that is on, signs out other devices, recorded in the activity log. 3 tests. App v0.6.1.
 - **Weekly report email** for the practice period, every Monday at 8:00 New York time: trades and result after fees, balance change, hours watching the market, opportunities and highest confidence, safety pauses, problems and the Coinbase account check; says plainly when the bot was stopped or found nothing worth trading. 2 tests.
 
+### 24 November 2026
+- **Nvidia quick study** (client's idea): 14 trading days of free 1-minute data. Nvidia's moves are larger than its likely trading cost, but no simple strategy showed an edge (the stock fell 20 % in the period). A proper test needs 1–2 years of data. Coinbase also offers **US stock options** (SPY, QQQ, NVDA; buy calls and puts): first spread snapshot taken outside market hours, to be re-measured during the session.
+
+### 26 November 2026
+- **Cloud server live** (client's DigitalOcean droplet, Ubuntu 24.04, 2 CPU / 4 GB, New York): installed with the setup kit in one run. Bot, order-book recorder and website running as services, HTTPS certificate, firewall, daily backups, key file in place, password login off (SSH key only). Temporary web address on sslip.io until the client has a domain. The bot sees live BTC Perp prices; the recorder started collecting data for AI model v3.
+- **App built for the server** (v0.6.1, pointed at the new address).
+
 ---
 
 ## Waiting on the client
