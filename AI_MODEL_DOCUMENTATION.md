@@ -46,3 +46,41 @@ Needs historical options quotes (Tardis.dev, pending budget approval). Same pipe
 | Maker in / taker out, maker fee 0 / 0.02 % / 0.05 % | −0.058 % / −0.078 % / −0.108 % |
 | Maker in / maker out, maker fee 0 / 0.02 % / 0.05 % | −0.016…−0.026 % / −0.052…−0.058 % / −0.105 % |
 Fill rate: 59 % within 10 s, 75 % within 30 s. The client's real maker fee (shown once his View key is connected) decides how much this saves.
+
+**Re-run on 16 Nov 2026 with the client's real taker fee (0.10 %, read from his account on 13 Nov)**, same data, `data/studies/maker_study_20261116_1630.json`:
+| Setup | Avg net per round trip |
+|---|---|
+| Taker in / taker out | −0.212 % |
+| Maker in / taker out, maker fee 0 / 0.02 % / 0.05 % / 0.10 % | −0.108 % / −0.128 % / −0.158 % / −0.208 % |
+| Maker in / maker out, maker fee 0 / 0.02 % / 0.05 % / 0.10 % | −0.026…−0.042 % / −0.062…−0.075 % / −0.115…−0.124 % / −0.205 % |
+Fill rate: 63 % within 10 s, 78 % within 30 s. A market round trip now costs about twice what we first assumed. If his maker fee is also 0.10 %, limit orders save almost nothing; the lower his maker fee, the more they save.
+
+
+## Study: longer holding times and "when not to trade" filters (17 Nov 2026)
+**Code:** `engine/ml/hold_filter_study.py`, results `data/studies/hold_filter_study_20261117_1406.json`.
+**Question:** at the client's real cost (0.212 % per round trip: 0.10 % taker fee each side plus spread), does holding longer, or skipping some trades, give the bot an edge?
+**Method:** 2 years of 1-minute BTC-USD prices (Nov 2024 to Nov 2026). No overlapping trades, 10 % of the balance per trade with compounding, 3 % stop loss checked every minute. Filter settings were chosen on year 1 only; **every number below is year 2**, which the choice never saw. BTC fell 21 % in year 2.
+
+| Hold | Typical move | Win rate needed | Best simple strategy (year 2) | Year-2 total at 10 % per trade |
+|---|---|---|---|---|
+| 15 min | 0.10 % | impossible (move < cost) | all lose ≈ the full cost per trade | −98 % to −99.9 % |
+| 1 hour | 0.20 % | impossible | all ≈ −0.21 % per trade | −60 % to −85 % |
+| 4 hours | 0.39 % | 77 % | mean reversion with trend filter: −0.17 % per trade | −16 % (others −24 % to −42 %) |
+| 1 day | 1.12 % | 59 % | follow the 7-day trend: −0.14 % per trade | −2 % to −10 % |
+| 3 days | 2.05 % | 55 % | momentum with trend filter: −0.15 % per trade | −1 % to −7 % |
+| 1 week | 3.46 % | 53 % | follow the 7-day trend: **+0.55 %** per trade, 41 % won | **+2.8 %** (51 trades) |
+
+**"When not to trade" filters** (skip quiet markets; trade only with the 7-day trend) cut the number of trades and so the losses, but did not turn any strategy positive at 15 minutes to 3 days.
+
+**The one positive result is not an edge.** Following the 7-day trend for a week made +0.55 % per trade in year 2 but **lost −0.61 % per trade in year 1**; year 2 was a falling market where being short more often paid. Statistically (t ≈ 0.7 on 51 trades) it is indistinguishable from luck.
+
+**Conclusion:** at a 0.21 % round-trip cost, no holding time and no simple filter tested gives a reliable edge. Short holds (the client's 15 s to 1 hour) lose almost exactly the cost on every trade, so the faster the bot trades, the faster it loses. Longer holds lose less per year only because they trade less. What could still change this: much lower costs (limit orders with a low maker fee, see the cost study), or a real predictive signal (AI v3 on the order book, needing 2–4 weeks of recorded data on the server). Until one of these is shown on unseen data, the bot correctly declines to trade, and real money should not be used.
+
+## Quick study: Nvidia (NVDA) stock, 1 minute to 1 hour (24 Nov 2026)
+**Question (client):** Coinbase lets US customers trade NVDA shares commission-free. With much lower costs than BTC Perp, can short trades make money?
+
+**Code:** `engine/ml/nvda_study.py`, output `data/studies/nvda_study_20261124_1143.json`. **Data:** Yahoo Finance 1-minute bars, regular hours, **14 trading days only** (3–23 Nov 2026; Yahoo gives at most ~30 calendar days of 1-minute data). Same-day trades, no overlap, no look-ahead. Coinbase's real stock trading cost is not known, so results are shown at 0 / 0.02 / 0.05 / 0.10 % per round trip.
+
+**Results:** NVDA fell 20 % over these 14 days. A typical 1-minute move was 0.08 % (5 min 0.18 %, 1 hour 0.50 %), so a cost of about 0.02 % would no longer swamp the moves the way 0.21 % does on BTC Perp. But no simple strategy showed an edge: every long-only strategy lost money (the falling market), and the best long/short results (follow the last move, 5 to 60 min) had t-statistics of 1.2 to 1.5 before costs, below the ≈ 2 that would suggest more than chance, and did not hold in both halves of the period.
+
+**Conclusion:** no edge found, but 14 days in a one-way falling month is far too little to decide. A proper test needs 1–2 years of 1-minute data (e.g. a free Alpaca data account), plus checks that Coinbase lets a bot place stock orders through its API, whether short selling is possible, Coinbase's real cost per trade, and the US day-trading rules for accounts under $25,000.

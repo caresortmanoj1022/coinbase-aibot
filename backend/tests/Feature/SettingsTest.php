@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ExchangeConnection;
 use App\Models\TradingSetting;
 use App\Models\User;
 use App\Services\EngineRepository;
@@ -34,7 +35,7 @@ class SettingsTest extends TestCase
         $this->replay();
         $this->actingAs($this->user('viewer'))->getJson('/api/v1/settings')->assertOk()
             ->assertJson(['settings' => ['confidence_threshold' => 0.97, 'allocation_pct' => 0.1, 'stop_loss_pct' => 0.03,
-                'max_hold_seconds' => 15, 'instrument' => 'btc_options', 'order_type' => 'market'],
+                'max_hold_seconds' => 15, 'instrument' => 'btc_perp', 'order_type' => 'market'],
                 'fixed_rules' => ['leverage' => 1, 'max_open_positions' => 1]]);
     }
 
@@ -73,6 +74,14 @@ class SettingsTest extends TestCase
         $cmd = DB::connection('engine')->table('bot_commands')->first();
         $this->assertSame('settings_changed', $cmd->command);
         $this->assertSame(3600, json_decode($cmd->payload, true)['max_hold_seconds']);
+        $this->assertArrayNotHasKey('taker_fee_rate', json_decode($cmd->payload, true));
+
+        // Once Coinbase is connected, the engine also gets the account's real fee rates.
+        ExchangeConnection::create(['user_id' => User::first()->id, 'venue' => 'coinbase', 'key_name' => 'k', 'private_key' => 'p', 'verified_at' => now(),
+            'permissions' => [], 'fee_tier' => ['taker_fee_rate' => '0.001', 'maker_fee_rate' => '0.0004']]);
+        $this->artisan('engine:sync-settings')->assertSuccessful();
+        $payload = json_decode(DB::connection('engine')->table('bot_commands')->orderByDesc('id')->value('payload'), true);
+        $this->assertSame(['0.001', '0.0004', 'limit'], [$payload['taker_fee_rate'], $payload['maker_fee_rate'], $payload['order_type']]);
         DB::disconnect('engine');
         @unlink($path);
     }

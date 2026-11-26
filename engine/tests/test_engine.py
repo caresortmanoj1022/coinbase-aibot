@@ -12,7 +12,7 @@ INSTR = "BTC-TEST-78000-C"
 
 @pytest.fixture
 def setup(tmp_path):
-    s = Settings(db_path=tmp_path / "t.sqlite", simulated_latency_ms=0, paper_starting_balance_usd=10_000,
+    s = Settings(db_path=tmp_path / "t.sqlite", instrument="btc_options", simulated_latency_ms=0, paper_starting_balance_usd=10_000,
                  max_hold_seconds=0.3, exit_buffer_seconds=0.1)
     m = MarketState(index_price=78_000, index_ms=now_ms(), connected=True)
     m.quotes[INSTR] = Quote(INSTR, "call", 78_000, now_ms() + 86_400_000, bid=0.0225, ask=0.0235,
@@ -129,3 +129,54 @@ def test_old_database_gets_payload_column(tmp_path):
     store = Store(path)
     cols = {r[1] for r in store.db.execute("PRAGMA table_info(bot_commands)")}
     assert "payload" in cols
+
+
+def _book_loss(store, amount):
+    store.db.execute("INSERT INTO ledger (ts_ms, type, amount_usd) VALUES (?, 'realised_pnl', ?)", (now_ms(), -amount))
+
+
+def test_daily_loss_limit_stops_the_bot_and_blocks_restart(setup):
+    s, m, store, eng = setup
+    eng.running = True
+    _book_loss(store, 400)  # 4 % of the 10,000 the day started with: under the 5 % limit
+    eng._enforce_daily_loss_limit()
+    assert eng.running
+    _book_loss(store, 100)  # now 5 %
+    eng._enforce_daily_loss_limit()
+    assert not eng.running
+    store.db.execute("INSERT INTO bot_commands (command, created_at_ms) VALUES ('start', 0)")
+    run(eng._process_commands())
+    assert not eng.running
+    assert store.db.execute("SELECT result FROM bot_commands").fetchone()[0].startswith("rejected: today's loss limit")
+    assert run(eng._test_trade()).startswith("rejected")
+    assert eng.position is None
+
+
+def test_yesterdays_losses_do_not_count(setup):
+    s, m, store, eng = setup
+    store.db.execute("INSERT INTO ledger (ts_ms, type, amount_usd) VALUES (?, 'realised_pnl', -2000)",
+                     (now_ms() - 2 * 86_400_000,))
+    assert not eng.daily_loss_hit()
+
+
+def test_daily_loss_limit_can_be_changed_from_the_app(setup):
+    s, m, store, eng = setup
+    store.db.execute("INSERT INTO bot_commands (command, payload, created_at_ms) VALUES ('settings_changed', ?, 0)",
+                     ('{"daily_loss_limit_pct": 0.02}',))
+    run(eng._process_commands())
+    assert s.daily_loss_limit_pct == 0.02
+
+
+def test_restart_resumes_only_if_the_owner_last_pressed_start(tmp_path):
+    def restart():
+        s = Settings(db_path=tmp_path / "r.sqlite")
+        return Engine(s, MarketState(), Store(s.db_path))
+
+    store = Store(tmp_path / "r.sqlite")
+    assert not restart().running                       # fresh install: stopped
+    store.db.execute("INSERT INTO bot_commands (command, created_at_ms, result) VALUES ('start', 0, 'ok')")
+    assert restart().running                           # crash or reboot while running: carries on
+    store.db.execute("INSERT INTO bot_commands (command, created_at_ms, result) VALUES ('emergency_stop', 0, 'ok')")
+    assert not restart().running                       # emergency stop is never undone by a restart
+    store.db.execute("INSERT INTO bot_commands (command, created_at_ms, result) VALUES ('start', 0, 'rejected: limit')")
+    assert not restart().running                       # a refused start does not count

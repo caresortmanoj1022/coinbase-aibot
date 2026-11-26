@@ -2,7 +2,7 @@
 
 Everything delivered so far, by date. Times and dates come from the project's commit history; client deliverables that are not code (documents, PDFs, builds) are listed on the day they were produced.
 
-**Status on 6 Nov 2026:** Milestone 1 completed and paid. Milestone 2 in progress.
+**Status on 18 Nov 2026:** Milestone 1 completed and paid. Milestone 2 in progress (waiting for the server). Milestone 3 safety work started.
 
 ---
 
@@ -68,9 +68,63 @@ Everything delivered so far, by date. Times and dates come from the project's co
 - **Trade page (simple mode),** the new first screen after login, because the client asked for a process that feels familiar. He picks an amount and a time (15 s to 5 min) and taps **CALL** (BTC up) or **PUT** (BTC down). A countdown runs and the result appears. Prices are real Coinbase BTC Perp prices: the trade buys at the ask, sells at the bid, and pays the fee on both sides. The balance is practice money only ($10,000, can be reset) and nothing is sent to Coinbase. 5 tests.
 - **Simpler menu:** Trade, bot pages and Assets first; the studies, AI model and calculator moved under **Research**. On phones there is a bottom bar with a **More** menu.
 
+### 13 November 2026
+- **Client's Coinbase key connected** (View only). His real futures fee is **0.10% taker**, double the 0.05% assumed so far. The Trade page, BTC Perp page and calculator now use it automatically.
+- **Mobile app connected to the server** (v0.3), because the client wants to use only the app:
+  - Real sign-in with the same login as the website; the login is kept in the phone's secure storage.
+  - **Trade** tab: CALL / PUT practice, same account and prices as the website.
+  - **Assets** tab (owner): balances, real taker and maker fees, deposit addresses with QR codes, recent activity, connect / disconnect Coinbase. The key is sent once and stored only on the server.
+  - **Bot** tab: overview, controls, active trade, history, performance (recorded session for now) and **Settings** (owner edits with password).
+  - **Research** tab: BTC Perp, AI model, options study and the **strategy calculator**.
+  - 16 app tests; built in the cloud. Code on branch `mobile-app-server` until it is checked on a phone.
+
+### 16 November 2026
+- **The app opens on the automatic bot** (client: "I asked for a bot that will conduct the trading for me"): status, Start / Stop / Emergency stop (owner), what the bot sees, results, "Your money is protected" section, bot trades. The CALL / PUT screen became the optional **Practice** tab. APK v0.4.
+- **Daily loss limit enforced by the engine:** after losing the set share of the day's starting balance (5 % by default) the bot stops itself until 00:00 UTC and refuses Start and test trades. 3 tests.
+- **The paper bot can now trade Coinbase BTC Perp** (the instrument the client can actually use), not only Deribit options. Set by the owner's existing "Instrument" setting:
+  - Live Coinbase BTC Perp order book and trades (public data, no key, nothing sent to Coinbase). CALL = long, PUT = short, 1x, whole contracts of 0.01 BTC.
+  - **Market orders** pay the client's real 0.10 % taker fee on both sides.
+  - **Limit orders** (Order type: Limit): entry rests at the best price on our side and fills only if the market trades through it; cancelled at no cost after 10 s. Timed exits try a limit first, then a market order after 5 s. Stop loss and emergency stop always close at market, and the stop loss is still watched while a limit exit waits.
+  - The server sends the client's real taker and maker fee from his connected Coinbase key to the bot (on connect, on every settings change, and with `php artisan engine:sync-settings`).
+  - The bot keeps the owner's settings after a restart (before, it fell back to the defaults).
+  - Checked live on 16 Nov: a 15 s market test trade lost $1.24, of which $1.29 was fees; a limit test order did not fill and was cancelled at no cost. 19 new tests (engine 43, backend 41).
+- **Cost study re-run at the real 0.10 % fee:** a market round trip costs **0.21 %** (double the 0.11 % assumed). Limit orders cut this to 0.03–0.21 %, depending on the client's maker fee.
+
+### 17 November 2026
+- **Server setup kit** (`infra/vps/`, guide in `DEPLOYMENT_GUIDE.md` section B): one command turns a fresh Ubuntu 24.04 server into the full system with HTTPS, the bot and recorder as services that restart by themselves and start at boot, a firewall, automatic security updates, daily backups (14 days), updates that keep data and settings, rollback, and a `btc-bot` helper (status, logs, restart, backup). Tested end to end on a fresh Ubuntu machine in GitHub Actions: install, live prices, owner login, Start, restart, alerts, backup, update, rollback, and no secrets reachable from the web.
+- **Alerts:** the server checks the bot every minute and emails the owner (or a list) if the bot stops, loses market prices or reports an error for 2 minutes, or hits the daily loss limit, and again when it is back to normal. Daily report at 8:00 New York time. A public health link for a free uptime monitor. Open problems show as a banner in the app (APK v0.5). 9 tests.
+- **The bot carries on after a restart** if the owner's last command was Start (Stop and Emergency stop stay stopped). 1 test.
+- **BTC Perp is the default** for new settings and for settings the owner never changed (options are not offered to US retail). The Bot screen shows what the bot trades and with which order type (APK v0.5.1).
+- **New demo for the test server:** 4.5 minutes of the bot on live Coinbase BTC Perp prices: 334 opportunities checked, none good enough; 5 TEST trades all lost $1.14 to $1.99, mostly the $1.29 in fees, including one where BTC moved the right way.
+- **Study: longer holding times and "when not to trade" filters** at the real 0.21 % cost, 2 years of prices, settings chosen on year 1 and results on year 2. No holding time from 15 min to 1 week and no filter gave a reliable edge. 15 min and 1 hour lose about the full cost on every trade (−60 % to −99 % a year at 10 % per trade); 1 day loses 2–10 % a year. The only positive result (follow the 7-day trend, hold a week: +2.8 %) lost money the year before and is within chance. Details in `AI_MODEL_DOCUMENTATION.md`.
+
+### 18 November 2026 (Milestone 3 safety work, all still paper trading)
+- **Two-step login (3.5):** an authenticator-app code (Google or Microsoft Authenticator) on top of the password, with 8 one-time recovery codes. Once on, it is needed to sign in, change risk settings and connect a Coinbase key. Codes cannot be reused; the secret is stored encrypted. Set up on the website (Controls, with QR code) or in the app (Bot › Settings › Two-step login). 7 backend tests + 1 app test.
+- **Safety checks before every new trade (3.4):** new trades pause for 5 minutes if BTC moves more than 1 % within a minute; never a second order while an earlier trade is unsettled (checked in the database, so it also holds after a restart); 5 s pause between trades; at most 100 real trades a day; never more than the balance (no leverage); enough contracts on offer at the best price. Every order gets a unique id and is recorded before it is sent. With a position open and prices delayed, the stop loss is never judged on old prices and an alert goes out. The app and website say why the bot is paused. 7 tests.
+- **Safer storage of the Coinbase key (T7):** on the cloud server it is encrypted with its own key file, kept out of the database, the settings file and the backups, so a copied backup cannot reveal it. 3 tests; the server install test checks the file.
+- **Account check (3.3, first part):** every minute the server reads the real Coinbase futures account with the View-only key (positions, open orders, buying power; endpoints checked against Coinbase's documentation) and emails an alert if it does not match the bot. While paper trading the bot expects no real positions or orders. Shown on the app's Assets screen (APK v0.6.0). 4 tests.
+- Re-ran the hold study at an assumed 0.05 % round trip (Coinbase's advertised low fee): losses shrink to about zero, but no simple strategy makes money. The real fee still decides a lot; screenshot requested from the client.
+
+### 19 November 2026
+- **Server day prepared:** an admin SSH key (the client pastes its public half into DigitalOcean, so no passwords are shared), the install package built and checked, a step-by-step server-day checklist (`infra/vps/SERVER_DAY.md`), and the app build can now be pointed at the new server's address in one command.
+- **Go / no-go report, first draft** (Claude Docs): what the bot can trade, the cost of every trade, every test result, the safety already built, what is still to come, and proposed go / no-go criteria. Today's answer: no-go until the practice period on the server shows a profit.
+- Client support: checked the "OctoBot" site (octobot-ai.net) he found; it shows the signs of a deposit scam (fixed promised profit, bigger deposit = bigger promise, money sent to the platform, a borrowed name). Advised not to deposit, with a checklist for checking any platform.
+
+### 23 November 2026
+- **Change password** in the app (Bot › Settings) and on the website: needs the current password and the two-step code when that is on, signs out other devices, recorded in the activity log. 3 tests. App v0.6.1.
+- **Weekly report email** for the practice period, every Monday at 8:00 New York time: trades and result after fees, balance change, hours watching the market, opportunities and highest confidence, safety pauses, problems and the Coinbase account check; says plainly when the bot was stopped or found nothing worth trading. 2 tests.
+
+### 24 November 2026
+- **Nvidia quick study** (client's idea): 14 trading days of free 1-minute data. Nvidia's moves are larger than its likely trading cost, but no simple strategy showed an edge (the stock fell 20 % in the period). A proper test needs 1–2 years of data. Coinbase also offers **US stock options** (SPY, QQQ, NVDA; buy calls and puts): first spread snapshot taken outside market hours, to be re-measured during the session.
+
+### 26 November 2026
+- **Cloud server live** (client's DigitalOcean droplet, Ubuntu 24.04, 2 CPU / 4 GB, New York): installed with the setup kit in one run. Bot, order-book recorder and website running as services, HTTPS certificate, firewall, daily backups, key file in place, password login off (SSH key only). Temporary web address on sslip.io until the client has a domain. The bot sees live BTC Perp prices; the recorder started collecting data for AI model v3.
+- **App built for the server** (v0.6.1, pointed at the new address).
+
 ---
 
 ## Waiting on the client
-- Read-only Coinbase API key (connect in the app) to confirm his real fee level.
+- Where his money is held: the connected account shows $0.00 (main account, another portfolio, or the futures account?).
+- iPhone or Android? An iPhone needs an Apple Developer account ($99 / year) for a private TestFlight install.
 - Approval of the cloud server (about $20–80 / month) so the recorder runs 24/7.
 - Approval of historical options data (about $700+ / month) if the options track continues.

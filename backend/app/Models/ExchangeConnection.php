@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
+use App\Casts\VaultEncrypted;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * An exchange API key the account owner connected. The private key is encrypted with the app key
- * and is never returned by the API.
+ * An exchange API key the account owner connected. The private key is encrypted (on the cloud server
+ * with its own key file, see KeyVault) and is never returned by the API.
  */
 class ExchangeConnection extends Model
 {
@@ -19,7 +20,7 @@ class ExchangeConnection extends Model
     protected function casts(): array
     {
         return [
-            'private_key' => 'encrypted',
+            'private_key' => VaultEncrypted::class,
             'permissions' => 'array',
             'fee_tier' => 'array',
             'verified_at' => 'datetime',

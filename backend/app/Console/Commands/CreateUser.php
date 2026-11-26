@@ -10,12 +10,12 @@ class CreateUser extends Command
 {
     protected $signature = 'bot:create-user {email} {--name=} {--role=viewer : owner or viewer}';
 
-    protected $description = 'Create an app user. The password is prompted, never passed on the command line.';
+    protected $description = 'Create an app user. The password is prompted (or read from the BOT_USER_PASSWORD environment variable by scripts), never passed on the command line.';
 
     public function handle(): int
     {
         $role = $this->option('role');
-        $password = $this->secret('Password (min 12 characters)');
+        $password = getenv('BOT_USER_PASSWORD') ?: $this->secret('Password (min 12 characters)');
 
         $validator = Validator::make(
             ['email' => $this->argument('email'), 'password' => $password, 'role' => $role],

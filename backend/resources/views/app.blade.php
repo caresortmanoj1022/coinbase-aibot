@@ -225,6 +225,7 @@ a.btn { text-decoration:none; }
       <div class="muted">Sign in to your trading dashboard</div>
       <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
       <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <div class="field hidden" id="codeField"><label for="code">6-digit code from your authenticator app</label><input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="123 456" maxlength="16"><div class="k" style="margin-top:4px">Lost your phone? Enter one of your recovery codes instead.</div></div>
       <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Sign in</button>
       <div class="err" id="loginErr"></div>
       @if ($recordedAt)
@@ -259,7 +260,7 @@ a.btn { text-decoration:none; }
         @if ($recordedAt)
         <span>Test server: replaying a paper-trading session recorded {{ $recordedAt }} on real market prices. Bot controls are available when the live engine is connected. Not real money.</span>
         @else
-        <span>Paper trading: simulated fills on live Deribit market prices. Not real money.</span>
+        <span>Paper trading: simulated fills on live market prices (Coinbase BTC Perp, or Deribit for options). Not real money.</span>
         @endif
       </div>
       <div id="page" class="fade-in"></div>
@@ -324,6 +325,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const usd = (v, signed) => v == null ? '–' : (v < 0 ? '-' : (signed && v > 0 ? '+' : '')) + '$' + Math.abs(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
 const pct = (v, d = 1) => v == null ? '–' : (v * 100).toFixed(d) + '%';
 const btc = v => v == null ? '–' : Number(v).toFixed(4) + ' BTC';
+// Option prices are quoted in BTC; BTC Perp prices in USD.
+const px = (t, which) => t[which + '_price_usd'] != null ? usd(t[which + '_price_usd']) : btc(t[which + '_price_btc']);
 const tm = ms => ms ? new Date(ms).toLocaleTimeString('en-GB', {hour12:false}) + '.' + String(ms % 1000).padStart(3, '0') : '–';
 const dt = ms => ms ? new Date(ms).toLocaleString('en-GB', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', second:'2-digit'}) : '–';
 const dur = ms => ms == null ? '–' : ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(2) + ' s';
@@ -390,7 +393,7 @@ async function api(path, opts = {}) {
   const res = await fetch(API + path, { ...opts, headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
   if (res.status === 401 && token) { signOut(); throw new Error('Your session expired. Please sign in again.'); }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.message || ('Request failed (' + res.status + ')'));
+  if (!res.ok) { const err = new Error(body.message || ('Request failed (' + res.status + ')')); err.status = res.status; err.body = body; throw err; }
   return body;
 }
 function toast(msg) {
@@ -469,9 +472,9 @@ function candidatesTable(threshold, stop, compact) {
   const ba = compact ? '' : 'hide-sm';
   const rows = [['CALL', bot?.best_call], ['PUT', bot?.best_put]].map(([side, c]) => c ? `<tr>
     <td>${sideChip(side)}</td><td>${esc(c.instrument)}</td>${compact ? '' : `<td class="tr num ${ba}">${c.bid} / ${c.ask}</td>`}
-    <td class="tr num ${c.spread_pct > stop ? 'neg' : ''}">${pct(c.spread_pct)}</td><td class="tr num"><b>${pct(c.probability, 2)}</b></td></tr>`
+    <td class="tr num ${c.spread_pct > stop ? 'neg' : ''}">${pct(c.spread_pct, c.spread_pct < 0.01 ? 3 : 1)}</td><td class="tr num"><b>${pct(c.probability, 2)}</b></td></tr>`
     : `<tr><td>${sideChip(side)}</td><td colspan="4" class="muted">No eligible contract</td></tr>`).join('');
-  return `<div class="table-wrap"><table><thead><tr><th>Side</th><th>Contract</th>${compact ? '' : `<th class="tr ${ba}">Bid / Ask (BTC)</th>`}<th class="tr">Spread</th><th class="tr">${compact ? 'Conf.' : 'Confidence'}</th></tr></thead><tbody>${rows}</tbody></table></div>
+  return `<div class="table-wrap"><table><thead><tr><th>Side</th><th>Contract</th>${compact ? '' : `<th class="tr ${ba}">Bid / Ask</th>`}<th class="tr">Spread</th><th class="tr">${compact ? 'Conf.' : 'Confidence'}</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="explain">Red spread = wider than the ${pct(stop, 0)} stop loss. A trade needs ≥ ${pct(threshold, 0)} confidence after spread and fees.</div>`;
 }
 function renderDashboard() {
@@ -498,7 +501,7 @@ function renderDashboard() {
     <div class="card c8">
       <div class="card-h"><h3>BTC / USD index</h3><span class="r num ${cls(ch)}" style="font-weight:700">${usd(d.btc_index_usd)} <span style="font-size:12px">${ch >= 0 ? '▲' : '▼'} ${usd(Math.abs(ch))}</span></span></div>
       <div data-chart="btc">${areaChart(prices, chartWidth('btc', window.innerWidth > 1100 ? 0.66 : 1), 230, ch >= 0 ? '#22c55e' : '#f04452', { axis: true, fmt: v => '$' + Math.round(v).toLocaleString('en-US') })}</div>
-      <div class="explain" style="margin-top:6px">Last ${prices.length} seconds · ${d.replay ? 'recorded session' : 'Deribit BTC index'}</div>
+      <div class="explain" style="margin-top:6px">Last ${prices.length} seconds · ${d.replay ? 'recorded session' : 'live BTC price'}</div>
     </div>
     <div class="card c4">
       <div class="card-h"><h3>AI opportunity filter</h3><span class="r chip" style="background:rgba(79,140,255,.14);color:var(--accent2)">MIN ${pct(thr, 0)}</span></div>
@@ -531,6 +534,7 @@ function renderControls() {
         <button class="btn btn-ghost" data-goto="active">${icon('replay')} Replay a recorded trade</button>
       </div>
       <div class="explain">${d.replay ? 'Controls are disabled on this test server because it shows a recorded session. They control the engine when it is connected.' : 'Stop prevents new entries; an open position still exits on schedule. Emergency stop closes it immediately.'} Only the account owner can control the bot.</div>
+      ${s.entry_block_text ? `<div class="note">${icon('pause')} ${esc(s.entry_block_text)}. Safety check: no new trades for now.</div>` : ''}
     </div>
     <div class="card c7">
       <div class="card-h"><h3>Risk settings</h3>${user?.role === 'owner' && saved ? `<button class="r btn btn-primary sm" id="editSettings" style="white-space:nowrap">${icon('sliders')} Edit settings</button>` : '<span class="r muted" style="font-size:12px">Owner only</span>'}</div>
@@ -548,11 +552,108 @@ function renderControls() {
         ${saved.engine_connected ? 'Changes are sent to the running engine straight away.' : 'This test server shows a recorded session, so changes are saved here and applied when the live engine is connected.'}
         <a href="#" data-goto="calc" style="color:var(--accent2)">Check these settings in the strategy calculator →</a></div>` : '<div class="empty">Loading settings…</div>'}
     </div>
+    <div class="card c12"><div class="card-h"><h3>Password</h3><button class="r btn btn-ghost sm" id="pwChange">Change password</button></div>
+      <div class="explain" style="margin-top:-6px">Use at least 10 characters with letters and numbers. Changing it signs out your other devices.</div>
+    </div>
+    <div class="card c12"><div class="card-h"><h3>Two-step login</h3><span class="r chip" style="${user?.two_factor_enabled ? 'background:rgba(34,197,94,.15);color:var(--green)' : 'background:rgba(139,148,167,.15);color:var(--muted)'}">${user?.two_factor_enabled ? 'ON' : 'OFF'}</span></div>
+      <div class="explain" style="margin-top:-6px">${user?.two_factor_enabled
+        ? 'Signing in, changing settings and connecting Coinbase need a 6-digit code from your authenticator app as well as your password.'
+        : 'Adds a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy) to signing in and to sensitive changes. Required before live trading can ever be switched on.'}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">${user?.two_factor_enabled
+        ? `<button class="btn btn-ghost sm" id="tfaCodes">New recovery codes</button><button class="btn btn-ghost sm" id="tfaOff">Turn off</button>`
+        : `<button class="btn btn-primary sm" id="tfaOn">${icon('shield')} Turn on two-step login</button>`}</div>
+    </div>
     <div class="card c12"><div class="card-h"><h3>Best contracts right now</h3></div>${candidatesTable(s.confidence_threshold ?? .97, s.stop_loss_pct ?? .03)}</div>
   </div>`;
   wireCommon();
   document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => command(b.dataset.cmd));
   if ($('editSettings')) $('editSettings').onclick = openSettings;
+  if ($('pwChange')) $('pwChange').onclick = openPasswordChange;
+  if ($('tfaOn')) $('tfaOn').onclick = openTwoFactorSetup;
+  if ($('tfaOff')) $('tfaOff').onclick = () => openTwoFactorConfirm('Turn off two-step login', 'Turn off', '/auth/two-factor/disable', () => { setUser({ two_factor_enabled: false }); toast('Two-step login turned off'); });
+  if ($('tfaCodes')) $('tfaCodes').onclick = () => openTwoFactorConfirm('New recovery codes', 'Make new codes', '/auth/two-factor/recovery-codes', r => showRecoveryCodes(r.recovery_codes));
+}
+
+/* ---------- two-step login set-up ---------- */
+function setUser(changes) {
+  user = { ...user, ...changes };
+  try { sessionStorage.setItem('user', JSON.stringify(user)); } catch (e) {}
+  if (page === 'controls') renderControls();
+}
+function drawer(title, body) {
+  $('overlay').innerHTML = `<div class="scrim" data-close></div><aside class="drawer" style="width:min(480px,100%)">
+    <div style="display:flex;align-items:center;gap:10px"><b style="font-size:16px">${esc(title)}</b><button class="icon-btn" data-close>${icon('x')}</button></div>${body}</aside>`;
+  $('overlay').querySelectorAll('[data-close]').forEach(el => el.onclick = () => $('overlay').innerHTML = '');
+}
+function openPasswordChange() {
+  drawer('Change password', `<form id="pwForm" autocomplete="off">
+    <div class="field"><label for="pwOld">Current password</label><input id="pwOld" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="pwNew">New password</label><input id="pwNew" type="password" autocomplete="new-password" minlength="10" required>
+      <div class="k" style="margin-top:4px">At least 10 characters, with letters and numbers.</div></div>
+    <div class="field"><label for="pwNew2">New password again</label><input id="pwNew2" type="password" autocomplete="new-password" minlength="10" required></div>
+    ${codeInput('pwCode')}
+    <button class="btn btn-primary btn-block" type="submit" id="pwBtn">Change password</button><div class="err" id="pwErr"></div></form>`);
+  $('pwForm').onsubmit = async e => {
+    e.preventDefault(); $('pwErr').textContent = '';
+    if ($('pwNew').value !== $('pwNew2').value) { $('pwErr').textContent = 'The two new passwords are not the same.'; return; }
+    $('pwBtn').disabled = true;
+    try {
+      const r = await api('/auth/password', { method: 'POST', body: JSON.stringify({ current_password: $('pwOld').value,
+        password: $('pwNew').value, password_confirmation: $('pwNew2').value, code: codeValue('pwCode') }) });
+      $('overlay').innerHTML = '';
+      toast(r.other_devices_signed_out ? `Password changed. ${r.other_devices_signed_out} other device(s) signed out.` : 'Password changed');
+    } catch (err) {
+      const errs = err.body?.errors || {};
+      $('pwErr').textContent = (errs.current_password || errs.password || errs.code || [err.message])[0];
+    } finally { if ($('pwBtn')) $('pwBtn').disabled = false; }
+  };
+}
+function openTwoFactorSetup() {
+  drawer('Turn on two-step login', `<form id="tfaPwForm" autocomplete="off">
+    <div class="explain">1. Install an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or Authy).</div>
+    <div class="field"><label for="tfaPw">Your password, to start</label><input id="tfaPw" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary btn-block" type="submit" id="tfaBtn">Continue</button><div class="err" id="tfaErr"></div></form>`);
+  $('tfaPwForm').onsubmit = async e => {
+    e.preventDefault(); $('tfaErr').textContent = ''; $('tfaBtn').disabled = true;
+    try {
+      const r = await api('/auth/two-factor/setup', { method: 'POST', body: JSON.stringify({ password: $('tfaPw').value }) });
+      drawer('Turn on two-step login', `<form id="tfaCodeForm" autocomplete="off">
+        <div class="explain">2. In the app, add an account and scan this code. If you can't scan, choose "enter a setup key" and type the key below.</div>
+        <div style="background:#fff;border-radius:12px;padding:10px;width:max-content;margin:0 auto">${r.qr_svg}</div>
+        <div class="field"><label>Setup key</label><div class="num" style="font-size:15px;letter-spacing:.06em;word-break:break-all;user-select:all">${esc(r.secret)}</div></div>
+        <div class="field"><label for="tfaCode">3. Enter the 6-digit code the app shows</label><input id="tfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></div>
+        <button class="btn btn-primary btn-block" type="submit" id="tfaBtn2">Turn on</button><div class="err" id="tfaErr2"></div></form>`);
+      $('tfaCode').focus();
+      $('tfaCodeForm').onsubmit = async e2 => {
+        e2.preventDefault(); $('tfaErr2').textContent = ''; $('tfaBtn2').disabled = true;
+        try {
+          const c = await api('/auth/two-factor/confirm', { method: 'POST', body: JSON.stringify({ code: $('tfaCode').value }) });
+          setUser({ two_factor_enabled: true }); showRecoveryCodes(c.recovery_codes);
+        } catch (err) { $('tfaErr2').textContent = err.message; }
+        finally { if ($('tfaBtn2')) $('tfaBtn2').disabled = false; }
+      };
+    } catch (err) { $('tfaErr').textContent = err.message; $('tfaPw').value = ''; }
+    finally { if ($('tfaBtn')) $('tfaBtn').disabled = false; }
+  };
+}
+function showRecoveryCodes(codes) {
+  drawer('Your recovery codes', `<div class="explain">Two-step login is on. Write these codes down or save them somewhere safe. Each one signs you in <b>once</b> if you lose your phone. They will not be shown again.</div>
+    <div class="num" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:15px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;user-select:all">${codes.map(c => `<span>${esc(c)}</span>`).join('')}</div>
+    <button class="btn btn-primary btn-block" data-close style="margin-top:14px">I have saved them</button>`);
+}
+function openTwoFactorConfirm(title, okLabel, path, done) {
+  drawer(title, `<form id="tfaForm" autocomplete="off">
+    <div class="field"><label for="tfaPw3">Your password</label><input id="tfaPw3" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="tfaCode3">6-digit code from your authenticator app</label><input id="tfaCode3" inputmode="numeric" autocomplete="one-time-code" maxlength="16" required></div>
+    <button class="btn btn-primary btn-block" type="submit" id="tfaBtn3">${esc(okLabel)}</button><div class="err" id="tfaErr3"></div></form>`);
+  $('tfaForm').onsubmit = async e => {
+    e.preventDefault(); $('tfaErr3').textContent = ''; $('tfaBtn3').disabled = true;
+    try {
+      const r = await api(path, { method: 'POST', body: JSON.stringify({ password: $('tfaPw3').value, code: $('tfaCode3').value }) });
+      $('overlay').innerHTML = ''; done(r);
+    } catch (err) { $('tfaErr3').textContent = err.message; }
+    finally { if ($('tfaBtn3')) $('tfaBtn3').disabled = false; }
+  };
 }
 
 /* ---------- Trade: manual CALL / PUT practice on real Coinbase prices ---------- */
@@ -663,6 +764,10 @@ async function pPlace(side) {
   } catch (e) { if ($('pErr')) { $('pErr').textContent = e.message; document.querySelectorAll('[data-side]').forEach(b => b.disabled = false); } }
 }
 
+/* ---------- "confirm it's you": password, plus the authenticator code when two-step login is on ---------- */
+const codeInput = id => user?.two_factor_enabled ? `<div class="field"><label for="${id}">6-digit code from your authenticator app</label><input id="${id}" inputmode="numeric" autocomplete="one-time-code" maxlength="16" required></div>` : '';
+const codeValue = id => $(id) ? $(id).value : null;
+
 /* ---------- editable risk settings (owner, password + audit) ---------- */
 let saved = null;
 const INSTRUMENT_LABEL = { btc_options: 'BTC options', btc_perp: 'BTC Perp' };
@@ -682,11 +787,12 @@ function openSettings() {
       ${num('sAlloc', 'Capital per trade', +(v.allocation_pct * 100).toFixed(1), 1, 25, 0.5, '%', 'Share of the latest balance used for each trade. 1 to 25%.')}
       ${num('sStop', 'Stop loss per trade', +(v.stop_loss_pct * 100).toFixed(2), 0.5, 20, 0.1, '%', 'The position is closed if it loses this much. 0.5 to 20%.')}
       ${sel('sHold', 'Max holding period', HOLDS, v.max_hold_seconds)}
-      ${num('sDaily', 'Daily loss limit', +(v.daily_loss_limit_pct * 100).toFixed(1), 1, 50, 0.5, '%', 'The bot stops for the day after losing this much. Saved now; enforced when live trading is built.')}
+      ${num('sDaily', 'Daily loss limit', +(v.daily_loss_limit_pct * 100).toFixed(1), 1, 50, 0.5, '%', 'The bot stops itself for the rest of the day (UTC) after losing this much. 1 to 50%.')}
       ${sel('sInstr', 'Instrument', [['btc_options', 'BTC options'], ['btc_perp', 'BTC Perp (futures)']], v.instrument)}
       ${sel('sOrder', 'Order type', [['market', 'Market (pays the spread)'], ['limit', 'Limit (cheaper, may not fill)']], v.order_type)}
       <div class="note" style="color:var(--muted);border-color:var(--line);background:var(--panel2)">Fixed rules, not editable: no leverage, one open position at a time, live trading locked until Milestone 3.</div>
       <div class="field"><label for="sPw">Your password, to confirm</label><input id="sPw" type="password" autocomplete="current-password" required></div>
+      ${codeInput('sCode')}
       <button class="btn btn-primary btn-block" type="submit" id="sBtn">Save settings</button>
       <div class="err" id="sErr"></div>
     </form></aside>`;
@@ -697,7 +803,7 @@ function openSettings() {
     try {
       const r = await api('/settings', { method: 'PUT', body: JSON.stringify({
         confidence_threshold: p('sConf'), allocation_pct: p('sAlloc'), stop_loss_pct: p('sStop'), max_hold_seconds: +$('sHold').value,
-        daily_loss_limit_pct: p('sDaily'), instrument: $('sInstr').value, order_type: $('sOrder').value, password: $('sPw').value }) });
+        daily_loss_limit_pct: p('sDaily'), instrument: $('sInstr').value, order_type: $('sOrder').value, password: $('sPw').value, code: codeValue('sCode') }) });
       saved = r; $('overlay').innerHTML = '';
       toast(!r.changed?.length ? 'No changes' : r.sent_to_engine ? 'Settings saved and sent to the engine' : 'Settings saved (applied when the live engine is connected)');
       poll(true);
@@ -787,7 +893,7 @@ async function renderActive(force) {
     $('page').innerHTML = activeLayout({
       side: p.side, instrument: p.instrument, is_test: p.is_test, held: p.held_ms, limit: hold, remaining: p.remaining_ms,
       color: p.stop_triggered ? '#f04452' : '#4f8cff', title: 'Open position',
-      rows: [['Entry price', btc(p.entry_price_btc)], ['Position amount', `${usd(p.entry_cost_usd)} · ${p.contracts} contracts`],
+      rows: [['Entry price', px(p, "entry")], ['Position amount', `${usd(p.entry_cost_usd)} · ${p.contracts} contracts`],
         ['Entry time', tm(p.entry_fill_ms)], ['Unrealised P&L (at bid)', usd(p.unrealised_pnl_usd_at_bid, true), cls(p.unrealised_pnl_usd_at_bid)],
         ['Stop loss', `${usd(p.stop_loss_usd)} vs ${esc(p.stop_reference)}${p.stop_triggered ? ' · TRIGGERED' : ''}`, p.stop_triggered ? 'neg' : 'pos'],
         ['Exit status', label(p.exit_status)]],
@@ -824,9 +930,9 @@ function drawReplayFrame(t, f, playing) {
   const held = filled ? Math.max(0, Math.min(now, end) - fill) : 0, limit = 15000, stopHit = exitStarted && t.exit_reason === 'stop_loss';
   const step = (done, title, sub, time, danger) => `<div class="step ${done ? 'done' : 'pending'} ${danger ? 'danger' : ''}"><div class="b"></div><div><b>${title}</b><span class="t">${sub}</span></div><span class="t num">${time}</span></div>`;
   const steps = step(true, 'Signal', t.is_test ? `Test trade, forced for demonstration (model ${pct(t.model_probability, 2)})` : `Model confidence ${pct(t.model_probability, 2)}`, tm(t.signal_ms))
-    + step(filled, 'Entry filled', `${t.contracts} contracts @ ${btc(t.entry_price_btc)}${t.contracts < t.requested_contracts ? ` · partial fill (${t.requested_contracts} requested)` : ''}`, tm(t.entry_fill_ms))
+    + step(filled, 'Entry filled', `${t.contracts} contracts @ ${px(t, "entry")}${t.contracts < t.requested_contracts ? ` · partial fill (${t.requested_contracts} requested)` : ''}`, tm(t.entry_fill_ms))
     + step(exitStarted, t.exit_reason === 'stop_loss' ? 'Stop loss triggered' : 'Exit started · ' + esc(label(t.exit_reason)), `after ${dur((t.exit_start_ms || fill) - fill)}`, tm(t.exit_start_ms), t.exit_reason === 'stop_loss')
-    + step(closed, 'Position closed', `@ ${btc(t.exit_price_btc)} · fees ${usd((t.entry_fee_usd || 0) + (t.exit_fee_usd || 0))}`, tm(t.exit_fill_ms));
+    + step(closed, 'Position closed', `@ ${px(t, "exit")} · fees ${usd((t.entry_fee_usd || 0) + (t.exit_fee_usd || 0))}`, tm(t.exit_fill_ms));
   const chips = tradesCache.map(x => `<button class="${x.id === t.id ? 'on' : ''}" data-replay="${x.id}">#${x.id} ${esc(x.side)}${x.is_test ? ' · test' : ''}</button>`).join('');
   $('page').innerHTML = activeLayout({
     side: t.side, instrument: t.instrument, is_test: t.is_test, held, limit, remaining: Math.max(0, limit - held),
@@ -834,7 +940,7 @@ function drawReplayFrame(t, f, playing) {
     badge: playing ? `<span class="chip" style="background:rgba(245,165,36,.14);color:var(--amber)">×${Math.round(6000 / span)} slower</span>` : '',
     footer: `<button class="btn btn-primary" style="margin-top:8px" data-replay="${t.id}">${icon('replay')} ${playing ? 'Restart replay' : 'Replay this trade'}</button>
       <div class="explain">${playing ? 'Real timestamps and prices, slowed down so each step is visible.' : 'No open position: the bot is waiting for a qualifying opportunity.'}</div>`,
-    rows: [['Entry price', btc(t.entry_price_btc)], ['Position amount', `${usd(t.entry_cost_usd)} · ${t.contracts} contracts`], ['Entry time', dt(t.entry_fill_ms)],
+    rows: [['Entry price', px(t, "entry")], ['Position amount', `${usd(t.entry_cost_usd)} · ${t.contracts} contracts`], ['Entry time', dt(t.entry_fill_ms)],
       ['Stop loss', stopHit ? 'Triggered' : 'Armed (3%)', stopHit ? 'neg' : 'pos'],
       ['Exit status', closed ? 'Closed · ' + esc(label(t.exit_reason)) : exitStarted ? 'Closing' : filled ? 'Holding' : 'Order pending'],
       [closed ? 'Realised P&L (after fees)' : 'P&L', closed ? `<b>${usd(t.net_pnl_usd, true)}</b>` : '—', closed ? cls(t.net_pnl_usd) : '']],
@@ -855,12 +961,12 @@ function renderHistory() {
   const list = tradesCache.filter(t => histFilter === 'all' || (histFilter === 'test' ? t.is_test : !t.is_test));
   const rows = list.map(t => `<tr class="click" data-trade="${t.id}">
     <td><b>BTC/USD</b><div class="k">${esc(t.instrument)}</div></td><td>${sideChip(t.side)} ${testChip(t)}</td>
-    <td class="tr num">${usd(t.entry_cost_usd)}</td><td class="tr num">${btc(t.entry_price_btc)}</td><td class="tr num">${btc(t.exit_price_btc)}</td>
+    <td class="tr num">${usd(t.entry_cost_usd)}</td><td class="tr num">${px(t, "entry")}</td><td class="tr num">${px(t, "exit")}</td>
     <td class="num">${dt(t.entry_fill_ms)}</td><td class="num">${dur(t.holding_ms)}</td><td class="tr num">${usd((t.entry_fee_usd || 0) + (t.exit_fee_usd || 0))}</td>
     <td>${esc(label(t.exit_reason))}</td><td class="tr num ${cls(t.net_pnl_usd)}"><b>${usd(t.net_pnl_usd, true)}</b></td></tr>`).join('');
   const cards = list.map(t => `<div class="hcard" data-trade="${t.id}"><div style="display:flex;gap:8px;align-items:center"><b>BTC/USD</b>${sideChip(t.side)}${testChip(t)}
     <span style="margin-left:auto" class="num ${cls(t.net_pnl_usd)}"><b>${usd(t.net_pnl_usd, true)}</b></span></div><div class="k">${esc(t.instrument)}</div>
-    <div class="hgrid"><div><span>Amount</span>${usd(t.entry_cost_usd)}</div><div><span>Entry</span>${btc(t.entry_price_btc)}</div><div><span>Exit</span>${btc(t.exit_price_btc)}</div>
+    <div class="hgrid"><div><span>Amount</span>${usd(t.entry_cost_usd)}</div><div><span>Entry</span>${px(t, "entry")}</div><div><span>Exit</span>${px(t, "exit")}</div>
     <div><span>Opened</span>${tm(t.entry_fill_ms)}</div><div><span>Held</span>${dur(t.holding_ms)}</div><div><span>Exit</span>${esc(label(t.exit_reason))}</div></div></div>`).join('');
   const seg = ['all', 'strategy', 'test'].map(f => `<button class="${histFilter === f ? 'on' : ''}" data-filter="${f}">${label(f)}</button>`).join('');
   $('page').innerHTML = `<div class="card">
@@ -1116,6 +1222,7 @@ async function renderAssets(force) {
           <div class="field"><label for="cbKey">API key name</label><input id="cbKey" placeholder="organizations/…/apiKeys/…" spellcheck="false" required></div>
           <div class="field"><label for="cbPem">Private key</label><textarea id="cbPem" rows="5" placeholder="-----BEGIN EC PRIVATE KEY-----" spellcheck="false" required></textarea></div>
           <div class="field"><label for="cbPw">Your app password</label><input id="cbPw" type="password" autocomplete="current-password" required></div>
+          ${codeInput('cbCode')}
           <button class="btn btn-primary btn-block" type="submit" id="cbBtn">Check and connect</button>
           <div class="err" id="cbErr"></div>
         </form>
@@ -1124,7 +1231,7 @@ async function renderAssets(force) {
     $('cbForm').onsubmit = async e => {
       e.preventDefault(); $('cbErr').textContent = ''; $('cbBtn').disabled = true; $('cbBtn').textContent = 'Checking with Coinbase…';
       try {
-        await api('/coinbase/connection', { method: 'POST', body: JSON.stringify({ key_name: $('cbKey').value, private_key: $('cbPem').value, password: $('cbPw').value }) });
+        await api('/coinbase/connection', { method: 'POST', body: JSON.stringify({ key_name: $('cbKey').value, private_key: $('cbPem').value, password: $('cbPw').value, code: codeValue('cbCode') }) });
         $('cbForm').reset(); toast('Coinbase connected (View only)'); renderAssets(true);
       } catch (err) { $('cbErr').textContent = err.message; $('cbPw').value = ''; }
       finally { if ($('cbBtn')) { $('cbBtn').disabled = false; $('cbBtn').textContent = 'Check and connect'; } }
@@ -1224,7 +1331,7 @@ async function openTrade(id) {
     ${kv('Status', esc(label(t.status)))}${kv('Exit reason', esc(label(t.exit_reason)))}${kv('Contracts', `${t.contracts} of ${t.requested_contracts} requested`)}
     ${kv('Allocation (10%)', usd(t.allocation_usd))}${kv('Model confidence', pct(t.model_probability, 2))}
     <div class="card-h" style="margin:22px 0 6px"><h3>Prices & timing</h3></div>
-    ${kv('Entry price', btc(t.entry_price_btc))}${kv('Exit price', btc(t.exit_price_btc))}${kv('BTC index at entry', usd(t.entry_index_usd))}
+    ${kv('Entry price', px(t, "entry"))}${kv('Exit price', px(t, "exit"))}${kv('BTC index at entry', usd(t.entry_index_usd))}
     ${kv('Signal', dt(t.signal_ms))}${kv('Entry fill', tm(t.entry_fill_ms))}${kv('Exit fill', tm(t.exit_fill_ms))}${kv('Holding', dur(t.holding_ms))}
     <div class="card-h" style="margin:22px 0 6px"><h3>Money</h3></div>
     ${kv('Investment', usd(t.entry_cost_usd))}${kv('Exit value', usd(t.exit_value_usd))}${kv('Gross P&L', usd(t.gross_pnl_usd, true), cls(t.gross_pnl_usd))}
@@ -1245,11 +1352,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('overlay')
 $('loginForm').onsubmit = async e => {
   e.preventDefault(); $('loginErr').textContent = ''; $('loginBtn').disabled = true;
   try {
-    const r = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email: $('email').value, password: $('password').value, device_name: 'web' }) });
-    token = r.token; user = r.user; $('password').value = '';
+    const r = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email: $('email').value, password: $('password').value, code: $('code').value || null, device_name: 'web' }) });
+    token = r.token; user = r.user; $('password').value = ''; $('code').value = ''; $('codeField').classList.add('hidden');
     try { sessionStorage.setItem('token', token); sessionStorage.setItem('user', JSON.stringify(user)); } catch (err) {}
     showApp();
-  } catch (err) { $('loginErr').textContent = err.message; }
+  } catch (err) {
+    $('loginErr').textContent = err.message;
+    if (err.body?.two_factor_required) { $('codeField').classList.remove('hidden'); $('code').value = ''; $('code').focus(); }
+  }
   finally { $('loginBtn').disabled = false; }
 };
 $('logout').onclick = async () => { try { await api('/auth/logout', { method: 'POST' }); } catch (e) {} signOut(); };

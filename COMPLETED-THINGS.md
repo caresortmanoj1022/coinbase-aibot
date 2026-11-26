@@ -1,7 +1,7 @@
 # Project ka poora hisaab
 
 Yeh file aapke liye hai: project kya hai, ab tak kya bana hai, client abhi kya check kar sakta hai, aur aage kya baaki hai.
-Last update: **11 November 2026**. English mein detail chahiye toh [COMPLETED_TASKS.md](COMPLETED_TASKS.md) aur [PENDING_TASKS.md](PENDING_TASKS.md) dekhein.
+Last update: **13 November 2026**. English mein detail chahiye toh [COMPLETED_TASKS.md](COMPLETED_TASKS.md) aur [PENDING_TASKS.md](PENDING_TASKS.md) dekhein.
 
 ---
 
@@ -97,8 +97,14 @@ Menu ab simple hai: upar main pages, aur studies / AI / calculator **"Research"*
 
 ### B. Android app (APK)
 - GitHub Actions par cloud mein build hota hai (repo **coinbase-aibot**, Actions tab → latest build → APK download).
-- App **offline demo** hai: recorded data dikhata hai. "Research" tab mein BTC Perp ke live prices aur AI model ka page bhi hai.
-- Real server se connect Milestone 2 ke server ke baad hoga.
+- **Naya: app ab server se connected hai (v0.3, 13 Nov)**, kyunki client sirf app chahta hai, website nahi. File: `dist/BTC-Options-Bot-app-v0.3.apk`.
+  - **Asli login** (website wala hi email / password). Login phone ke secure storage mein rehta hai.
+  - **Trade** tab: CALL / PUT practice, website jaisa hi (same balance, real Coinbase prices, real 0.10% fee).
+  - **Bot** tab: Overview, Controls, Active trade, History, Performance (abhi recorded 2 Nov session) + **Settings** (owner password se edit).
+  - **Assets** tab (sirf owner): balance, real taker / maker fee, deposit address **QR** ke saath, recent activity, Connect / Disconnect Coinbase.
+  - **Research** tab: BTC Perp, AI model, Options study, **Calculator**.
+  - Coinbase key phone mein kabhi save nahi hoti, sirf server par encrypted.
+- Abhi code alag branch (`mobile-app-server`) par hai; phone par test karke `main` mein merge karenge.
 - **iPhone app** ke liye client ka Apple Developer account ($99 / saal) chahiye, abhi nahi hai.
 
 ### C. Documents / reports jo client ko diye
@@ -118,6 +124,7 @@ Menu ab simple hai: upar main pages, aur studies / AI / calculator **"Research"*
 | **5 Nov** | 2 saal ka BTC data download; **AI model v1 aur v2** trained + tested; order-book recorder start; AI model page (web + app) |
 | **6 Nov** | **AI model v3** pipeline (order book); limit vs market order cost study; naya GitHub repo **coinbase-aibot**; **Edit settings** + **Strategy calculator** |
 | **11 Nov** | Client ke "familiar process" ke liye: naya **Trade** page (CALL / PUT dabao, countdown, result; real Coinbase prices, practice money); menu simple kiya (Research alag, phone par More) |
+| **13 Nov** | Client ne **View-only key connect** ki: real futures fee **0.10% taker** (humne 0.05% maana tha). Client sirf app chahta hai, isliye **mobile app ko server se joda**: asli login, Trade, Assets (QR + fees), Settings edit, Calculator |
 
 ---
 
@@ -125,12 +132,12 @@ Menu ab simple hai: upar main pages, aur studies / AI / calculator **"Research"*
 
 | # | Kya | Kyun |
 |---|---|---|
-| 1 | **Read-only Coinbase API key** (View permission only, ECDSA). Client khud app mein Assets → Connect Coinbase par paste kare. | Uski real fee pata chalegi; isse decide hoga ki limit orders kitna bachayenge |
+| 1 | ✅ **Read-only Coinbase API key**: mil gayi aur connected (13 Nov). Fee 0.10% taker. Account mein abhi $0 dikh raha hai, client se confirm karna hai ki paisa kahan hai. | Real fee mil gayi; ab studies is fee par update karni hain |
 | 2 | **Cloud server approval** (~$20–80 / mahina) | Bot aur recorder 24/7 chalne chahiye; abhi recorder sirf hamare PC par chalta hai |
 | 3 | **Options historical data** (~$700+ / mahina), sirf agar options track continue karna hai | Options ka proper backtest |
 | 4 | Likhit mein OK ki **BTC Perp** bhi test kar sakte hain | Proposal mein sirf options likha tha |
 | 5 | Website aur app par **feedback** | Abhi changes sabse saste hain |
-| 6 | **Apple Developer account** ka decision | iPhone app ke liye |
+| 6 | **iPhone ya Android?** iPhone ho toh **Apple Developer account** ($99 / saal, client ke naam par) | Client sirf app chahta hai; iPhone par TestFlight se private install |
 
 ❌ Client se **kabhi** withdraw / transfer permission wali key mat lena. Live trading (M3) ke time bhi sirf View + Trade.
 
@@ -143,7 +150,8 @@ Menu ab simple hai: upar main pages, aur studies / AI / calculator **"Research"*
 - Paper bot mein **limit orders** add karna
 - Lambe holding times aur "AI kab trade NA kare" wala test
 - 2–4 hafte server par paper trading + weekly reports
-- Mobile app ko real server se connect karna
+- Mobile app: phone par test, `main` mein merge; iPhone build (client ke jawab ke baad)
+- Studies / report ko real 0.10% fee par update karna
 - Last mein **Go / No-go report**: options ya perp, aur kya strategy kaam karti hai
 
 **Milestone 3 (sirf "go" ke baad):**
