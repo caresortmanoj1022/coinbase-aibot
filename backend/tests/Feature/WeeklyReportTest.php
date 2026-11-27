@@ -110,4 +110,14 @@ class WeeklyReportTest extends TestCase
         $this->assertStringContainsString('Highest confidence seen: 41%', $out);
         $this->assertStringContainsString('never found a chance it judged good enough after fees', $out);
     }
+
+    public function test_the_first_week_counts_the_starting_deposit_as_the_opening_balance_not_a_gain(): void
+    {
+        DB::connection('engine')->table('ledger')->insert(['ts_ms' => $this->ms($this->monday->subDays(2)->toDateTimeString()),
+            'type' => 'deposit', 'amount_usd' => 10000]);
+        $report = app(WeeklyReport::class);
+        $r = $report->build($this->monday);
+        $this->assertSame(10000.0, $r['balance_start_usd']);
+        $this->assertStringContainsString('$10,000.00 -> $10,000.00 (+$0.00)', $report->text($r));
+    }
 }

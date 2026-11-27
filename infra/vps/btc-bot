@@ -41,6 +41,37 @@ case "${1:-help}" in
     sudo -u btcbot bash $APP/current/infra/vps/backup.sh ;;
   deploy)
     bash $APP/current/infra/vps/deploy.sh "${2:?usage: btc-bot deploy <release.tar.gz>}" ;;
+  set-domain)
+    # Move the website/app address to the client's own domain. The old address keeps working (same certificate),
+    # so apps built for it carry on until the new app is installed.
+    NEW="${2:?usage: btc-bot set-domain <domain, e.g. bot.example.com>}"
+    SITE=/etc/nginx/sites-available/btc-bot
+    case "$NEW" in *[!a-z0-9.-]*|*..*|.*|*.) echo "Not a valid domain: $NEW"; exit 1 ;; esac
+    MYIP="$(curl -s -4 -m 10 https://api.ipify.org || hostname -I | awk '{print $1}')"
+    DNSIP="$(getent ahostsv4 "$NEW" | awk 'NR==1 {print $1}')"
+    if [ "$DNSIP" != "$MYIP" ]; then
+      echo "$NEW points to '${DNSIP:-nothing yet}', this server is $MYIP."
+      echo "Add a DNS A record: $NEW -> $MYIP, wait a few minutes, then run this again."; exit 1
+    fi
+    OLD="$(grep -m1 -oP 'server_name\s+\K[^ ;]+' $SITE)"
+    NAMES="$(grep -m1 -oP 'server_name\s+\K[^;]+' $SITE)"
+    if ! grep -qw -- "$NEW" <<<"$NAMES"; then
+      cp $SITE "$SITE.before-$NEW"
+      sed -i -E "s/(server_name\s+[^;]+);/\1 $NEW;/" $SITE
+      NAMES="$NAMES $NEW"
+    fi
+    nginx -t -q && systemctl reload nginx
+    DOMAINS=""; for d in $NAMES; do DOMAINS="$DOMAINS -d $d"; done
+    # One certificate for all the names, so the old address stays valid too.
+    certbot --nginx --non-interactive --expand --redirect --cert-name "$OLD" $DOMAINS
+    ENV=$SHARED/.env
+    cp $ENV "$ENV.before-$NEW"
+    sed -i "s#^APP_URL=.*#APP_URL=https://$NEW#" $ENV
+    # The sender address only follows the domain while it is still the install default (bot@<old address>).
+    sed -i "s#^MAIL_FROM_ADDRESS=bot@$OLD\$#MAIL_FROM_ADDRESS=bot@$NEW#" $ENV
+    artisan config:cache >/dev/null
+    echo "Health at https://$NEW: $(curl -s -m 10 https://$NEW/api/v1/health || echo 'not reachable')"
+    echo "Done. Build the app with server_url=https://$NEW; the old address keeps working meanwhile." ;;
   rollback)
     PREV="$(cat $APP/previous-release 2>/dev/null || true)"
     [ -n "$PREV" ] && [ -d "$PREV" ] || { echo "No previous release to go back to."; exit 1; }
@@ -60,6 +91,7 @@ btc-bot test-alert          send a test email to the alert recipients
 btc-bot backup              take a backup now
 btc-bot deploy <file>       install a new release (.tar.gz from infra/vps/build-release.sh)
 btc-bot rollback            go back to the previous release
+btc-bot set-domain <name>   move to the client's own domain (DNS A record first); the old address keeps working
 EOF
     ;;
 esac
