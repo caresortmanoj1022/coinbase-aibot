@@ -51,6 +51,8 @@ PREV="$(readlink -f $APP/current 2>/dev/null || true)"
 ln -sfn "$REL" $APP/current.new
 mv -T $APP/current.new $APP/current
 [ -n "$PREV" ] && echo "$PREV" > $APP/previous-release
+# The day-to-day helper comes with the release, so new commands arrive with updates.
+install -m 755 "$REL/infra/vps/btc-bot" /usr/local/bin/btc-bot
 systemctl reload-or-restart 'php*-fpm.service'
 systemctl restart btc-engine btc-recorder
 nginx -t -q && systemctl enable -q nginx && systemctl reload-or-restart nginx
