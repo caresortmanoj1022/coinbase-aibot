@@ -3,6 +3,11 @@
 Rows are one per second. Short gaps (up to 5 s) carry the last book forward; longer gaps and seconds
 without a valid book are marked invalid, and no feature window or label may cross them.
 A decision at second t uses data up to t; a trade enters at t+1 and exits at t+1+H.
+
+Time-of-day and day-of-week features (added 7 Dec 2026):
+  BTC volatility and order-flow patterns differ sharply by hour (Asia open ~01:00 UTC, Europe ~07:00,
+  US open ~13:00, US close ~21:00) and by day of week (weekend lower volume). Encoding these as
+  cyclical sin/cos pairs avoids discontinuities at midnight/week boundaries.
 """
 from __future__ import annotations
 
@@ -11,6 +16,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+# UTC offset of the timestamp column (Unix seconds). No conversion needed.
+_2PI = 2 * np.pi
 
 REC = Path(__file__).resolve().parents[2] / "data" / "recorder"
 MAX_FILL = 5
@@ -37,6 +45,10 @@ def load_recorder(folder: Path = REC) -> pd.DataFrame:
     df["valid"] = df["bid"].notna() & (missing_run <= MAX_FILL)
     df["segment"] = (~df["valid"]).cumsum()
     df["mid"] = (df["bid"] + df["ask"]) / 2
+    # Wall-clock features (UTC). Store as floats so features() can use them directly.
+    ts = df.index.to_series()
+    df["_hour_of_day"] = (ts % 86400) / 3600          # 0–24
+    df["_day_of_week"]  = (ts // 86400 % 7).astype(float)  # 0=Thu (epoch), repeating
     return df
 
 
@@ -67,6 +79,26 @@ def features(df: pd.DataFrame) -> pd.DataFrame:
     for side in ("bid", "ask"):
         col = f"depth_{side}_25bps"
         f[f"depth_{side}_chg_30"] = g[col].transform(lambda s: s / s.shift(30) - 1)
+
+    # ── Time-of-day and day-of-week (cyclical encoding) ──────────────────────────
+    # sin/cos pairs so the model sees midnight==midnight and Sunday==Sunday naturally.
+    h = df["_hour_of_day"]
+    f["hour_sin"] = np.sin(_2PI * h / 24).astype(np.float32)
+    f["hour_cos"] = np.cos(_2PI * h / 24).astype(np.float32)
+    d = df["_day_of_week"]
+    f["dow_sin"] = np.sin(_2PI * d / 7).astype(np.float32)
+    f["dow_cos"] = np.cos(_2PI * d / 7).astype(np.float32)
+    # Also add raw hour as a linear feature so the model can learn asymmetric patterns
+    # (e.g. "after US close volatility falls") without relying solely on the cycle.
+    f["hour_raw"] = (h / 24).astype(np.float32)
+
+    # US market session flag: roughly 13:30–20:00 UTC (9:30–16:00 New York, ignoring DST)
+    f["us_session"] = ((h >= 13.5) & (h < 20.0)).astype(np.float32)
+    # Asia session: 00:00–08:00 UTC
+    f["asia_session"] = (h < 8.0).astype(np.float32)
+    # Weekend (Saturday=2, Sunday=3 in epoch-day mod 7; Thu=0, Fri=1, Sat=2, Sun=3, Mon=4, Tue=5, Wed=6)
+    f["weekend"] = d.isin([2, 3]).astype(np.float32)
+
     return f.where(df["valid"]).astype(np.float32)
 
 
