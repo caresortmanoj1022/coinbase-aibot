@@ -76,7 +76,7 @@ case "${1:-help}" in
     # Install lightgbm + scikit-learn in the engine venv so the ML predictor can load.
     # Only needed once; run again after a venv rebuild.
     echo "Installing ML packages in engine venv..."
-    sudo -u btcbot $APP/current/engine/.venv/bin/pip install -q lightgbm scikit-learn
+    sudo -u btcbot $SHARED/venv/bin/pip install -q lightgbm scikit-learn
     echo "Done. Restart the engine to load them: btc-bot restart" ;;
   activate-model)
     # Point the engine at a trained model directory and restart.
@@ -157,7 +157,7 @@ case "${1:-help}" in
     printf 'BOT_MODE=live\nBOT_COINBASE_KEY_NAME=%s\nBOT_COINBASE_PRIVATE_KEY=%s\n' \
       "$KEY_NAME" "$PRIV_KEY_ESC" >> "$ENGINE_ENV"
     echo "--- Installing live-mode Python packages ---"
-    sudo -u btcbot $APP/current/engine/.venv/bin/pip install -q "aiohttp>=3.9" "PyJWT[crypto]>=2.8"
+    sudo -u btcbot $SHARED/venv/bin/pip install -q "aiohttp>=3.9" "PyJWT[crypto]>=2.8"
     echo "--- Restarting engine in LIVE mode ---"
     systemctl restart btc-engine
     sleep 2

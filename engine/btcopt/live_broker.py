@@ -19,8 +19,16 @@ import secrets
 import time
 import uuid
 
-import aiohttp
-import jwt
+# aiohttp and jwt are only needed in live mode; import lazily so the engine
+# starts in paper mode even if those packages are not installed.
+try:
+    import aiohttp as _aiohttp
+    import jwt as _jwt
+    _LIVE_DEPS_OK = True
+except ImportError:
+    _aiohttp = None  # type: ignore[assignment]
+    _jwt = None      # type: ignore[assignment]
+    _LIVE_DEPS_OK = False
 
 from .perp import CONTRACT_BTC, PerpBook, now_ms
 
@@ -36,13 +44,17 @@ class CoinbaseAuth:
     """Builds per-request ES256 JWTs for the Coinbase Advanced Trade API."""
 
     def __init__(self, key_name: str, private_key_pem: str) -> None:
+        if not _LIVE_DEPS_OK:
+            raise RuntimeError(
+                "Live mode requires aiohttp and PyJWT[crypto]. "
+                "Run: sudo btc-bot install-ml-deps")
         self.key_name = key_name
         # Accept both literal '\n' (env-var storage convention) and real newlines.
         self.private_key_pem = private_key_pem.replace("\\n", "\n")
 
     def headers(self, method: str, path: str) -> dict:
         now = int(time.time())
-        token = jwt.encode(
+        token = _jwt.encode(
             {"sub": self.key_name, "iss": "cdp",
              "nbf": now, "exp": now + 120,
              "uri": f"{method} {API_HOST}{path}"},
@@ -97,9 +109,9 @@ class PerpLiveBroker:
         self.auth = auth
         self._session: aiohttp.ClientSession | None = None
 
-    def _session_get(self) -> aiohttp.ClientSession:
+    def _session_get(self) -> "_aiohttp.ClientSession":
         if self._session is None or self._session.closed:
-            self._session = aiohttp.ClientSession()
+            self._session = _aiohttp.ClientSession()
         return self._session
 
     async def close(self) -> None:
