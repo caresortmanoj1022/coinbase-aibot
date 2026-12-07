@@ -120,6 +120,17 @@ Everything delivered so far, by date. Times and dates come from the project's co
 ### 26 November 2026
 - **Cloud server live** (client's DigitalOcean droplet, Ubuntu 24.04, 2 CPU / 4 GB, New York): installed with the setup kit in one run. Bot, order-book recorder and website running as services, HTTPS certificate, firewall, daily backups, key file in place, password login off (SSH key only). Temporary web address on sslip.io until the client has a domain. The bot sees live BTC Perp prices; the recorder started collecting data for AI model v3.
 - **App built for the server** (v0.6.1, pointed at the new address).
+- **Real Coinbase fee in the bot**: the exchange and clearing fee ($0.11 per contract per side) added on top of Coinbase's fee, so practice results match the client's order screen ($0.72 per contract per side).
+- **Practice trading started on the server**; alerts set to go to the client and the developer (emails start once the sending mailbox is set up).
+- **App signing key**: every new app version now installs as an update (no uninstall needed after the next install). The key is kept outside the code.
+- **Nvidia via the Coinbase API, checked in Coinbase's developer documentation**: buying and selling Nvidia shares by API is documented (eligibility not stated). Stock and ETF **options cannot be traded by API**, only in the Coinbase app, so an options bot is not possible on Coinbase today.
+- All latest code merged into the main branch of the project repository.
+
+### 3–4 December 2026
+- **Alert emails working**: Brevo SMTP connected (port 2525). Test alert delivered to both alert addresses, inbox not spam. Weekly report will email every Monday automatically.
+- **`btc-bot set-domain` command added**: one command to move the server to the client's own domain once the GoDaddy DNS record is set.
+- **Weekly report balance bug fixed**: the starting $10,000 deposit no longer shows as a gain in the first week's report.
+- **Deploy now refreshes the btc-bot helper**: new commands included with every server update.
 
 ---
 

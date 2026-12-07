@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RaebecBot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Palette: deep navy + electric teal accent; warm off-white light mode */
+  :root {
+    --bg:        #f5f4f0;
+    --surface:   #ffffff;
+    --text:      #1a1a2e;
+    --muted:     #5a5a72;
+    --accent:    #0d9e8e;
+    --accent-hi: #0bc4b0;
+    --border:    #e0dfd8;
+    --pill-bg:   #e6f7f5;
+    --pill-text: #0a7a6d;
+    /* fonts */
+    --ff-display: 'DM Serif Display', Georgia, serif;
+    --ff-body:    'Inter', system-ui, sans-serif;
+    /* layout: centered column, constrained to 680px */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:        #0f111a;
+      --surface:   #181b28;
+      --text:      #e8e8f0;
+      --muted:     #9090aa;
+      --accent:    #0bc4b0;
+      --accent-hi: #12e8d2;
+      --border:    #2a2d3e;
+      --pill-bg:   #0d2e2b;
+      --pill-text: #0bc4b0;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:        #0f111a;
+    --surface:   #181b28;
+    --text:      #e8e8f0;
+    --muted:     #9090aa;
+    --accent:    #0bc4b0;
+    --accent-hi: #12e8d2;
+    --border:    #2a2d3e;
+    --pill-bg:   #0d2e2b;
+    --pill-text: #0bc4b0;
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--ff-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px;
+  }
+
+  /* ── header ── */
+  header {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 0 0;
+    gap: 12px;
+  }
+  .wordmark {
+    font-family: var(--ff-display);
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .wordmark span { color: var(--accent); }
+  .login-btn {
+    font-family: var(--ff-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--surface);
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    padding: 9px 20px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .login-btn:hover { background: var(--accent-hi); }
+
+  /* ── main ── */
+  main {
+    width: 100%;
+    max-width: 680px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    padding: 72px 0 80px;
+  }
+
+  /* ── hero ── */
+  .hero { display: flex; flex-direction: column; gap: 20px; }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--pill-bg);
+    color: var(--pill-text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 100px;
+    width: fit-content;
+  }
+  .status-pill::before {
+    content: '';
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.4; }
+  }
+
+  h1 {
+    font-family: var(--ff-display);
+    font-size: clamp(2.2rem, 6vw, 3rem);
+    line-height: 1.15;
+    text-wrap: balance;
+    color: var(--text);
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+
+  .lead {
+    font-size: 1.1rem;
+    line-height: 1.65;
+    color: var(--muted);
+    max-width: 54ch;
+    text-wrap: balance;
+  }
+
+  .cta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-top: 4px;
+  }
+  .cta-primary {
+    font-family: var(--ff-body);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--surface);
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    padding: 13px 28px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+  .cta-primary:hover { background: var(--accent-hi); }
+  .cta-note {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* ── stats strip ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .stat {
+    background: var(--surface);
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat-number {
+    font-family: var(--ff-display);
+    font-size: 1.75rem;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* ── feature cards ── */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card-icon {
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .card-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── footer ── */
+  footer {
+    width: 100%;
+    max-width: 680px;
+    border-top: 1px solid var(--border);
+    padding: 24px 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .footer-brand {
+    font-family: var(--ff-display);
+    font-size: 1rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .footer-brand span { color: var(--accent); }
+  .footer-note {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 480px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats .stat:last-child { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="wordmark" href="#">Raebec<span>Bot</span></a>
+  <a class="login-btn" href="https://bot.raebecbot.com">Log in →</a>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="status-pill">Live — practice mode</div>
+    <h1>AI-powered<br><em>BTC trading</em><br>running 24/7</h1>
+    <p class="lead">
+      RaebecBot watches the Bitcoin futures market around the clock,
+      looking for high-confidence trades while staying disciplined about fees.
+      Currently in a practice-money phase before live trading begins.
+    </p>
+    <div class="cta-row">
+      <a class="cta-primary" href="https://bot.raebecbot.com">Open the bot →</a>
+      <span class="cta-note">Authorised users only</span>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-number">97%</span>
+      <span class="stat-label">Confidence threshold before any trade</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">24/7</span>
+      <span class="stat-label">Market watching, automated and continuous</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">$0</span>
+      <span class="stat-label">Practice balance lost so far</span>
+    </div>
+  </div>
+
+  <section class="features">
+    <div class="card">
+      <div class="card-icon">🔒</div>
+      <div class="card-title">No withdrawal access</div>
+      <div class="card-desc">The bot only reads your account and places trades. It can never move your funds out.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Weekly reports</div>
+      <div class="card-desc">A plain-English email every Monday with what the bot saw, did and earned.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <div class="card-title">Instant alerts</div>
+      <div class="card-desc">Email straight away if anything unusual happens, day or night.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🛡️</div>
+      <div class="card-title">Fee-aware risk limits</div>
+      <div class="card-desc">Each potential trade is judged against the real Coinbase fee before any order is sent.</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a class="footer-brand" href="#">Raebec<span>Bot</span></a>
+  <span class="footer-note">raebecbot.com · Practice mode · No real trades yet</span>
+</footer>
+
+</body>
+</html>

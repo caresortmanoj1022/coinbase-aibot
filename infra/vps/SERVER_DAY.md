@@ -61,6 +61,9 @@ bash btc-bot-<commit>/infra/vps/install.sh bot.<his-domain> <owner-login-email> 
 ## 5. The app
 1. `gh workflow run build-android-apk.yml --repo caresortmanoj1022/coinbase-aibot --ref mobile-app-server -f server_url=https://bot.<his-domain>`
 2. Download the artifact, rename to `BTC-Bot-v<version>.apk`, send it to the client.
+   Signed with the fixed release key (repo secrets `ANDROID_KEYSTORE_B64` / `ANDROID_KEYSTORE_PASSWORD`; the key and its
+   notes live in `dist/android-signing/`, not in git), so later versions install as updates. The build log prints the
+   key's SHA-256: it must start `39:A5:C9:2A`.
 3. With the client (screen share or call), on his phone:
    - sign in with the owner login (send him the generated password privately), then **Bot › Settings › Change password**;
    - **Bot › Settings › Two-step login → Turn on** (Google Authenticator), save the recovery codes;

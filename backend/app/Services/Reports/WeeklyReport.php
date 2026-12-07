@@ -31,6 +31,8 @@ class WeeklyReport
             ->whereBetween('exit_fill_ms', [$a, $b - 1])->get();
         $fees = $trades->sum(fn ($t) => (float) $t->entry_fee_usd + (float) $t->exit_fee_usd);
         $balanceStart = (float) $db->table('ledger')->where('ts_ms', '<', $a)->sum('amount_usd');
+        // Money added during the week (the bot's first deposit) is part of the opening balance, not a gain.
+        $balanceStart += (float) $db->table('ledger')->where('type', 'deposit')->whereBetween('ts_ms', [$a, $b - 1])->sum('amount_usd');
         $balanceEnd = (float) $db->table('ledger')->where('ts_ms', '<', $b)->sum('amount_usd');
 
         $signals = $db->table('signals')->whereBetween('ts_ms', [$a, $b - 1]);

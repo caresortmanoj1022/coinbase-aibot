@@ -18,15 +18,18 @@ from dataclasses import dataclass
 
 from .config import Settings
 from .feed import MarketState, Quote, now_ms
+from .live_broker import CoinbaseAuth, LiveLimitOrder, PerpLiveBroker
 from .perp import (CONTRACT_BTC, PERP_PRODUCT, LimitOrder, PerpBook, PerpPaperBroker, fee_usd, prob_up_down,
                    round_trip_cost, size_contracts as perp_size)
+from .predictor import MLPredictor
 from .risk import REASON_TEXT, RiskGuard
 from .pricing import OptionSnapshot, ReturnStats, fee_btc, prob_net_positive, size_contracts
 from .store import Store
 
 log = logging.getLogger(__name__)
 
-MODEL_VERSION = "baseline-analytic-v0"
+MODEL_VERSION_ANALYTIC = "baseline-analytic-v0"
+MODEL_VERSION_ML = "perp-orderbook-lgbm-v3"
 INSTRUMENTS = ("btc_options", "btc_perp")
 ORDER_TYPES = ("market", "limit")
 
@@ -110,14 +113,25 @@ class PaperBroker:
 
 class Engine:
     def __init__(self, settings: Settings, market: MarketState, store: Store, book: PerpBook | None = None) -> None:
-        if settings.mode != "paper":
-            raise RuntimeError("Only paper mode is implemented. Live trading is disabled in this prototype.")
+        if settings.mode not in ("paper", "live"):
+            raise RuntimeError(f"Unknown mode {settings.mode!r}. Use 'paper' or 'live'.")
         self.s = settings
         self.m = market
         self.book = book or PerpBook()
         self.store = store
         self.broker = PaperBroker(settings, market)
-        self.perp_broker = PerpPaperBroker(settings, self.book)
+        if settings.mode == "live":
+            if not settings.coinbase_key_name or not settings.coinbase_private_key:
+                raise RuntimeError(
+                    "Live mode requires BOT_COINBASE_KEY_NAME and BOT_COINBASE_PRIVATE_KEY in .env. "
+                    "Run `btc-bot enable-live` on the server.")
+            auth = CoinbaseAuth(settings.coinbase_key_name, settings.coinbase_private_key)
+            self.perp_broker: PerpPaperBroker | PerpLiveBroker = PerpLiveBroker(settings, self.book, auth)
+            log.warning("LIVE MODE ACTIVE — real orders will be sent to Coinbase")
+        else:
+            self.perp_broker = PerpPaperBroker(settings, self.book)
+        # ML predictor — loads silently if model files are present, falls back to analytic if not
+        self.predictor = MLPredictor(settings.model_dir, settings.model_horizon_s)
         self.stats = ReturnStats(settings.vol_window_seconds)
         self.risk = RiskGuard(settings)
         self.entry_block: str | None = None  # why new trades are paused right now, if they are
@@ -147,6 +161,10 @@ class Engine:
     def perp(self) -> bool:
         return self.s.instrument == "btc_perp"
 
+    @property
+    def model_version(self) -> str:
+        return MODEL_VERSION_ML if self.predictor.ready else MODEL_VERSION_ANALYTIC
+
     # ------------------------------------------------------------------ loop
     async def run(self) -> None:
         recovered = self.store.open_trades()
@@ -158,6 +176,14 @@ class Engine:
                     self.stats.add(ts, price)
                     if self._market_ready():
                         self.risk.observe(ts, price)
+                        # Push a one-second snapshot to the ML predictor (deduped by ts).
+                        if self.perp:
+                            self.predictor.push(
+                                ts // 1000,  # ms → s
+                                self.book,
+                                price,
+                                getattr(self, "_funding", None),
+                            )
                 if recovered:
                     ready = [r for r in recovered if self._venue_ready(r["instrument"] == PERP_PRODUCT)]
                     for row in ready:
@@ -171,7 +197,7 @@ class Engine:
                     else:
                         self._hold_without_prices()
                 elif self.entry_order is not None:
-                    self._check_entry_order()
+                    await self._check_entry_order()
                 else:
                     self._evaluate()
                     self._enforce_daily_loss_limit()
@@ -343,9 +369,16 @@ class Engine:
             return
         cost = round_trip_cost(self.s.order_type, b.spread_pct, self.s.perp_taker_fee_pct, self.s.perp_maker_fee_pct,
                                self.s.perp_exchange_fee_per_contract_usd, b.mid)
-        p_up, p_down = prob_up_down(mu, sigma, self.s.max_hold_seconds, cost)
         info = {"bid": b.bid, "ask": b.ask, "spread_pct": b.spread_pct}
-        self.best = {"CALL": Candidate("CALL", None, p_up, dict(info)), "PUT": Candidate("PUT", None, p_down, dict(info))}
+        if self.predictor.ready:
+            # ML model: single calibrated P(up); complement gives P(down)
+            p_up = self.predictor.predict()
+            p_down = 1.0 - p_up
+        else:
+            # Analytic fallback: Gaussian drift model
+            p_up, p_down = prob_up_down(mu, sigma, self.s.max_hold_seconds, cost)
+        self.best = {"CALL": Candidate("CALL", None, p_up, dict(info)),
+                     "PUT": Candidate("PUT", None, p_down, dict(info))}
 
     async def _maybe_enter(self) -> None:
         t = now_ms() / 1000
@@ -363,7 +396,7 @@ class Engine:
             sig_id = self.store.log_signal(
                 ts_ms=now_ms(), side=side, probability=cand.probability,
                 threshold=self.s.confidence_threshold, accepted=int(accepted), reject_reason=reason,
-                index_price=self._price()[1], model_version=MODEL_VERSION, **cand.fields())
+                index_price=self._price()[1], model_version=self.model_version, **cand.fields())
             if accepted and (chosen is None or cand.probability > chosen[0].probability):
                 chosen = (cand, sig_id)
         if log_now:
@@ -430,6 +463,10 @@ class Engine:
             if order is None:
                 self.store.insert_trade(contracts=0, status="rejected", exit_reason="no_liquidity", **base)
                 return
+            if isinstance(order, LiveLimitOrder):
+                if not await self.perp_broker.submit_limit(order):
+                    self.store.insert_trade(contracts=0, status="rejected", exit_reason="submit_failed", **base)
+                    return
             trade_id = self.store.insert_trade(contracts=0, status="pending", **base)
             self.entry_order = PendingEntry(order, trade_id, cand.side, is_test)
             self.status = "order_pending"
@@ -460,12 +497,15 @@ class Engine:
         self.status = "position_open"
         log.info("opened %s perp x%d @ %.2f (fee %.2f, test=%s)", side, contracts, price, fee, is_test)
 
-    def _check_entry_order(self) -> None:
+    async def _check_entry_order(self) -> None:
         e = self.entry_order
+        if isinstance(e.order, LiveLimitOrder):
+            await e.order.update(self.perp_broker)
+        price = e.order._fill_price if isinstance(e.order, LiveLimitOrder) else e.order.price
+        fee_rate = self.s.perp_taker_fee_pct if isinstance(e.order, LiveLimitOrder) else self.s.perp_maker_fee_pct
         if e.order.filled(self.book):
             self.entry_order = None
-            self._open_perp(e.trade_id, e.side, e.order.contracts, e.order.price, self.s.perp_maker_fee_pct,
-                            now_ms(), e.is_test)
+            self._open_perp(e.trade_id, e.side, e.order.contracts, price, fee_rate, now_ms(), e.is_test)
         elif now_ms() - e.order.placed_ms >= self.s.limit_entry_timeout_s * 1000:
             self._cancel_entry("limit_not_filled")
         else:
@@ -474,6 +514,9 @@ class Engine:
     def _cancel_entry(self, reason: str) -> None:
         if self.entry_order is None:
             return
+        order = self.entry_order.order
+        if isinstance(order, LiveLimitOrder) and order.order_id:
+            asyncio.ensure_future(self.perp_broker.cancel_order(order.order_id))
         self.store.update_trade(self.entry_order.trade_id, status="cancelled", exit_reason=reason)
         self.entry_order = None
         self.status = "waiting_for_opportunity" if self.running else "stopped"
@@ -578,14 +621,26 @@ class Engine:
             if self.exit_order is None:
                 self.exit_order = self.perp_broker.place_limit(close_side, int(p.contracts))
                 if self.exit_order is not None:
-                    self.store.update_trade(p.trade_id, status="closing", exit_start_ms=now_ms(),
-                                            exit_client_order_id=str(uuid.uuid4()))
+                    if isinstance(self.exit_order, LiveLimitOrder):
+                        if not await self.perp_broker.submit_limit(self.exit_order):
+                            self.exit_order = None  # fall through to market exit
+                    if self.exit_order is not None:
+                        self.store.update_trade(p.trade_id, status="closing", exit_start_ms=now_ms(),
+                                                exit_client_order_id=str(uuid.uuid4()))
+                        return
+            elif self.exit_order is not None:
+                if isinstance(self.exit_order, LiveLimitOrder):
+                    await self.exit_order.update(self.perp_broker)
+                fill_price = (self.exit_order._fill_price if isinstance(self.exit_order, LiveLimitOrder)
+                              else self.exit_order.price)
+                if self.exit_order.filled(self.book):
+                    self._settle_perp(fill_price, self.s.perp_maker_fee_pct, now_ms(), reason)
                     return
-            elif self.exit_order.filled(self.book):
-                self._settle_perp(self.exit_order.price, self.s.perp_maker_fee_pct, now_ms(), reason)
-                return
-            elif now_ms() - self.exit_order.placed_ms < self.s.limit_exit_timeout_s * 1000:
-                return
+                elif now_ms() - self.exit_order.placed_ms < self.s.limit_exit_timeout_s * 1000:
+                    return
+                # Limit timed out — cancel it then fall through to market exit
+                if isinstance(self.exit_order, LiveLimitOrder) and self.exit_order.order_id:
+                    await self.perp_broker.cancel_order(self.exit_order.order_id)
             reason = "max_hold_time_market"  # the limit did not fill in time
         self.exit_order = None
         self._publish_state()
@@ -657,7 +712,7 @@ class Engine:
         settings["safety_limits"] = {k: getattr(self.s, k) for k in (
             "max_price_jump_pct", "price_jump_window_s", "price_jump_pause_s", "min_seconds_between_trades",
             "max_trades_per_day")}
-        settings["model_version"] = MODEL_VERSION
+        settings["model_version"] = self.model_version
         ts, price = self._price()
         self.store.write_state(
             mode=self.s.mode, status=self.status, running=int(self.running),

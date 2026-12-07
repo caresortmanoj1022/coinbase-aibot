@@ -41,6 +41,139 @@ case "${1:-help}" in
     sudo -u btcbot bash $APP/current/infra/vps/backup.sh ;;
   deploy)
     bash $APP/current/infra/vps/deploy.sh "${2:?usage: btc-bot deploy <release.tar.gz>}" ;;
+  set-domain)
+    # Move the website/app address to the client's own domain. The old address keeps working (same certificate),
+    # so apps built for it carry on until the new app is installed.
+    NEW="${2:?usage: btc-bot set-domain <domain, e.g. bot.example.com>}"
+    SITE=/etc/nginx/sites-available/btc-bot
+    case "$NEW" in *[!a-z0-9.-]*|*..*|.*|*.) echo "Not a valid domain: $NEW"; exit 1 ;; esac
+    MYIP="$(curl -s -4 -m 10 https://api.ipify.org || hostname -I | awk '{print $1}')"
+    DNSIP="$(getent ahostsv4 "$NEW" | awk 'NR==1 {print $1}')"
+    if [ "$DNSIP" != "$MYIP" ]; then
+      echo "$NEW points to '${DNSIP:-nothing yet}', this server is $MYIP."
+      echo "Add a DNS A record: $NEW -> $MYIP, wait a few minutes, then run this again."; exit 1
+    fi
+    OLD="$(grep -m1 -oP 'server_name\s+\K[^ ;]+' $SITE)"
+    NAMES="$(grep -m1 -oP 'server_name\s+\K[^;]+' $SITE)"
+    if ! grep -qw -- "$NEW" <<<"$NAMES"; then
+      cp $SITE "$SITE.before-$NEW"
+      sed -i -E "s/(server_name\s+[^;]+);/\1 $NEW;/" $SITE
+      NAMES="$NAMES $NEW"
+    fi
+    nginx -t -q && systemctl reload nginx
+    DOMAINS=""; for d in $NAMES; do DOMAINS="$DOMAINS -d $d"; done
+    # One certificate for all the names, so the old address stays valid too.
+    certbot --nginx --non-interactive --expand --redirect --cert-name "$OLD" $DOMAINS
+    ENV=$SHARED/.env
+    cp $ENV "$ENV.before-$NEW"
+    sed -i "s#^APP_URL=.*#APP_URL=https://$NEW#" $ENV
+    # The sender address only follows the domain while it is still the install default (bot@<old address>).
+    sed -i "s#^MAIL_FROM_ADDRESS=bot@$OLD\$#MAIL_FROM_ADDRESS=bot@$NEW#" $ENV
+    artisan config:cache >/dev/null
+    echo "Health at https://$NEW: $(curl -s -m 10 https://$NEW/api/v1/health || echo 'not reachable')"
+    echo "Done. Build the app with server_url=https://$NEW; the old address keeps working meanwhile." ;;
+  install-ml-deps)
+    # Install lightgbm + scikit-learn in the engine venv so the ML predictor can load.
+    # Only needed once; run again after a venv rebuild.
+    echo "Installing ML packages in engine venv..."
+    sudo -u btcbot $SHARED/venv/bin/pip install -q lightgbm scikit-learn
+    echo "Done. Restart the engine to load them: btc-bot restart" ;;
+  activate-model)
+    # Point the engine at a trained model directory and restart.
+    # Usage: btc-bot activate-model data/models/v3_pilot_20261207_0638
+    # After activation the engine uses ML probabilities instead of the analytic model.
+    # Lower confidence_threshold in the app to ~0.54 so the ML model actually trades.
+    DIR="${2:?usage: btc-bot activate-model <model-dir-path>}"
+    FULL="$SHARED/$DIR"
+    [ -d "$FULL" ] || { echo "Directory not found: $FULL"; exit 1; }
+    [ -f "$FULL/model_300s.txt" ] || { echo "No model_300s.txt in $FULL — retrain first"; exit 1; }
+    LINK=$SHARED/data/models/live
+    ln -sfn "$FULL" "$LINK"
+    echo "Activated: $LINK -> $FULL"
+    systemctl restart btc-engine
+    sleep 2
+    echo "Engine: $(systemctl is-active btc-engine)"
+    echo "Done. Set confidence_threshold to ~0.54 in the app settings." ;;
+  roll-contract)
+    # Switch to the next quarterly BTC Perp contract when the current one expires.
+    # Usage: btc-bot roll-contract BIP-20MAR27-CDE
+    # Run this 1-2 days before the current contract expires (Dec 30, Mar 30, etc).
+    NEW="${2:?usage: btc-bot roll-contract <new-product-id, e.g. BIP-20MAR27-CDE>}"
+    # Basic format check: letters, digits and hyphens only, must look like BIP-*-CDE
+    case "$NEW" in BIP-*-CDE) ;; *) echo "Product ID should look like BIP-20MAR27-CDE"; exit 1 ;; esac
+    ENGINE_ENV=$APP/current/engine/.env
+    # Verify the product actually exists on Coinbase before switching
+    echo "--- Checking $NEW on Coinbase ---"
+    STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+      "https://api.coinbase.com/api/v3/brokerage/market/products/$NEW")
+    if [ "$STATUS" != "200" ]; then
+      echo "Coinbase returned HTTP $STATUS for $NEW — check the product ID and try again."
+      exit 1
+    fi
+    echo "$NEW exists on Coinbase (HTTP 200)."
+    # Read current product for the log
+    OLD=$(grep "^BOT_PERP_PRODUCT=" "$ENGINE_ENV" 2>/dev/null | cut -d= -f2 || echo "BIP-20DEC30-CDE")
+    echo "--- Rolling: $OLD -> $NEW ---"
+    # Update or add BOT_PERP_PRODUCT in the engine .env
+    if grep -q "^BOT_PERP_PRODUCT=" "$ENGINE_ENV" 2>/dev/null; then
+      sed -i "s|^BOT_PERP_PRODUCT=.*|BOT_PERP_PRODUCT=$NEW|" "$ENGINE_ENV"
+    else
+      echo "BOT_PERP_PRODUCT=$NEW" >> "$ENGINE_ENV"
+    fi
+    systemctl restart btc-engine btc-recorder
+    sleep 2
+    echo "Engine:   $(systemctl is-active btc-engine)"
+    echo "Recorder: $(systemctl is-active btc-recorder)"
+    echo "Done. Now trading $NEW." ;;
+  enable-live)
+    # Switch the Python engine from paper trading to live trading.
+    # Requirements:
+    #   1. A View+Trade Coinbase API key stored in the app (enter it via the app UI).
+    #      Add this server's IP (run `btc-bot status` to see it) to the key's IP allowlist in Coinbase.
+    #   2. The EXCHANGE_KEY_FILE must be present (set up by install.sh; lost on VM recreation).
+    # What this does:
+    #   - Exports the decrypted key name + EC private key from the backend database.
+    #   - Writes them to the engine .env as BOT_COINBASE_KEY_NAME / BOT_COINBASE_PRIVATE_KEY.
+    #   - Sets BOT_MODE=live in the engine .env.
+    #   - Installs aiohttp + PyJWT in the engine venv if needed.
+    #   - Restarts the engine.
+    ENV=$SHARED/.env
+    ENGINE_ENV=$APP/current/engine/.env
+    echo "--- Exporting Coinbase key from database ---"
+    CREDS=$(artisan coinbase:export-key) || { echo "Cannot export key — see error above."; exit 1; }
+    KEY_NAME=$(echo "$CREDS" | python3 -c "import json,sys; print(json.load(sys.stdin)['key_name'])")
+    PRIV_KEY=$(echo "$CREDS" | python3 -c "import json,sys; print(json.load(sys.stdin)['private_key'])")
+    if [ -z "$KEY_NAME" ] || [ -z "$PRIV_KEY" ]; then
+      echo "Failed to parse exported credentials."; exit 1
+    fi
+    echo "--- Writing credentials to engine .env ---"
+    # Escape newlines in the PEM so they survive the .env file format
+    PRIV_KEY_ESC=$(echo "$PRIV_KEY" | awk '{printf "%s\\n", $0}')
+    # Create engine .env if missing (first time), then set/update the values
+    touch "$ENGINE_ENV" && chmod 600 "$ENGINE_ENV"
+    for VAR in BOT_MODE BOT_COINBASE_KEY_NAME BOT_COINBASE_PRIVATE_KEY; do
+      sed -i "/^$VAR=/d" "$ENGINE_ENV"
+    done
+    printf 'BOT_MODE=live\nBOT_COINBASE_KEY_NAME=%s\nBOT_COINBASE_PRIVATE_KEY=%s\n' \
+      "$KEY_NAME" "$PRIV_KEY_ESC" >> "$ENGINE_ENV"
+    echo "--- Installing live-mode Python packages ---"
+    sudo -u btcbot $SHARED/venv/bin/pip install -q "aiohttp>=3.9" "PyJWT[crypto]>=2.8"
+    echo "--- Restarting engine in LIVE mode ---"
+    systemctl restart btc-engine
+    sleep 2
+    echo "Engine status: $(systemctl is-active btc-engine)"
+    echo ""
+    echo "LIVE MODE IS NOW ACTIVE. The bot will place real orders on Coinbase."
+    echo "To go back to paper trading: btc-bot disable-live" ;;
+  disable-live)
+    # Switch the engine back to paper trading and remove the API key from .env.
+    ENGINE_ENV=$APP/current/engine/.env
+    sed -i '/^BOT_MODE=/d; /^BOT_COINBASE_KEY_NAME=/d; /^BOT_COINBASE_PRIVATE_KEY=/d' "$ENGINE_ENV"
+    echo 'BOT_MODE=paper' >> "$ENGINE_ENV"
+    systemctl restart btc-engine
+    sleep 2
+    echo "Engine status: $(systemctl is-active btc-engine)"
+    echo "Paper mode restored. Credentials removed from .env." ;;
   rollback)
     PREV="$(cat $APP/previous-release 2>/dev/null || true)"
     [ -n "$PREV" ] && [ -d "$PREV" ] || { echo "No previous release to go back to."; exit 1; }
@@ -60,6 +193,12 @@ btc-bot test-alert          send a test email to the alert recipients
 btc-bot backup              take a backup now
 btc-bot deploy <file>       install a new release (.tar.gz from infra/vps/build-release.sh)
 btc-bot rollback            go back to the previous release
+btc-bot set-domain <name>   move to the client's own domain (DNS A record first); the old address keeps working
+btc-bot install-ml-deps     install lightgbm + scikit-learn in the engine venv (once only)
+btc-bot activate-model <d>  point the engine at a trained model dir; set threshold ~0.54 in the app
+btc-bot roll-contract <id>  switch to next quarterly contract before expiry (e.g. BIP-20MAR27-CDE)
+btc-bot enable-live         switch to live trading (requires a View+Trade Coinbase key in the app)
+btc-bot disable-live        switch back to paper trading and remove API key from .env
 EOF
     ;;
 esac
