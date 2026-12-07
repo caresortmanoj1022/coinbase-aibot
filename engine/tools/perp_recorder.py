@@ -22,7 +22,8 @@ from pathlib import Path
 
 import websockets
 
-PERP = "BIP-20DEC30-CDE"
+# Override with BOT_PERP_PRODUCT env var when rolling to the next quarterly contract.
+PERP = __import__("os").environ.get("BOT_PERP_PRODUCT", "BIP-20DEC30-CDE")
 SPOT = "BTC-USD"
 WS_URL = "wss://advanced-trade-ws.coinbase.com"
 PRODUCT_URL = f"https://api.coinbase.com/api/v3/brokerage/market/products/{PERP}"

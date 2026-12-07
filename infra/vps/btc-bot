@@ -72,6 +72,37 @@ case "${1:-help}" in
     artisan config:cache >/dev/null
     echo "Health at https://$NEW: $(curl -s -m 10 https://$NEW/api/v1/health || echo 'not reachable')"
     echo "Done. Build the app with server_url=https://$NEW; the old address keeps working meanwhile." ;;
+  roll-contract)
+    # Switch to the next quarterly BTC Perp contract when the current one expires.
+    # Usage: btc-bot roll-contract BIP-20MAR27-CDE
+    # Run this 1-2 days before the current contract expires (Dec 30, Mar 30, etc).
+    NEW="${2:?usage: btc-bot roll-contract <new-product-id, e.g. BIP-20MAR27-CDE>}"
+    # Basic format check: letters, digits and hyphens only, must look like BIP-*-CDE
+    case "$NEW" in BIP-*-CDE) ;; *) echo "Product ID should look like BIP-20MAR27-CDE"; exit 1 ;; esac
+    ENGINE_ENV=$APP/current/engine/.env
+    # Verify the product actually exists on Coinbase before switching
+    echo "--- Checking $NEW on Coinbase ---"
+    STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+      "https://api.coinbase.com/api/v3/brokerage/market/products/$NEW")
+    if [ "$STATUS" != "200" ]; then
+      echo "Coinbase returned HTTP $STATUS for $NEW — check the product ID and try again."
+      exit 1
+    fi
+    echo "$NEW exists on Coinbase (HTTP 200)."
+    # Read current product for the log
+    OLD=$(grep "^BOT_PERP_PRODUCT=" "$ENGINE_ENV" 2>/dev/null | cut -d= -f2 || echo "BIP-20DEC30-CDE")
+    echo "--- Rolling: $OLD -> $NEW ---"
+    # Update or add BOT_PERP_PRODUCT in the engine .env
+    if grep -q "^BOT_PERP_PRODUCT=" "$ENGINE_ENV" 2>/dev/null; then
+      sed -i "s|^BOT_PERP_PRODUCT=.*|BOT_PERP_PRODUCT=$NEW|" "$ENGINE_ENV"
+    else
+      echo "BOT_PERP_PRODUCT=$NEW" >> "$ENGINE_ENV"
+    fi
+    systemctl restart btc-engine btc-recorder
+    sleep 2
+    echo "Engine:   $(systemctl is-active btc-engine)"
+    echo "Recorder: $(systemctl is-active btc-recorder)"
+    echo "Done. Now trading $NEW." ;;
   enable-live)
     # Switch the Python engine from paper trading to live trading.
     # Requirements:
@@ -141,6 +172,7 @@ btc-bot backup              take a backup now
 btc-bot deploy <file>       install a new release (.tar.gz from infra/vps/build-release.sh)
 btc-bot rollback            go back to the previous release
 btc-bot set-domain <name>   move to the client's own domain (DNS A record first); the old address keeps working
+btc-bot roll-contract <id>  switch to next quarterly contract before expiry (e.g. BIP-20MAR27-CDE)
 btc-bot enable-live         switch to live trading (requires a View+Trade Coinbase key in the app)
 btc-bot disable-live        switch back to paper trading and remove API key from .env
 EOF
