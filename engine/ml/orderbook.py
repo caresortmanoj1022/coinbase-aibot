@@ -8,6 +8,14 @@ Time-of-day and day-of-week features (added 7 Dec 2026):
   BTC volatility and order-flow patterns differ sharply by hour (Asia open ~01:00 UTC, Europe ~07:00,
   US open ~13:00, US close ~21:00) and by day of week (weekend lower volume). Encoding these as
   cyclical sin/cos pairs avoids discontinuities at midnight/week boundaries.
+
+Volatility regime features (added 7 Dec 2026):
+  vol_300 (5-min realised vol) is the top feature for the 5-min model. Adding regime context:
+  - percentile rank of current vol vs a longer lookback (3600 s = 1 hour) so the model can
+    avoid the noisiest and quietest extremes;
+  - vol trend (is vol rising or falling?);
+  - longer-horizon vol (1800 s) for a slower regime signal;
+  - spread regime (wide spread = thin market, hard to profit after fees).
 """
 from __future__ import annotations
 
@@ -70,7 +78,7 @@ def features(df: pd.DataFrame) -> pd.DataFrame:
     f["trades_60"] = g["trades"].transform(lambda s: s.rolling(60).sum())
     for k in (5, 15, 30, 60, 300):
         f[f"ret_{k}"] = g["mid"].transform(lambda s, k=k: np.log(s / s.shift(k)))
-    for w in (60, 300):
+    for w in (60, 300, 1800):
         f[f"vol_{w}"] = lr.groupby(df["segment"]).transform(lambda s, w=w: s.rolling(w).std())
     spot_mid = (df["spot_bid"] + df["spot_ask"]) / 2
     f["basis"] = mid / spot_mid - 1
@@ -98,6 +106,28 @@ def features(df: pd.DataFrame) -> pd.DataFrame:
     f["asia_session"] = (h < 8.0).astype(np.float32)
     # Weekend (Saturday=2, Sunday=3 in epoch-day mod 7; Thu=0, Fri=1, Sat=2, Sun=3, Mon=4, Tue=5, Wed=6)
     f["weekend"] = d.isin([2, 3]).astype(np.float32)
+
+    # ── Volatility regime features ────────────────────────────────────────────
+    # vol_300 is the top feature for the 5-min model; these add regime context.
+    # Rolling quantiles over 3600 s (1 hour) tell the model whether current vol
+    # is unusually low (avoid — no movement) or unusually high (avoid — noise).
+    _vol60 = f["vol_60"]
+    _v_q20 = _vol60.groupby(df["segment"]).transform(
+        lambda s: s.rolling(3600, min_periods=120).quantile(0.20))
+    _v_q50 = _vol60.groupby(df["segment"]).transform(
+        lambda s: s.rolling(3600, min_periods=120).quantile(0.50))
+    _v_q80 = _vol60.groupby(df["segment"]).transform(
+        lambda s: s.rolling(3600, min_periods=120).quantile(0.80))
+    f["vol_vs_median"]   = (_vol60 / (_v_q50 + 1e-9) - 1).astype(np.float32)
+    f["vol_regime_low"]  = (_vol60 < _v_q20).astype(np.float32)
+    f["vol_regime_high"] = (_vol60 > _v_q80).astype(np.float32)
+    # vol trend: is short-term vol accelerating relative to medium-term?
+    f["vol_trend"] = (_vol60 / (f["vol_300"] + 1e-9) - 1).astype(np.float32)
+    # Spread regime: wide spread means thin market; fees eat more of the edge.
+    _sp = f["spread"]
+    _sp_q80 = _sp.groupby(df["segment"]).transform(
+        lambda s: s.rolling(3600, min_periods=120).quantile(0.80))
+    f["spread_wide"] = (_sp > _sp_q80).astype(np.float32)
 
     return f.where(df["valid"]).astype(np.float32)
 
