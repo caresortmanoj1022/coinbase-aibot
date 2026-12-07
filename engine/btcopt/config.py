@@ -16,7 +16,9 @@ class Settings(BaseSettings):
     mode: str = "paper"
 
     # Client strategy parameters (see TRADING_STRATEGY.md)
-    confidence_threshold: float = 0.97
+    # For the analytic model: 0.97 (rarely fires). For the ML model: 0.54 is a sensible start.
+    # The owner can adjust this in the app without a code change.
+    confidence_threshold: float = 0.54
     allocation_pct: float = 0.10
     stop_loss_pct: float = 0.03
     max_hold_seconds: float = 15.0
