@@ -40,6 +40,10 @@ class PerpBook:
     connected: bool = False
     last_msg_ms: int = 0
     trades: deque = field(default_factory=lambda: deque(maxlen=5000))  # (ts_ms, price, size)
+    # Aggressive volume accumulators — reset by whatever reads them (the ML predictor, once/sec).
+    buy_vol: float = 0.0
+    sell_vol: float = 0.0
+    trade_count: int = 0
 
     @property
     def bid(self) -> float:
@@ -137,7 +141,13 @@ class CoinbasePerpFeed:
                 # The snapshot on connect replays older trades; only new ones can fill a resting order.
                 for t in ev.get("trades", []):
                     if t.get("product_id") == self.product:
-                        b.trades.append((now_ms(), float(t["price"]), float(t.get("size", 0))))
+                        size = float(t.get("size", 0))
+                        b.trades.append((now_ms(), float(t["price"]), size))
+                        if t.get("side") == "BUY":
+                            b.buy_vol += size
+                        else:
+                            b.sell_vol += size
+                        b.trade_count += 1
         b.last_msg_ms = now_ms()
 
 

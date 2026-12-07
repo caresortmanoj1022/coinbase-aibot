@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import pickle
 import time
 from pathlib import Path
 
@@ -71,6 +72,8 @@ def main() -> None:
               "up_share_test": float(yt.mean()), "thresholds": table,
               "top_features": [{"feature": f, "gain": float(g)} for f, g in imp]}
         model.booster_.save_model(str(out / f"model_{h}s.txt"))
+        with (out / f"calibrator_{h}s.pkl").open("wb") as f:
+            pickle.dump(iso, f, protocol=4)
         report["horizons"].append(hr)
         print(f"H={h}s: AUC {hr['direction_auc']:.3f} on {len(te)} test seconds (~{hr['independent_test_periods']} independent periods); "
               f"top: {', '.join(f for f, _ in imp[:3])}", flush=True)

@@ -72,6 +72,28 @@ case "${1:-help}" in
     artisan config:cache >/dev/null
     echo "Health at https://$NEW: $(curl -s -m 10 https://$NEW/api/v1/health || echo 'not reachable')"
     echo "Done. Build the app with server_url=https://$NEW; the old address keeps working meanwhile." ;;
+  install-ml-deps)
+    # Install lightgbm + scikit-learn in the engine venv so the ML predictor can load.
+    # Only needed once; run again after a venv rebuild.
+    echo "Installing ML packages in engine venv..."
+    sudo -u btcbot $APP/current/engine/.venv/bin/pip install -q lightgbm scikit-learn
+    echo "Done. Restart the engine to load them: btc-bot restart" ;;
+  activate-model)
+    # Point the engine at a trained model directory and restart.
+    # Usage: btc-bot activate-model data/models/v3_pilot_20261207_0638
+    # After activation the engine uses ML probabilities instead of the analytic model.
+    # Lower confidence_threshold in the app to ~0.54 so the ML model actually trades.
+    DIR="${2:?usage: btc-bot activate-model <model-dir-path>}"
+    FULL="$SHARED/$DIR"
+    [ -d "$FULL" ] || { echo "Directory not found: $FULL"; exit 1; }
+    [ -f "$FULL/model_300s.txt" ] || { echo "No model_300s.txt in $FULL — retrain first"; exit 1; }
+    LINK=$SHARED/data/models/live
+    ln -sfn "$FULL" "$LINK"
+    echo "Activated: $LINK -> $FULL"
+    systemctl restart btc-engine
+    sleep 2
+    echo "Engine: $(systemctl is-active btc-engine)"
+    echo "Done. Set confidence_threshold to ~0.54 in the app settings." ;;
   roll-contract)
     # Switch to the next quarterly BTC Perp contract when the current one expires.
     # Usage: btc-bot roll-contract BIP-20MAR27-CDE
@@ -172,6 +194,8 @@ btc-bot backup              take a backup now
 btc-bot deploy <file>       install a new release (.tar.gz from infra/vps/build-release.sh)
 btc-bot rollback            go back to the previous release
 btc-bot set-domain <name>   move to the client's own domain (DNS A record first); the old address keeps working
+btc-bot install-ml-deps     install lightgbm + scikit-learn in the engine venv (once only)
+btc-bot activate-model <d>  point the engine at a trained model dir; set threshold ~0.54 in the app
 btc-bot roll-contract <id>  switch to next quarterly contract before expiry (e.g. BIP-20MAR27-CDE)
 btc-bot enable-live         switch to live trading (requires a View+Trade Coinbase key in the app)
 btc-bot disable-live        switch back to paper trading and remove API key from .env

@@ -21,13 +21,15 @@ from .feed import MarketState, Quote, now_ms
 from .live_broker import CoinbaseAuth, LiveLimitOrder, PerpLiveBroker
 from .perp import (CONTRACT_BTC, PERP_PRODUCT, LimitOrder, PerpBook, PerpPaperBroker, fee_usd, prob_up_down,
                    round_trip_cost, size_contracts as perp_size)
+from .predictor import MLPredictor
 from .risk import REASON_TEXT, RiskGuard
 from .pricing import OptionSnapshot, ReturnStats, fee_btc, prob_net_positive, size_contracts
 from .store import Store
 
 log = logging.getLogger(__name__)
 
-MODEL_VERSION = "baseline-analytic-v0"
+MODEL_VERSION_ANALYTIC = "baseline-analytic-v0"
+MODEL_VERSION_ML = "perp-orderbook-lgbm-v3"
 INSTRUMENTS = ("btc_options", "btc_perp")
 ORDER_TYPES = ("market", "limit")
 
@@ -128,6 +130,8 @@ class Engine:
             log.warning("LIVE MODE ACTIVE — real orders will be sent to Coinbase")
         else:
             self.perp_broker = PerpPaperBroker(settings, self.book)
+        # ML predictor — loads silently if model files are present, falls back to analytic if not
+        self.predictor = MLPredictor(settings.model_dir, settings.model_horizon_s)
         self.stats = ReturnStats(settings.vol_window_seconds)
         self.risk = RiskGuard(settings)
         self.entry_block: str | None = None  # why new trades are paused right now, if they are
@@ -157,6 +161,10 @@ class Engine:
     def perp(self) -> bool:
         return self.s.instrument == "btc_perp"
 
+    @property
+    def model_version(self) -> str:
+        return MODEL_VERSION_ML if self.predictor.ready else MODEL_VERSION_ANALYTIC
+
     # ------------------------------------------------------------------ loop
     async def run(self) -> None:
         recovered = self.store.open_trades()
@@ -168,6 +176,14 @@ class Engine:
                     self.stats.add(ts, price)
                     if self._market_ready():
                         self.risk.observe(ts, price)
+                        # Push a one-second snapshot to the ML predictor (deduped by ts).
+                        if self.perp:
+                            self.predictor.push(
+                                ts // 1000,  # ms → s
+                                self.book,
+                                price,
+                                getattr(self, "_funding", None),
+                            )
                 if recovered:
                     ready = [r for r in recovered if self._venue_ready(r["instrument"] == PERP_PRODUCT)]
                     for row in ready:
@@ -353,9 +369,16 @@ class Engine:
             return
         cost = round_trip_cost(self.s.order_type, b.spread_pct, self.s.perp_taker_fee_pct, self.s.perp_maker_fee_pct,
                                self.s.perp_exchange_fee_per_contract_usd, b.mid)
-        p_up, p_down = prob_up_down(mu, sigma, self.s.max_hold_seconds, cost)
         info = {"bid": b.bid, "ask": b.ask, "spread_pct": b.spread_pct}
-        self.best = {"CALL": Candidate("CALL", None, p_up, dict(info)), "PUT": Candidate("PUT", None, p_down, dict(info))}
+        if self.predictor.ready:
+            # ML model: single calibrated P(up); complement gives P(down)
+            p_up = self.predictor.predict()
+            p_down = 1.0 - p_up
+        else:
+            # Analytic fallback: Gaussian drift model
+            p_up, p_down = prob_up_down(mu, sigma, self.s.max_hold_seconds, cost)
+        self.best = {"CALL": Candidate("CALL", None, p_up, dict(info)),
+                     "PUT": Candidate("PUT", None, p_down, dict(info))}
 
     async def _maybe_enter(self) -> None:
         t = now_ms() / 1000
@@ -373,7 +396,7 @@ class Engine:
             sig_id = self.store.log_signal(
                 ts_ms=now_ms(), side=side, probability=cand.probability,
                 threshold=self.s.confidence_threshold, accepted=int(accepted), reject_reason=reason,
-                index_price=self._price()[1], model_version=MODEL_VERSION, **cand.fields())
+                index_price=self._price()[1], model_version=self.model_version, **cand.fields())
             if accepted and (chosen is None or cand.probability > chosen[0].probability):
                 chosen = (cand, sig_id)
         if log_now:
@@ -689,7 +712,7 @@ class Engine:
         settings["safety_limits"] = {k: getattr(self.s, k) for k in (
             "max_price_jump_pct", "price_jump_window_s", "price_jump_pause_s", "min_seconds_between_trades",
             "max_trades_per_day")}
-        settings["model_version"] = MODEL_VERSION
+        settings["model_version"] = self.model_version
         ts, price = self._price()
         self.store.write_state(
             mode=self.s.mode, status=self.status, running=int(self.running),

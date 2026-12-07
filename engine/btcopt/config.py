@@ -47,6 +47,12 @@ class Settings(BaseSettings):
     limit_entry_timeout_s: float = 10.0
     limit_exit_timeout_s: float = 5.0
 
+    # ML model directory. Set to the path of a trained v3 model to enable ML predictions.
+    # Use `btc-bot activate-model <dir>` on the server to update this symlink.
+    # Leave empty to use the analytic model (safe default).
+    model_dir: Path = REPO_ROOT / "data" / "models" / "live"
+    model_horizon_s: int = 300  # which horizon's model to load (10 / 30 / 60 / 300)
+
     # Coinbase Advanced Trade API key (live mode only). Set via BOT_COINBASE_KEY_NAME and
     # BOT_COINBASE_PRIVATE_KEY in .env on the server. Never hardcoded, never in git.
     # The key must have View + Trade scope; never Transfer.
