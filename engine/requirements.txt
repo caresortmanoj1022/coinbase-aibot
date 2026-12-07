@@ -1,5 +1,7 @@
 websockets==13.1
 pydantic==2.10.4
 pydantic-settings==2.7.1
+aiohttp>=3.9
+PyJWT[crypto]>=2.8
 pytest==8.3.4
 pytest-asyncio==0.25.0

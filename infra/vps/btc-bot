@@ -72,6 +72,55 @@ case "${1:-help}" in
     artisan config:cache >/dev/null
     echo "Health at https://$NEW: $(curl -s -m 10 https://$NEW/api/v1/health || echo 'not reachable')"
     echo "Done. Build the app with server_url=https://$NEW; the old address keeps working meanwhile." ;;
+  enable-live)
+    # Switch the Python engine from paper trading to live trading.
+    # Requirements:
+    #   1. A View+Trade Coinbase API key stored in the app (enter it via the app UI).
+    #      Add this server's IP (run `btc-bot status` to see it) to the key's IP allowlist in Coinbase.
+    #   2. The EXCHANGE_KEY_FILE must be present (set up by install.sh; lost on VM recreation).
+    # What this does:
+    #   - Exports the decrypted key name + EC private key from the backend database.
+    #   - Writes them to the engine .env as BOT_COINBASE_KEY_NAME / BOT_COINBASE_PRIVATE_KEY.
+    #   - Sets BOT_MODE=live in the engine .env.
+    #   - Installs aiohttp + PyJWT in the engine venv if needed.
+    #   - Restarts the engine.
+    ENV=$SHARED/.env
+    ENGINE_ENV=$APP/current/engine/.env
+    echo "--- Exporting Coinbase key from database ---"
+    CREDS=$(artisan coinbase:export-key) || { echo "Cannot export key — see error above."; exit 1; }
+    KEY_NAME=$(echo "$CREDS" | python3 -c "import json,sys; print(json.load(sys.stdin)['key_name'])")
+    PRIV_KEY=$(echo "$CREDS" | python3 -c "import json,sys; print(json.load(sys.stdin)['private_key'])")
+    if [ -z "$KEY_NAME" ] || [ -z "$PRIV_KEY" ]; then
+      echo "Failed to parse exported credentials."; exit 1
+    fi
+    echo "--- Writing credentials to engine .env ---"
+    # Escape newlines in the PEM so they survive the .env file format
+    PRIV_KEY_ESC=$(echo "$PRIV_KEY" | awk '{printf "%s\\n", $0}')
+    # Create engine .env if missing (first time), then set/update the values
+    touch "$ENGINE_ENV" && chmod 600 "$ENGINE_ENV"
+    for VAR in BOT_MODE BOT_COINBASE_KEY_NAME BOT_COINBASE_PRIVATE_KEY; do
+      sed -i "/^$VAR=/d" "$ENGINE_ENV"
+    done
+    printf 'BOT_MODE=live\nBOT_COINBASE_KEY_NAME=%s\nBOT_COINBASE_PRIVATE_KEY=%s\n' \
+      "$KEY_NAME" "$PRIV_KEY_ESC" >> "$ENGINE_ENV"
+    echo "--- Installing live-mode Python packages ---"
+    sudo -u btcbot $APP/current/engine/.venv/bin/pip install -q "aiohttp>=3.9" "PyJWT[crypto]>=2.8"
+    echo "--- Restarting engine in LIVE mode ---"
+    systemctl restart btc-engine
+    sleep 2
+    echo "Engine status: $(systemctl is-active btc-engine)"
+    echo ""
+    echo "LIVE MODE IS NOW ACTIVE. The bot will place real orders on Coinbase."
+    echo "To go back to paper trading: btc-bot disable-live" ;;
+  disable-live)
+    # Switch the engine back to paper trading and remove the API key from .env.
+    ENGINE_ENV=$APP/current/engine/.env
+    sed -i '/^BOT_MODE=/d; /^BOT_COINBASE_KEY_NAME=/d; /^BOT_COINBASE_PRIVATE_KEY=/d' "$ENGINE_ENV"
+    echo 'BOT_MODE=paper' >> "$ENGINE_ENV"
+    systemctl restart btc-engine
+    sleep 2
+    echo "Engine status: $(systemctl is-active btc-engine)"
+    echo "Paper mode restored. Credentials removed from .env." ;;
   rollback)
     PREV="$(cat $APP/previous-release 2>/dev/null || true)"
     [ -n "$PREV" ] && [ -d "$PREV" ] || { echo "No previous release to go back to."; exit 1; }
@@ -92,6 +141,8 @@ btc-bot backup              take a backup now
 btc-bot deploy <file>       install a new release (.tar.gz from infra/vps/build-release.sh)
 btc-bot rollback            go back to the previous release
 btc-bot set-domain <name>   move to the client's own domain (DNS A record first); the old address keeps working
+btc-bot enable-live         switch to live trading (requires a View+Trade Coinbase key in the app)
+btc-bot disable-live        switch back to paper trading and remove API key from .env
 EOF
     ;;
 esac

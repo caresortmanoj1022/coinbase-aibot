@@ -11,7 +11,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="BOT_", env_file=REPO_ROOT / "engine" / ".env", extra="ignore")
 
-    # Mode. The prototype only implements paper trading; live is refused at startup.
+    # Mode: "paper" (default, safe) or "live" (real orders — requires a View+Trade API key).
+    # Set BOT_MODE=live in .env to enable. Use `btc-bot enable-live` on the server.
     mode: str = "paper"
 
     # Client strategy parameters (see TRADING_STRATEGY.md)
@@ -45,6 +46,15 @@ class Settings(BaseSettings):
     # market order (taker fee) after this long, so a position is never held open waiting for a fill.
     limit_entry_timeout_s: float = 10.0
     limit_exit_timeout_s: float = 5.0
+
+    # Coinbase Advanced Trade API key (live mode only). Set via BOT_COINBASE_KEY_NAME and
+    # BOT_COINBASE_PRIVATE_KEY in .env on the server. Never hardcoded, never in git.
+    # The key must have View + Trade scope; never Transfer.
+    coinbase_key_name: str = ""
+    coinbase_private_key: str = ""   # EC private key PEM; \\n accepted as line separator
+
+    # The active perp product. Rolls every quarter; update when Coinbase expires the contract.
+    perp_product: str = "BIP-20DEC30-CDE"
 
     # Paper account
     paper_starting_balance_usd: float = 10_000.0

@@ -18,8 +18,9 @@ async def main() -> None:
     book = PerpBook()
     engine = Engine(settings, market, Store(settings.db_path), book)
     feed = DeribitPublicFeed(settings, market)
-    perp_feed = CoinbasePerpFeed(book)
-    logging.getLogger(__name__).info("paper engine starting (db=%s)", settings.db_path)
+    perp_feed = CoinbasePerpFeed(book, product=settings.perp_product)
+    logging.getLogger(__name__).info("%s engine starting (db=%s, product=%s)",
+                                     settings.mode, settings.db_path, settings.perp_product)
     await asyncio.gather(feed.run_forever(), perp_feed.run_forever(), engine.run())
 
 
